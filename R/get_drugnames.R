@@ -1,12 +1,13 @@
 #' Retrieve Drug Names from FAERS Database
 #'
-#' This function retrieves drug names and their occurrence percentages from the FDA Adverse Event Reporting System (FAERS) database for a specified drug substance.
+#' This function retrieves drug names and their occurrence percentages from the FDA Adverse Event Reporting System (FAERS) database for one or more drug substances.
 #'
-#' @param drug Character string representing the drug substance for which drug names are to be retrieved.
+#' @param drug The drug substance, or a vector of substances, for which drug names are to be retrieved. Substances that are not in the database are reported with a warning.
 #' @param temp_d Drug database. Can be set to sample_Drug for testing.
 #' @param temp_d_name Drug_name database. Can be set to sample_Drug_Name for testing.
 #'
-#' @return A data table containing drug names and their corresponding occurrence percentages.
+#' @return A data table containing drug names, their number of occurrences (`N`) and the corresponding proportion (`perc`).
+#'   With more than one drug, the first column is the `substance`, and the proportions are calculated within each substance.
 #'
 #' @details
 #' The function imports data from the "DRUG" and "DRUG_NAME" tables in the specified quarter of the FAERS database. It calculates the total number of occurrences for each unique drug name and orders the results in descending order based on occurrence count. The resulting data table includes drug names and their occurrence percentages.
@@ -15,12 +16,22 @@
 #'
 #' @examples
 #' get_drugnames("adalimumab", temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+#' get_drugnames(c("adalimumab", "infliximab"), temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
 #' @export
 get_drugnames <- function(drug, temp_d = Drug, temp_d_name = Drug_name) {
   check_workspace_defaults(c("temp_d", "temp_d_name"))
-  t <- temp_d[substance == drug]
+  drug <- unique(as.character(unlist(drug)))
+  check_terms_found(drug, unique(temp_d$substance), "drugs")
+  t <- temp_d[substance %in% drug]
   t <- temp_d_name[t, on = c("primaryid", "drug_seq")]
-  t <- t[, .N, by = "drugname"][order(-N)][, perc := N / sum(N)]
+  if (length(drug) == 1L) {
+    t <- t[, .N, by = "drugname"][order(-N)][, perc := N / sum(N)]
+  } else {
+    # drugs in the order given by the user
+    t <- t[, .N, by = c("substance", "drugname")][order(match(substance, drug), -N)]
+    t[, perc := N / sum(N), by = "substance"]
+  }
+  t[]
 }
 
 #' Fix DiAna Dictionary Locally

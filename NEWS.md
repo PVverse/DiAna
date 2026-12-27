@@ -15,6 +15,9 @@ First release on CRAN.
 * ggplot2 is no longer attached by `library(DiAna)`. Call `library(ggplot2)` to customize plots, e.g. `render_forest(...) + theme(...)`. data.table is still attached.
 * DiAna now requires R 4.1.0 or later (it already used the `\(x)` syntax).
 
+## New features
+* `get_drugnames()` accepts several drugs, and warns if a drug is not found, instead of returning an empty table.
+
 ## Bug fixes
 * `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.
 * `render_forest()` and `render_tto()` give a color to every nested group. With more than 7 groups, the others had none.
