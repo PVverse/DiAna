@@ -59,3 +59,13 @@ test_that("warn_empty() names the groups without reports", {
   expect_warning(warn_empty(list(a = 1:2, b = integer(0)), "drug1_selected"), "drug1_selected` for: b")
   expect_silent(warn_empty(list(a = 1:2), "drug1_selected"))
 })
+
+test_that("nested_palette() gives a different color to each group", {
+  for (n in c(1, 7, 8, 14, 30)) {
+    colors <- nested_palette(paste("group", seq_len(n)))
+    expect_length(unique(colors), n)
+    expect_false(anyNA(colors))
+  }
+  # levels without data are also in the legend
+  expect_length(nested_palette(factor("a", levels = c("a", "b", "c"))), 3)
+})

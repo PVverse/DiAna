@@ -317,10 +317,7 @@ render_tto <- function(df,
     df$nested <- df[[nested]]
     colors <- nested_colors
     if (all(is.na(colors))) {
-      colors <- c(
-        "goldenrod", "steelblue", "salmon2",
-        "green4", "brown", "violet", "blue4"
-      )[1:length(unique(df[[nested]]))]
+      colors <- nested_palette(df[[nested]])
     }
   }
 

@@ -58,7 +58,7 @@ render_forest(
 
 \item{legend_position}{Where to place the legend.}
 
-\item{point_size}{Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed.}
+\item{point_size}{Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed (plus 1, so that combinations with 0 or 1 case are still drawn, with the smallest points).}
 
 \item{xcoord_lims}{Parameter to cut the IC axis. Defaults to NA for auto-setting. It should be in the format c(xmin,xmax)}
 }

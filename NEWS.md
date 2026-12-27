@@ -16,6 +16,8 @@ First release on CRAN.
 * DiAna now requires R 4.1.0 or later (it already used the `\(x)` syntax).
 
 ## Bug fixes
+* `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.
+* `render_forest()` and `render_tto()` give a color to every nested group. With more than 7 groups, the others had none.
 * `disproportionality_trend()` works with the other MedDRA levels (e.g. `meddra_level = "soc"`), using the `MedDRA` in your workspace. Previously it failed with "column not found".
 * `disproportionality_analysis()` with `save_in_excel = TRUE` adds the extension `.xlsx` to the file name, and no longer fails with `store_pids = TRUE`: the lists of primaryids are left out of the file.
 * `time_to_onset_analysis()` with `test = "AD"` gives `NA`, instead of a p-value of 1, when there are no other reports of the event or of the drug to compare the cases with.

@@ -480,3 +480,35 @@ test_that("Results are saved in an Excel file with extension .xlsx", {
   expect_equal(saved$D_E, res$D_E)
   expect_false("primaryid_event" %in% names(saved))
 })
+
+test_that("render_forest() sizes the points by the number of cases", {
+  df <- disproportionality_analysis("paracetamol", c("overdose", "nausea", "headache"),
+    temp_drug = sample_Drug, temp_reac = sample_Reac
+  )
+  df$D_E <- c(1, 100, 0)
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  sizes <- function(p) {
+    points <- Filter(\(d) "size" %in% names(d), ggplot2::ggplot_build(p)$data)[[1]]
+    points$size[order(points$y)]
+  }
+  rows <- as.character(df$event)
+  p <- render_forest(df, row = "event", levs_row = rows)
+  s <- sizes(p)
+  expect_gt(s[2], s[1])
+  expect_equal(s[1], s[3])
+  # points with 0 or 1 case are still visible
+  expect_true(all(s > 0.5))
+  # a fixed size applies to all the points
+  expect_length(unique(sizes(render_forest(df, row = "event", levs_row = rows, point_size = 3))), 1)
+})
+
+test_that("render_forest() colors more than 7 nested groups", {
+  df <- disproportionality_analysis("paracetamol", "overdose", temp_drug = sample_Drug, temp_reac = sample_Reac)
+  df <- data.table::rbindlist(lapply(1:10, \(i) data.table::copy(df)[, analysis := paste("analysis", i)]))
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  colors <- ggplot2::ggplot_build(render_forest(df, nested = "analysis"))$data[[1]]$colour
+  expect_length(unique(colors), 10)
+  expect_false(any(is.na(colors) | colors == "grey50"))
+})

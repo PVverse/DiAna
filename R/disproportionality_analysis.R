@@ -189,7 +189,7 @@ disproportionality_analysis <- function(
 #' @param dodge Position adjustment for dodging (default is 0.3).
 #' @param show_legend Logical indicating whether to show the legend (default is FALSE).
 #' @param legend_position Where to place the legend.
-#' @param point_size Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed.
+#' @param point_size Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed (plus 1, so that combinations with 0 or 1 case are still drawn, with the smallest points).
 #' @param xcoord_lims Parameter to cut the IC axis. Defaults to NA for auto-setting. It should be in the format c(xmin,xmax)
 #'
 #' @return A ggplot object representing the forest plot visualization.
@@ -246,11 +246,13 @@ render_forest <- function(disproportionality_df,
     disproportionality_df$nested <- disproportionality_df[[nested]]
     colors <- nested_colors
     if (sum(is.na(colors) > 0)) {
-      colors <- c(
-        "goldenrod", "steelblue", "salmon2",
-        "green4", "brown", "violet", "blue4"
-      )[1:length(unique(disproportionality_df[[nested]]))]
+      colors <- nested_palette(disproportionality_df[[nested]])
     }
+  }
+  disproportionality_df$size_of_point <- if (point_size == 0) {
+    log10(pmax(disproportionality_df$D_E, 1) + 1)
+  } else {
+    point_size
   }
 
   ggplot(
@@ -270,7 +272,7 @@ render_forest <- function(disproportionality_df,
     } +
     {
       if (nested == FALSE) {
-        geom_point(aes(color = color, size = ifelse(point_size == 0, log10(D_E), point_size)),
+        geom_point(aes(color = color, size = size_of_point),
           position = position_dodge(dodge), show.legend = show_legend,
           alpha = 0.7
         )
@@ -287,7 +289,7 @@ render_forest <- function(disproportionality_df,
     } +
     {
       if (nested != FALSE) {
-        geom_point(aes(color = nested, alpha = ifelse(lower > threshold, 1, .8), size = ifelse(point_size == 0, log10(D_E), point_size)),
+        geom_point(aes(color = nested, alpha = ifelse(lower > threshold, 1, .8), size = size_of_point),
           position = position_dodge(dodge), show.legend = show_legend,
           alpha = 0.7
         )

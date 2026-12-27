@@ -348,3 +348,20 @@ warn_empty <- function(pids, arg) {
   }
   invisible(NULL)
 }
+
+#' Colors for the groups of a nested plot
+#'
+#' One color per group: the first seven are the original DiAna palette.
+#' @param groups The column with the groups.
+#' @noRd
+nested_palette <- function(groups) {
+  n <- max(nlevels(groups), length(unique(groups)))
+  colors <- c(
+    "goldenrod", "steelblue", "salmon2", "green4", "brown", "violet", "blue4",
+    "turquoise3", "deeppink3", "gray40", "olivedrab3", "tan4", "purple4", "black"
+  )
+  if (n > length(colors)) {
+    colors <- c(colors, grDevices::hcl.colors(n - length(colors), "Dark 3"))
+  }
+  colors[seq_len(n)]
+}
