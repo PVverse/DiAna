@@ -1,8 +1,10 @@
 #' Perform Disproportionality Analysis
 #'
 #' performs disproportionality analysis and returns the results, which can be plotted using `render_forest()`.
-#' Look at the DiAna website fore extensive tutorials to practically use the function (\code{vignette("Disproportionality Analysis", package = "DiAna")})
-#' and to design and run disproportionality analysis based on expected biases (\code{vignette("Causal Inference", package = "DiAna")})
+#' Look at the DiAna website for extensive tutorials to practically use the function
+#' ([Disproportionality Analysis](https://pvverse.github.io/DiAna/articles/Disproportionality_Analysis.html))
+#' and to design and run disproportionality analysis based on expected biases
+#' ([Causal Inference](https://pvverse.github.io/DiAna/articles/Causal_inference.html)).
 #' Contrary to `disproportionality_comparison()`, it calculates the association based on the Drug and Reac database,
 #' and not based on number of reports.
 #' See `disproportionality_trend()` for investigating how disproportionality changed through time.
@@ -12,7 +14,7 @@
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
-#' @param drug_level The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).
+#' @param drug_level The desired drug level for analysis (default is "substance").
 #' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.
 #' @param minimum_cases Threshold of minimum cases for identifying a signal (default is 3).
 #' @param log2_threshold Threshold for defining the significance of the lower limit of the Information Component (default is 0).
@@ -40,6 +42,11 @@
 #' Woolf's is 1.26-79.60. Results can therefore differ from tools using
 #' Woolf's ROR, mostly below about 5 cases; `minimum_cases` (default 3)
 #' already excludes the sparsest combinations from signal detection.
+#'
+#' The pvda package also uses Woolf's interval, so its limits differ from
+#' DiAna's for the same counts. For example, with 5 cases, 40 reports of the
+#' drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
+#' and 1.60 with Woolf's formula.
 #'
 #' @importFrom dplyr distinct rename
 #' @importFrom purrr map map2

@@ -35,7 +35,7 @@ disproportionality_trend(
 
 \item{meddra_level}{The desired MedDRA level for analysis (default is "pt").}
 
-\item{drug_level}{The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).}
+\item{drug_level}{The desired drug level for analysis (default is "substance").}
 
 \item{restriction}{Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo[!RB_duplicates_only_susp]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.}
 
@@ -94,6 +94,11 @@ the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
 Woolf's is 1.26-79.60. Results can therefore differ from tools using
 Woolf's ROR, mostly below about 5 cases; \code{minimum_cases} (default 3)
 already excludes the sparsest combinations from signal detection.
+
+The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of the
+drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
+and 1.60 with Woolf's formula.
 }
 
 \examples{

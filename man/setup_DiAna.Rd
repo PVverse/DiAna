@@ -8,8 +8,8 @@ setup_DiAna(quarter = "25Q4", timeout = 1e+05)
 }
 \arguments{
 \item{quarter}{The quarter for which to set up the DiAna environment
-(default is "25Q4"). The ones available:
-23Q1, 23Q3, 23Q4, 24Q1, 24Q2, 24Q3, 24Q4, 25Q1, 25Q2, 25Q3, 25Q4.}
+(default is "26Q3"). The ones available:
+23Q1, 23Q3, 23Q4, 24Q1, 24Q2, 24Q3, 24Q4, 25Q1, 25Q2, 25Q3, 25Q4, 26Q1, 26Q2, 26Q3.}
 
 \item{timeout}{The amount of time, in seconds, after which R stops a download if it is still unfinished.
 Default 100000. It may be necessary to increase it in the case of a slow connection.
@@ -23,6 +23,15 @@ This function sets up the DiAna environment by creating necessary folders
 and downloading the DiAna data up to the specified quarter
 and DiAna dictionary together with the csv to link drugs with the ATC.
 }
+\section{Drug dictionary}{
+
+The DiAna dictionary saved in \code{external_sources} is always the latest one,
+also when an older quarter is downloaded. The drugs of each quarter were
+instead translated with the dictionary available when that quarter was
+prepared (see \code{\link[=FAERS_quarter_specifics]{FAERS_quarter_specifics()}}). For an older quarter, the
+translations in the dictionary can therefore differ from those in \code{Drug}.
+}
+
 \section{Troubleshooting}{
 
 On some systems the extraction step can fail even though the zip file was
@@ -44,7 +53,7 @@ nested \verb{data/<quarter>/<quarter>/} folder.
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{download.file("https://osf.io/download/b2p7k/",
   destfile = here::here("external_sources", "ATC_DiAna.csv"), mode = "wb")
-download.file("https://osf.io/download/svmdn/",
+download.file("https://osf.io/download/nz7c2/",
   destfile = here::here("external_sources", "DiAna_dictionary.csv"), mode = "wb")
 download.file("https://osf.io/download/2tkf3/",
   destfile = here::here("external_sources", "Countries.csv"), mode = "wb")

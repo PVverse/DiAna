@@ -73,7 +73,7 @@ It may be useful to run this command from time to time to download the latest up
 
 ``` r
 library(DiAna)
-setup_DiAna(quarter = "24Q1")
+setup_DiAna(quarter = "26Q3")
 # input yes when asked to download the FAERS
 ```
 
@@ -97,6 +97,6 @@ require subscription (e.g., MedDRA).
 (e.g., `unzip` cannot find or open the file), the data have usually been
 downloaded correctly into the `data` folder as `<quarter>.zip`. Extract
 the zip manually so that the `.rds` files end up in `data/<quarter>/`
-(e.g., `data/24Q1/DRUG.rds`), delete the zip, and then download the
+(e.g., `data/26Q3/DRUG.rds`), delete the zip, and then download the
 external sources by hand. See the *Troubleshooting* section of
 `?setup_DiAna` for the commands.

@@ -1,13 +1,13 @@
 #' Perform time-to-onset analysis for drug-event associations
 #'
 #' This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
-#' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together) if drug_level is set to custom.
-#' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together) if meddra_level is set to custom.
+#' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
+#' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
 #' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects.
 #' @param temp_reac Data table containing reaction data (default is Reac).
 #' @param temp_ther Data table containing therapy and temporal data (default is Ther).
-#' @param meddra_level The desired MedDRA level for analysis (default is "pt"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).
-#' @param drug_level The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).
+#' @param meddra_level The desired MedDRA level for analysis (default is "pt").
+#' @param drug_level The desired drug level for analysis (default is "substance").
 #' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.
 #' @param minimum_cases The minimum number of cases required for the analysis (default is 3).
 #' @param max_TTO The maximum time to onset considered in the analysis, in days (default is 365).
@@ -16,6 +16,11 @@
 #' @return A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values.
 #'   `D_event` and `p_event` compare the cases with the other reports of the event, `D_drug` and `p_drug` with the other reports of the drug.
 #'   With the AD test they are `NA` if there are no other reports to compare with, or fewer cases than `minimum_cases`.
+#'
+#' @section Random permutations:
+#' The p-values of the AD test come from random permutations, so they change
+#' slightly at each run. Use [set.seed()] before the analysis to always obtain
+#' the same values. The KS test does not use random permutations.
 #' @importFrom dplyr distinct
 #' @importFrom stats ks.test
 #' @importFrom twosamples ad_test

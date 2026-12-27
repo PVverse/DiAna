@@ -7,7 +7,7 @@
 get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
 }
 \arguments{
-\item{drug}{The drug substance, or a vector of substances, for which drug names are to be retrieved. Substances that are not in the database are reported with a warning (or, in interactive sessions, asking whether to revise the query).}
+\item{drug}{The drug substance, or a vector of substances, for which drug names are to be retrieved. Substances that are not in the database are reported with a warning.}
 
 \item{temp_d}{Drug database. Can be set to sample_Drug for testing.}
 

@@ -60,8 +60,10 @@ First release on CRAN.
 * `setup_DiAna()` checks the quarter before creating any folder, restores the `timeout` option when it ends, and handles a canceled dialog.
 
 ## Documentation
-* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval when there are few cases.
+* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval, also used by the pvda package, when there are few cases.
 * The help page of `descriptive()` describes the tests actually used (Fisher's exact test and Wilcoxon rank-sum test), and what `method` changes.
+* The help pages of `time_to_onset_analysis()` and `descriptive()` explain that some p-values come from random permutations or simulations, and change slightly at each run unless `set.seed()` is used.
+* The help page of `setup_DiAna()` explains that the drug dictionary downloaded is always the latest one, also for older quarters, and links to it for the manual setup.
 
 ## Dependencies
 * IsingFit, used only by `network_analysis()`, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.
