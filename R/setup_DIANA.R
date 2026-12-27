@@ -77,7 +77,7 @@ DiAna_quarter_urls <- c(
 #' # and at new quarter updates.
 #' setup_DiAna()
 #' }
-setup_DiAna <- function(quarter = "25Q4", timeout = 100000) {
+setup_DiAna <- function(quarter = "26Q3", timeout = 100000) {
   if (!is.character(quarter) || length(quarter) != 1L || !quarter %in% names(DiAna_quarter_urls)) {
     stop("The quarter required is not available on the DiAna OSF. Available quarters: ",
       paste(names(DiAna_quarter_urls), collapse = ", "), ".",

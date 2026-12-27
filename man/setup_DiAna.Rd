@@ -4,7 +4,7 @@
 \alias{setup_DiAna}
 \title{Set Up DiAna Environment}
 \usage{
-setup_DiAna(quarter = "25Q4", timeout = 1e+05)
+setup_DiAna(quarter = "26Q3", timeout = 1e+05)
 }
 \arguments{
 \item{quarter}{The quarter for which to set up the DiAna environment
