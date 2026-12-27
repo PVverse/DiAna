@@ -48,4 +48,9 @@ test_that("network_analysis() gives clear errors", {
   }
   expect_error(run(entity = "drug"), "`entity` must be one of")
   expect_error(run(entity = "substance", restriction = "suspect"), "`restriction` must be one of")
+  skip_if_not_installed("IsingFit")
+  # no reports, and too few reports
+  expect_error(run(integer(0)), "0 reports and 0 terms")
+  expect_error(run(sample_Demo$primaryid[1:3]), "The network cannot be estimated")
+  expect_warning(run(restriction = "suspects"), "is ignored")
 })

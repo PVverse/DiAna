@@ -71,6 +71,14 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
   df_N <- df[, .N, by = entity_var]
   df <- df[!get(entity_var) %in% df_N[N <= length(unique(df$primaryid)) * min_frequency_term | N >= length(unique(df$primaryid)) - 1][[entity_var]]]
   df <- df[!is.na(get(entity_var))]
+  n_reports <- length(unique(df$primaryid))
+  n_terms <- length(unique(df[[entity_var]]))
+  too_few <- paste0(
+    "The network cannot be estimated: after applying `min_frequency_term`, there are ",
+    n_reports, " reports and ", n_terms, " terms, too few or too rarely repeated. ",
+    "Use more reports, or change `min_frequency_term`."
+  )
+  if (n_terms < 2) stop(too_few, call. = FALSE)
   binary_data <- df
   binary_data$value <- 1
   if (entity == "reaction") {
@@ -96,7 +104,12 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
     as.matrix()
   rownames(binary_data) <- row_names
   binary_data[is.na(binary_data[, ])] <- 0
-  suppressWarnings(g1 <- IsingFit::IsingFit(binary_data, plot = FALSE, progressbar = FALSE))
+  g1 <- tryCatch(
+    suppressWarnings(IsingFit::IsingFit(binary_data, plot = FALSE, progressbar = FALSE)),
+    error = function(e) {
+      stop(too_few, " (IsingFit: ", conditionMessage(e), ")", call. = FALSE)
+    }
+  )
   G_igraph <- igraph::graph_from_adjacency_matrix(g1$weiadj, mode = "undirected", weighted = TRUE)
   if (remove_singlet) {
     G_igraph <- igraph::delete_vertices(igraph::simplify(G_igraph), igraph::degree(G_igraph) == 0)
