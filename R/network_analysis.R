@@ -2,6 +2,9 @@
 #'
 #' This function performs network analysis on the provided data and generates a visualization of the network. It uses IsingFit to model the network structure, clusters nodes using Louvain method, and visualizes the resulting network graph.
 #'
+#' The 'IsingFit' package is needed only by this function.
+#' Install it from CRAN with `install.packages("IsingFit")`.
+#'
 #' @inheritParams descriptive
 #' @param pids Numeric vector of unique identifiers on which the network analysis should be performed.
 #' @param entity Character specifying the type of entity to analyze ("reaction", "indication", or "substance").
@@ -19,20 +22,20 @@
 #'
 #' @importFrom dplyr distinct left_join select
 #' @importFrom igraph cluster_louvain graph_from_adjacency_matrix delete.vertices delete.edges degree layout_nicely set_vertex_attr simplify membership V E
-#' @importFrom IsingFit IsingFit
 #' @importFrom tidyr pivot_wider
 #' @importFrom ggplot2 labs
-#' @importFrom gridExtra grid.arrange
 #' @importFrom grDevices dev.off tiff
 #'
 #' @examples
 #' # Perform network analysis for reactions with specified pids
-#' net_plot <- network_analysis(
-#'   pids = sample_Demo$primaryid,
-#'   entity = "reaction", temp_reac = sample_Reac,
-#'   save_plot = FALSE
-#' )
-#' plot(net_plot)
+#' if (requireNamespace("IsingFit", quietly = TRUE)) {
+#'   net_plot <- network_analysis(
+#'     pids = sample_Demo$primaryid,
+#'     entity = "reaction", temp_reac = sample_Reac,
+#'     save_plot = FALSE
+#'   )
+#'   plot(net_plot)
+#' }
 #'
 #' @references
 #' Fusaroli M, Raschi E, Gatti M, De Ponti F, Poluzzi E. Development of a Network-Based Signal Detection Tool: The COVID-19 Adversome in the FDA Adverse Event Reporting System. Front Pharmacol. 2021 Dec 8;12:740707. doi: 10.3389/fphar.2021.740707. PMID: 34955821; PMCID: PMC8694570.
@@ -49,6 +52,12 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
   check_option(restriction, c("none", "suspects"), "restriction")
   if (restriction == "suspects" && entity != "substance") {
     warning("`restriction = \"suspects\"` is ignored: it applies only to `entity = \"substance\"`.", call. = FALSE)
+  }
+  if (!requireNamespace("IsingFit", quietly = TRUE)) {
+    stop("network_analysis() requires the 'IsingFit' package. Install it with ",
+      "install.packages(\"IsingFit\").",
+      call. = FALSE
+    )
   }
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")

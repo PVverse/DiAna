@@ -9,6 +9,7 @@ First release on CRAN.
 
 ## Changes that may affect your scripts
 * `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
+* `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
 * `descriptive()` describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as "Non Serious". A new row, "Seriousness recorded", gives the reports that record at least one outcome, and the outcome percentages use only those reports as denominator. By default (`outcome = "each"`) there is one row per outcome type, and a report with several outcomes counts in each; `outcome = "most_severe"` gives one row per report with its most severe outcome. Reporter codes outside the standard list now appear as their own category instead of Unknown, and `num_Substances` (1, 2, 3-5, >5 substances) is included by default.
 * Functions no longer write files unless asked: `descriptive()`, `new_descriptive()`, `retrieve()`, `hierarchycal_rates()` (`save_in_excel`) and `network_analysis()` (`save_plot`) save only when you pass a `file_name` or set the argument to `TRUE`. Calls that relied on the default file name now only return the results. `hierarchycal_rates()` now also returns the hierarchy as a data.table.
 * `import()`, `import_MedDRA()` and `import_ATC()` assign the table in the environment they are called from (`env = parent.frame()`), instead of always in the global environment. From the console or a script nothing changes. Inside your own functions, the table is now created in the function: pass it on explicitly (e.g. `temp_drug = Drug`).
@@ -64,6 +65,7 @@ First release on CRAN.
 * The help page of `descriptive()` describes the tests actually used (Fisher's exact test and Wilcoxon rank-sum test), and what `method` changes.
 
 ## Dependencies
+* IsingFit, used only by `network_analysis()`, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.
 * DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with `stats::fisher.test()`, which questionr was calling.
 * `disproportionality_analysis()` and `disproportionality_trend()` compute the IC for all combinations at once, and are about a third faster on many combinations.
 * 'PVomega' (formerly 'pvOmega', renamed upstream) moved from Imports to Suggests: it is needed only by `omega_analysis()`, which explains how to install it from CRAN when it is missing.

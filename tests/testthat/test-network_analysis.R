@@ -1,4 +1,5 @@
 test_that("Network analysis works on reactions", {
+  skip_if_not_installed("IsingFit")
   expect_equal(E(network_analysis(
     pids = sample_Demo[sex == "F"]$primaryid,
     entity = "reaction", temp_reac = sample_Reac,
@@ -8,6 +9,7 @@ test_that("Network analysis works on reactions", {
 })
 
 test_that("Network analysis works on indications", {
+  skip_if_not_installed("IsingFit")
   expect_equal(E(network_analysis(
     pids = sample_Demo[sex == "F"]$primaryid,
     entity = "indication", temp_reac = sample_Reac,
@@ -17,6 +19,7 @@ test_that("Network analysis works on indications", {
 })
 
 test_that("Network analysis drops rare and near-universal terms (min_frequency_term)", {
+  skip_if_not_installed("IsingFit")
   pids <- sample_Demo[sex == "F"]$primaryid
   df <- unique(sample_Reac[primaryid %in% pids, .(primaryid, pt)])
   n_pids <- length(unique(df$primaryid))
@@ -32,6 +35,7 @@ test_that("Network analysis drops rare and near-universal terms (min_frequency_t
 })
 
 test_that("Network analysis works on suspected substances and saves the plot when asked", {
+  skip_if_not_installed("IsingFit")
   file <- tempfile(fileext = ".tiff")
   g <- network_analysis(
     pids = sample_Demo$primaryid, entity = "substance", restriction = "suspects",
@@ -53,4 +57,9 @@ test_that("network_analysis() gives clear errors", {
   expect_error(run(integer(0)), "0 reports and 0 terms")
   expect_error(run(sample_Demo$primaryid[1:3]), "The network cannot be estimated")
   expect_warning(run(restriction = "suspects"), "is ignored")
+})
+
+test_that("network_analysis() explains how to install IsingFit when it is missing", {
+  local_mocked_bindings(requireNamespace = function(...) FALSE, .package = "base")
+  expect_error(network_analysis(1, temp_reac = sample_Reac), "install.packages(\"IsingFit\")", fixed = TRUE)
 })

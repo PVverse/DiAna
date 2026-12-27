@@ -31,7 +31,6 @@ export(snippets_install_github)
 export(tailor_disproportionality_threshold)
 export(time_to_onset_analysis)
 import(data.table)
-importFrom(IsingFit,IsingFit)
 importFrom(dplyr,
   distinct,
   left_join,
@@ -81,7 +80,6 @@ importFrom(grDevices,
   tiff
 )
 importFrom(grid,gpar)
-importFrom(gridExtra,grid.arrange)
 importFrom(gtsummary,
   add_p,
   add_q,

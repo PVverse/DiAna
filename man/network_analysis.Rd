@@ -56,14 +56,20 @@ The network, as an igraph object, which can be drawn with \code{plot()}. If \cod
 \description{
 This function performs network analysis on the provided data and generates a visualization of the network. It uses IsingFit to model the network structure, clusters nodes using Louvain method, and visualizes the resulting network graph.
 }
+\details{
+The 'IsingFit' package is needed only by this function.
+Install it from CRAN with \code{install.packages("IsingFit")}.
+}
 \examples{
 # Perform network analysis for reactions with specified pids
-net_plot <- network_analysis(
-  pids = sample_Demo$primaryid,
-  entity = "reaction", temp_reac = sample_Reac,
-  save_plot = FALSE
-)
-plot(net_plot)
+if (requireNamespace("IsingFit", quietly = TRUE)) {
+  net_plot <- network_analysis(
+    pids = sample_Demo$primaryid,
+    entity = "reaction", temp_reac = sample_Reac,
+    save_plot = FALSE
+  )
+  plot(net_plot)
+}
 
 }
 \references{
