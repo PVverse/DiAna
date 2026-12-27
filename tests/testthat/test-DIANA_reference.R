@@ -5,6 +5,7 @@ test_that("FAERS specifics works", {
 test_that("FAERS_quarter_specifics() reports the MedDRA version of each quarter", {
   expect_match(FAERS_quarter_specifics("24Q1", print = FALSE)[4], "version 26\\.1\\)$")
   expect_match(FAERS_quarter_specifics("25Q4", print = FALSE)[4], "version 29\\.0\\)$")
+  expect_match(FAERS_quarter_specifics("26Q3", print = FALSE)[4], "version 29\\.1\\)$")
   for (q in names(meddra_versions)) {
     expect_match(FAERS_quarter_specifics(q, print = FALSE), paste0("version ", meddra_versions[[q]]), all = FALSE)
   }

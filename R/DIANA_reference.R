@@ -59,7 +59,8 @@ FAERS_quarter_specifics <- function(quarter = FAERS_version, print = TRUE) {
 #' @noRd
 meddra_versions <- c(
   "24Q1" = "26.1", "24Q2" = "27.0", "24Q3" = "27.1", "24Q4" = "27.1",
-  "25Q1" = "28.0", "25Q2" = "28.1", "25Q3" = "28.1", "25Q4" = "29.0"
+  "25Q1" = "28.0", "25Q2" = "28.1", "25Q3" = "28.1", "25Q4" = "29.0",
+  "26Q1" = "29.1", "26Q2" = "29.1", "26Q3" = "29.1"
 )
 
 #' Print lines of text if requested; return them (invisibly if printed)

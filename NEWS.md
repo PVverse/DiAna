@@ -24,6 +24,7 @@ First release on CRAN.
 * Misspelled options now give an error with the accepted values.
 
 ## Bug fixes
+* `FAERS_quarter_specifics()` gives the MedDRA version of 26Q1, 26Q2 and 26Q3 (29.1).
 * `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.
 * `render_forest()` and `render_tto()` give a color to every nested group. With more than 7 groups, the others had none.
 * The results of `disproportionality_trend()`, `time_to_onset_analysis()`, `get_drugnames()` and `disproportionality_analysis(store_pids = TRUE)` are printed the first time their name is typed in the console.
