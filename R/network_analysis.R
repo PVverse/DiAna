@@ -45,6 +45,11 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
                              file_name = paste0(project_path, "network.tiff"), width = 1500, height = 1500,
                              labs_size = 1, min_frequency_term = 0.01, restriction = "none", temp_reac = Reac, temp_indi = Indi, temp_drug = Drug,
                              save_plot = !missing(file_name)) {
+  check_option(entity, c("reaction", "indication", "substance"), "entity")
+  check_option(restriction, c("none", "suspects"), "restriction")
+  if (restriction == "suspects" && entity != "substance") {
+    warning("`restriction = \"suspects\"` is ignored: it applies only to `entity = \"substance\"`.", call. = FALSE)
+  }
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")
     entity_var <- "pt"

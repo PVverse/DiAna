@@ -7,7 +7,7 @@
 reporting_rates(
   pids_cases,
   entity = "reaction",
-  level = "pt",
+  level = if (entity == "substance") "substance" else "pt",
   drug_role = c("PS", "SS", "I", "C"),
   drug_indi = NA,
   temp_reac = Reac,
@@ -27,7 +27,7 @@ reporting_rates(
 \item \emph{substance}.
 }}
 
-\item{level}{The desired MedDRA or ATC level for counting (default is "pt").}
+\item{level}{The desired level for counting. For reactions and indications, a MedDRA level: "pt" (default), "hlt", "hlgt" or "soc". For substances, "substance" (default), or an ATC level: "Class1", "Class2", "Class3" or "Class4".}
 
 \item{drug_role}{is only used for substances. By default both suspect and concomitant drugs are included.}
 

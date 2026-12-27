@@ -224,6 +224,7 @@ render_forest <- function(disproportionality_df,
                           legend_position = "right",
                           point_size = 0,
                           xcoord_lims = NA) {
+  check_option(index, c("ROR", "IC"), "index")
   if (length(levs_row) == 1) {
     levs_row <- factor(unique(disproportionality_df[[row]])) %>% droplevels()
   }
@@ -516,6 +517,7 @@ disproportionality_trend <- function(
   cumulative = TRUE,
   min_2004 = TRUE
 ) {
+  check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
   # keep only the needed columns: this also makes a copy, so adding `period`
@@ -621,6 +623,8 @@ disproportionality_trend <- function(
 #'
 #' @export
 plot_disproportionality_trend <- function(disproportionality_trend_results, metric = "IC", time_granularity = "year") {
+  check_option(metric, c("IC", "ROR"), "metric")
+  check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   if (time_granularity == "month") {
     # period is year and month as yyyymm, e.g. 200401
     disproportionality_trend_results$period <- as.Date(paste0(disproportionality_trend_results$period, "01"), format = "%Y%m%d")

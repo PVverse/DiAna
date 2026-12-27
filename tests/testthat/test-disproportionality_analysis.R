@@ -535,3 +535,18 @@ test_that("tailor_disproportionality_threshold() returns a new table and keeps t
   expect_equal(as.character(tailored$IC_signal), "not enough cases")
   expect_equal(df, original)
 })
+
+test_that("Misspelled options give a clear error", {
+  trend <- function(...) disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
+  expect_error(trend(time_granularity = "years"), "`time_granularity` must be one of")
+  expect_error(plot_disproportionality_trend(trend(), metric = "ic"), "`metric` must be one of")
+  df <- disproportionality_analysis("paracetamol", "overdose", sample_Drug, sample_Reac)
+  expect_error(render_forest(df, index = "ror"), "`index` must be one of")
+  tto <- function(...) time_to_onset_analysis("skin care", "acne", sample_Drug, sample_Reac, sample_Ther, ...)
+  expect_error(tto(test = "ad"), "`test` must be one of")
+  expect_error(plot_KS(tto(), RG = "drugs"), "`RG` must be one of")
+  pids <- sample_Demo$primaryid
+  expect_error(reporting_rates(pids, "reactions", temp_reac = sample_Reac), "`entity` must be one of")
+  expect_error(reporting_rates(pids, "reaction", "PT", temp_reac = sample_Reac), "`level` must be one of")
+  expect_error(hierarchical_rates(pids, "drug"), "`entity` must be one of")
+})

@@ -8,9 +8,9 @@
 #' @param RG A vector of primary IDs: reference group. Default is NULL.
 #' @param drug A vector of drug names. Default is NULL.
 #' @param file_name The name of the Excel file to save the results. Default is "Descriptives.xlsx". It only works if save_in_excel is TRUE.
-#' @param vars A character vector of variable names to include in the analysis.
-#' @param list_pids A list of vectors with primary IDs for custom groups whose distribution should be described. Default is an empty list.
-#' @param method The method for Chi-square test analysis, either "independence_test" or "goodness_of_fit". Default is "independence_test". It applies only for comparisons between cases and non-cases.
+#' @param vars A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of `temp_demo`, including ones created by the user.
+#' @param list_pids A named list of vectors with primary IDs for custom groups whose distribution should be described, with or without a reference group. The names are the labels of the groups. Default is an empty list.
+#' @param method What the cases are compared with, if `RG` is given: `"independence_test"` (default) compares them with the reports in `RG` that are not cases; `"goodness_of_fit"` compares them with the reports in `RG` and the cases taken together. The tests are the same: see the section "Tests".
 #' @param save_in_excel Whether to also save the results in an Excel file, `file_name`. Defaults to `TRUE` only if `file_name` is supplied.
 #' @param outcome How to describe the seriousness outcomes, when `"Outcome"`
 #'   is in `vars`:

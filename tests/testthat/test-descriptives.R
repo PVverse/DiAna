@@ -116,3 +116,12 @@ test_that("new_descriptive() is deprecated and gives the same table as descripti
   )
   expect_equal(old, do.call(descriptive, c(list(pids_cases = pids, drug = "adalimumab"), sample_tables)))
 })
+
+test_that("descriptive() gives clear messages for wrong input", {
+  run <- function(...) do.call(descriptive, c(list(...), sample_tables))
+  pids <- sample_Demo$primaryid[1:50]
+  expect_error(run(pids, vars = c("sex", "ages")), "unknown variables: ages")
+  expect_error(run(pids, method = "independence"), "`method` must be one of")
+  # other columns of Demo can be described
+  expect_no_error(run(pids, vars = c("sex", "rept_cod"), drug = "adalimumab"))
+})

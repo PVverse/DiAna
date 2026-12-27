@@ -18,6 +18,7 @@ First release on CRAN.
 
 ## New features
 * `get_drugnames()` accepts several drugs, and warns if a drug is not found, instead of returning an empty table.
+* Misspelled options now give an error with the accepted values.
 
 ## Bug fixes
 * `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.

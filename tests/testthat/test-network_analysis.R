@@ -41,3 +41,11 @@ test_that("Network analysis works on suspected substances and saves the plot whe
   expect_true(file.exists(file))
   expect_gt(file.size(file), 0)
 })
+
+test_that("network_analysis() gives clear errors", {
+  run <- function(pids = sample_Demo$primaryid, ...) {
+    network_analysis(pids, ..., temp_reac = sample_Reac, temp_drug = sample_Drug, temp_indi = sample_Indi)
+  }
+  expect_error(run(entity = "drug"), "`entity` must be one of")
+  expect_error(run(entity = "substance", restriction = "suspect"), "`restriction` must be one of")
+})

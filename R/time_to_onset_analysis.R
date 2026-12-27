@@ -57,6 +57,7 @@ time_to_onset_analysis <- function(
   max_TTO = 365,
   test = "AD"
 ) {
+  check_option(test, c("AD", "KS"), "test")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_ther"))
   restricted <- is_restricted(restriction)
 
@@ -218,6 +219,7 @@ time_to_onset_analysis <- function(
 #'
 #' @export
 plot_KS <- function(results_tto_analysis, RG = "drug") {
+  check_option(RG, c("drug", "event"), "RG")
   # simulate two distributions - your data goes here!
   sample1 <- unlist(results_tto_analysis$D_E)
   if (RG == "drug") {
