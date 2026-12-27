@@ -549,6 +549,18 @@ test_that("disproportionality_comparison() has no NaN limits with 0 cases", {
   expect_equal(res$RRR, "0 (not estimable)")
   expect_false(any(grepl("NaN", unlist(res))))
 })
+
+test_that("disproportionality_trend() has an argument for the minimum number of cases", {
+  run <- function(...) {
+    disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
+  }
+  default <- run()
+  expect_equal(default, run(minimum_cases = 3))
+  one <- run(minimum_cases = 1)
+  expect_gt(sum(one$D_E >= 1), sum(one$D_E >= 3))
+  expect_equal(one$Bonferroni, one$p_value_fisher * sum(one$D_E >= 1))
+})
+
 test_that("Misspelled options give a clear error", {
   trend <- function(...) disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
   expect_error(trend(time_granularity = "years"), "`time_granularity` must be one of")

@@ -18,6 +18,7 @@ First release on CRAN.
 
 ## New features
 * `get_drugnames()` accepts several drugs, and warns if a drug is not found, instead of returning an empty table.
+* `disproportionality_trend()` has the argument `minimum_cases`, for the Bonferroni correction. It was fixed to 3, which is still the default.
 * Misspelled options now give an error with the accepted values.
 
 ## Bug fixes

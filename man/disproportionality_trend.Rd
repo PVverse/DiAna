@@ -16,7 +16,8 @@ disproportionality_trend(
   restriction = "none",
   time_granularity = "year",
   cumulative = TRUE,
-  min_2004 = TRUE
+  min_2004 = TRUE,
+  minimum_cases = 3
 )
 }
 \arguments{
@@ -43,6 +44,8 @@ disproportionality_trend(
 \item{cumulative}{Logical indicating whether to calculate cumulative values. Defaults to \code{TRUE}.}
 
 \item{min_2004}{Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to \code{TRUE}.}
+
+\item{minimum_cases}{Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases.}
 }
 \value{
 A data frame containing the disproportionality results over time, including:
