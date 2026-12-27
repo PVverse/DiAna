@@ -19,3 +19,5 @@
 ^revdep$
 ^data-raw$
 ^CRAN-SUBMISSION$
+^inst/figures$
+^\.git$

@@ -15,7 +15,7 @@ reference:
     Functions to download cleaned FAERS data from the internet and snippet to automatically structure a script.
   contents:
   - setup_DiAna
-  - snippets_install_github
+  - snippets_install
 
 
 - title: Datasets

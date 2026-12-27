@@ -32,6 +32,7 @@ This function prints a contingency table and several disproportionality metrics 
 \item \code{IC}: Information Component with confidence intervals.
 \item \code{IC_gamma}: Gamma distribution-based Information Component with confidence intervals.
 }
+With 0 cases the limits of the PRR and RRR cannot be calculated, and are given as "not estimable".
 }
 \description{
 This function performs a disproportionality analysis for drug-event combinations in the FAERS dataset,
@@ -71,6 +72,11 @@ the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
 Woolf's is 1.26-79.60. Results can therefore differ from tools using
 Woolf's ROR, mostly below about 5 cases; \code{minimum_cases} (default 3)
 already excludes the sparsest combinations from signal detection.
+
+The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of the
+drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
+and 1.60 with Woolf's formula.
 }
 
 \examples{

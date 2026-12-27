@@ -1,8 +1,10 @@
 #' Perform Disproportionality Analysis
 #'
 #' performs disproportionality analysis and returns the results, which can be plotted using `render_forest()`.
-#' Look at the DiAna website fore extensive tutorials to practically use the function (\code{vignette("Disproportionality Analysis", package = "DiAna")})
-#' and to design and run disproportionality analysis based on expected biases (\code{vignette("Causal Inference", package = "DiAna")})
+#' Look at the DiAna website for extensive tutorials to practically use the function
+#' ([Disproportionality Analysis](https://pvverse.github.io/DiAna/articles/Disproportionality_Analysis.html))
+#' and to design and run disproportionality analysis based on expected biases
+#' ([Causal Inference](https://pvverse.github.io/DiAna/articles/Causal_inference.html)).
 #' Contrary to `disproportionality_comparison()`, it calculates the association based on the Drug and Reac database,
 #' and not based on number of reports.
 #' See `disproportionality_trend()` for investigating how disproportionality changed through time.
@@ -12,7 +14,7 @@
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
-#' @param drug_level The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).
+#' @param drug_level The desired drug level for analysis (default is "substance").
 #' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.
 #' @param minimum_cases Threshold of minimum cases for identifying a signal (default is 3).
 #' @param log2_threshold Threshold for defining the significance of the lower limit of the Information Component (default is 0).
@@ -40,6 +42,11 @@
 #' Woolf's is 1.26-79.60. Results can therefore differ from tools using
 #' Woolf's ROR, mostly below about 5 cases; `minimum_cases` (default 3)
 #' already excludes the sparsest combinations from signal detection.
+#'
+#' The pvda package also uses Woolf's interval, so its limits differ from
+#' DiAna's for the same counts. For example, with 5 cases, 40 reports of the
+#' drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
+#' and 1.60 with Woolf's formula.
 #'
 #' @importFrom dplyr distinct rename
 #' @importFrom purrr map map2
@@ -163,7 +170,7 @@ disproportionality_analysis <- function(
     to_write <- results[, !vapply(results, is.list, logical(1)), with = FALSE]
     writexl::write_xlsx(to_write, paste0(sub("\\.xlsx$", "", file_name), ".xlsx"))
   }
-  return(results)
+  return(results[])
 }
 
 
@@ -189,7 +196,7 @@ disproportionality_analysis <- function(
 #' @param dodge Position adjustment for dodging (default is 0.3).
 #' @param show_legend Logical indicating whether to show the legend (default is FALSE).
 #' @param legend_position Where to place the legend.
-#' @param point_size Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed.
+#' @param point_size Numeric defining the size of the points, between 0 and 10. Default to 0 scales the size with the log10 of the count of observed (plus 1, so that combinations with 0 or 1 case are still drawn, with the smallest points).
 #' @param xcoord_lims Parameter to cut the IC axis. Defaults to NA for auto-setting. It should be in the format c(xmin,xmax)
 #'
 #' @return A ggplot object representing the forest plot visualization.
@@ -224,6 +231,7 @@ render_forest <- function(disproportionality_df,
                           legend_position = "right",
                           point_size = 0,
                           xcoord_lims = NA) {
+  check_option(index, c("ROR", "IC"), "index")
   if (length(levs_row) == 1) {
     levs_row <- factor(unique(disproportionality_df[[row]])) %>% droplevels()
   }
@@ -246,11 +254,13 @@ render_forest <- function(disproportionality_df,
     disproportionality_df$nested <- disproportionality_df[[nested]]
     colors <- nested_colors
     if (sum(is.na(colors) > 0)) {
-      colors <- c(
-        "goldenrod", "steelblue", "salmon2",
-        "green4", "brown", "violet", "blue4"
-      )[1:length(unique(disproportionality_df[[nested]]))]
+      colors <- nested_palette(disproportionality_df[[nested]])
     }
+  }
+  disproportionality_df$size_of_point <- if (point_size == 0) {
+    log10(pmax(disproportionality_df$D_E, 1) + 1)
+  } else {
+    point_size
   }
 
   ggplot(
@@ -270,7 +280,7 @@ render_forest <- function(disproportionality_df,
     } +
     {
       if (nested == FALSE) {
-        geom_point(aes(color = color, size = ifelse(point_size == 0, log10(D_E), point_size)),
+        geom_point(aes(color = color, size = size_of_point),
           position = position_dodge(dodge), show.legend = show_legend,
           alpha = 0.7
         )
@@ -287,7 +297,7 @@ render_forest <- function(disproportionality_df,
     } +
     {
       if (nested != FALSE) {
-        geom_point(aes(color = nested, alpha = ifelse(lower > threshold, 1, .8), size = ifelse(point_size == 0, log10(D_E), point_size)),
+        geom_point(aes(color = nested, alpha = ifelse(lower > threshold, 1, .8), size = size_of_point),
           position = position_dodge(dodge), show.legend = show_legend,
           alpha = 0.7
         )
@@ -369,6 +379,7 @@ render_forest <- function(disproportionality_df,
 #'   \item \code{IC}: Information Component with confidence intervals.
 #'   \item \code{IC_gamma}: Gamma distribution-based Information Component with confidence intervals.
 #' }
+#' With 0 cases the limits of the PRR and RRR cannot be calculated, and are given as "not estimable".
 #' @details
 #' The function constructs a contingency table for the drug-event combination and computes the following metrics:
 #' \describe{
@@ -391,6 +402,9 @@ render_forest <- function(disproportionality_df,
 disproportionality_comparison <- function(drug_count = length(pids_drug), event_count = length(pids_event),
                                           drug_event_count = length(intersect(pids_drug, pids_event)), tot = nrow(Demo), print_results = TRUE) {
   check_workspace_defaults(c("drug_count", "event_count", "drug_event_count", "tot"))
+  if (any(c(drug_count, event_count, drug_event_count, tot) < 0)) {
+    stop("The counts of reports cannot be negative. Please check the provided counts.")
+  }
   if (drug_count < drug_event_count) {
     stop("The count of reports recording a drug cannot be lower than the count of reports recording the drug and the event. Please check the provided counts.")
   }
@@ -399,6 +413,14 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   }
   if (event_count > tot | drug_count > tot | drug_event_count > tot) {
     stop("The count of total reports cannot be lower than any other provided count. Please check the provided counts.")
+  }
+  # reports with the drug, the event or both; as.numeric() avoids integer overflow
+  drug_or_event <- as.numeric(drug_count) + event_count - drug_event_count
+  if (drug_or_event > tot) {
+    stop("The provided counts are impossible: ", drug_or_event, " reports would record the drug, the event or both, more than the total of ",
+      tot, ". Please check the provided counts.",
+      call. = FALSE
+    )
   }
   tab <- as.matrix(data.table(
     E = c(drug_event_count, event_count - drug_event_count),
@@ -436,8 +458,8 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   PRR_lower <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.025) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
   PRR_upper <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.975) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
   ROR <- format_estimate(ROR_median, ROR_lower, ROR_upper)
-  PRR <- paste0(round(PRR_median, 2), " (", round(PRR_lower, 2), "-", round(PRR_upper, 2), ")")
-  RRR <- paste0(round(RRR_median, 2), " (", round(RRR_lower, 2), "-", round(RRR_upper, 2), ")")
+  PRR <- format_ratio(PRR_median, PRR_lower, PRR_upper)
+  RRR <- format_ratio(RRR_median, RRR_lower, RRR_upper)
   IC <- format_estimate(IC_median, IC_lower, IC_upper)
   IC_gamma <- paste0(round(gamma_median, 2), " (", round(gamma_lower, 2), "-", round(gamma_upper, 2), ")")
   if (print_results) {
@@ -468,6 +490,7 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' @param time_granularity Character string specifying the time granularity. Options are "year", "quarter", or "month". Defaults to "year".
 #' @param cumulative Logical indicating whether to calculate cumulative values. Defaults to `TRUE`.
 #' @param min_2004 Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to `TRUE`.
+#' @param minimum_cases Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.
 #'
 #' @return A data frame containing the disproportionality results over time, including:
 #' \item{period}{Time period. Default is 'year'. Other values are 'quarter' and 'month'. When using 'quarter' Demo_supp is required}
@@ -512,8 +535,10 @@ disproportionality_trend <- function(
   restriction = "none",
   time_granularity = "year",
   cumulative = TRUE,
-  min_2004 = TRUE
+  min_2004 = TRUE,
+  minimum_cases = 3
 ) {
+  check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
   # keep only the needed columns: this also makes a copy, so adding `period`
@@ -583,11 +608,11 @@ disproportionality_trend <- function(
     results <- results[, .(period, TOT = cum_TOT, D_E = cum_D_E, D_nE = cum_D_nE, D = cum_D, nD_E = cum_nD_E, E = cum_E, nD_nE = cum_nD_nE)]
   }
   results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value_fisher") := ror_fisher(D_E, D_nE, nD_E, nD_nE)]
-  results <- results[, Bonferroni := results$p_value_fisher * sum(results$D_E >= 3)]
+  results <- results[, Bonferroni := pmin(1, p_value_fisher * max(1, sum(D_E >= minimum_cases)))]
   results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_bcpnn(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
-  return(results)
+  return(results[])
 }
 
 #' Plot Disproportionality Trend
@@ -619,6 +644,8 @@ disproportionality_trend <- function(
 #'
 #' @export
 plot_disproportionality_trend <- function(disproportionality_trend_results, metric = "IC", time_granularity = "year") {
+  check_option(metric, c("IC", "ROR"), "metric")
+  check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   if (time_granularity == "month") {
     # period is year and month as yyyymm, e.g. 200401
     disproportionality_trend_results$period <- as.Date(paste0(disproportionality_trend_results$period, "01"), format = "%Y%m%d")
@@ -736,7 +763,7 @@ format_input_disproportionality <- function(input) {
 #' @param frequentist_threshold A numeric value specifying the threshold for the Reporting Odds Ratio (ROR) signal. Defaults to 1.
 #' @param multiple_comparison A logical value indicating whether to apply multiple comparison adjustments (e.g., Bonferroni correction). Defaults to TRUE.
 #'
-#' @return A data frame with two new columns: `ROR_signal` and `IC_signal`, categorizing the signals based on the provided thresholds.
+#' @return A copy of the data frame with the columns `ROR_signal` and `IC_signal`, categorizing the signals based on the provided thresholds.
 #'
 #' @details
 #' The function categorizes signals into four levels:
@@ -759,7 +786,7 @@ format_input_disproportionality <- function(input) {
 tailor_disproportionality_threshold <- function(disproportionality_df, minimum_cases = 3,
                                                 log2_threshold = 0, frequentist_threshold = 1,
                                                 multiple_comparison = TRUE) {
-  results <- disproportionality_df
+  results <- data.table::copy(disproportionality_df)
   results[, ROR_signal := "not enough cases"]
   results[D_E >= minimum_cases, ROR_signal := "no SDR"]
   results[D_E >= minimum_cases & ROR_lower > frequentist_threshold & multiple_comparison == FALSE, ROR_signal := "SDR"]
@@ -774,6 +801,7 @@ tailor_disproportionality_threshold <- function(disproportionality_df, minimum_c
   )]
   results <- results[, ROR_signal := factor(ROR_signal, levels = c("not enough cases", "no SDR", "weak SDR", "SDR"), ordered = TRUE)]
   results <- results[, IC_signal := factor(IC_signal, levels = c("not enough cases", "no SDR", "SDR"), ordered = TRUE)]
+  results[]
 }
 
 #' Render a Forest Plot Table from Disproportionality Data

@@ -38,12 +38,9 @@ Imports:
     ggflowchart,
     ggplot2,
     grDevices,
-    gridExtra,
     gtsummary,
     here,
     igraph,
-    IsingFit,
-    jsonlite,
     magrittr,
     purrr (>= 1.0.0),
     readr,
@@ -55,6 +52,7 @@ Imports:
     utils,
     writexl
 Suggests: 
+    IsingFit,
     knitr,
     PVomega (>= 1.0.0),
     rmarkdown,

@@ -2,6 +2,9 @@
 #'
 #' This function performs network analysis on the provided data and generates a visualization of the network. It uses IsingFit to model the network structure, clusters nodes using Louvain method, and visualizes the resulting network graph.
 #'
+#' The 'IsingFit' package is needed only by this function.
+#' Install it from CRAN with `install.packages("IsingFit")`.
+#'
 #' @inheritParams descriptive
 #' @param pids Numeric vector of unique identifiers on which the network analysis should be performed.
 #' @param entity Character specifying the type of entity to analyze ("reaction", "indication", or "substance").
@@ -19,20 +22,20 @@
 #'
 #' @importFrom dplyr distinct left_join select
 #' @importFrom igraph cluster_louvain graph_from_adjacency_matrix delete.vertices delete.edges degree layout_nicely set_vertex_attr simplify membership V E
-#' @importFrom IsingFit IsingFit
 #' @importFrom tidyr pivot_wider
 #' @importFrom ggplot2 labs
-#' @importFrom gridExtra grid.arrange
 #' @importFrom grDevices dev.off tiff
 #'
 #' @examples
 #' # Perform network analysis for reactions with specified pids
-#' net_plot <- network_analysis(
-#'   pids = sample_Demo$primaryid,
-#'   entity = "reaction", temp_reac = sample_Reac,
-#'   save_plot = FALSE
-#' )
-#' plot(net_plot)
+#' if (requireNamespace("IsingFit", quietly = TRUE)) {
+#'   net_plot <- network_analysis(
+#'     pids = sample_Demo$primaryid,
+#'     entity = "reaction", temp_reac = sample_Reac,
+#'     save_plot = FALSE
+#'   )
+#'   plot(net_plot)
+#' }
 #'
 #' @references
 #' Fusaroli M, Raschi E, Gatti M, De Ponti F, Poluzzi E. Development of a Network-Based Signal Detection Tool: The COVID-19 Adversome in the FDA Adverse Event Reporting System. Front Pharmacol. 2021 Dec 8;12:740707. doi: 10.3389/fphar.2021.740707. PMID: 34955821; PMCID: PMC8694570.
@@ -45,6 +48,17 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
                              file_name = paste0(project_path, "network.tiff"), width = 1500, height = 1500,
                              labs_size = 1, min_frequency_term = 0.01, restriction = "none", temp_reac = Reac, temp_indi = Indi, temp_drug = Drug,
                              save_plot = !missing(file_name)) {
+  check_option(entity, c("reaction", "indication", "substance"), "entity")
+  check_option(restriction, c("none", "suspects"), "restriction")
+  if (restriction == "suspects" && entity != "substance") {
+    warning("`restriction = \"suspects\"` is ignored: it applies only to `entity = \"substance\"`.", call. = FALSE)
+  }
+  if (!requireNamespace("IsingFit", quietly = TRUE)) {
+    stop("network_analysis() requires the 'IsingFit' package. Install it with ",
+      "install.packages(\"IsingFit\").",
+      call. = FALSE
+    )
+  }
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")
     entity_var <- "pt"
@@ -66,6 +80,14 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
   df_N <- df[, .N, by = entity_var]
   df <- df[!get(entity_var) %in% df_N[N <= length(unique(df$primaryid)) * min_frequency_term | N >= length(unique(df$primaryid)) - 1][[entity_var]]]
   df <- df[!is.na(get(entity_var))]
+  n_reports <- length(unique(df$primaryid))
+  n_terms <- length(unique(df[[entity_var]]))
+  too_few <- paste0(
+    "The network cannot be estimated: after applying `min_frequency_term`, there are ",
+    n_reports, " reports and ", n_terms, " terms, too few or too rarely repeated. ",
+    "Use more reports, or change `min_frequency_term`."
+  )
+  if (n_terms < 2) stop(too_few, call. = FALSE)
   binary_data <- df
   binary_data$value <- 1
   if (entity == "reaction") {
@@ -91,7 +113,12 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
     as.matrix()
   rownames(binary_data) <- row_names
   binary_data[is.na(binary_data[, ])] <- 0
-  suppressWarnings(g1 <- IsingFit::IsingFit(binary_data, plot = FALSE, progressbar = FALSE))
+  g1 <- tryCatch(
+    suppressWarnings(IsingFit::IsingFit(binary_data, plot = FALSE, progressbar = FALSE)),
+    error = function(e) {
+      stop(too_few, " (IsingFit: ", conditionMessage(e), ")", call. = FALSE)
+    }
+  )
   G_igraph <- igraph::graph_from_adjacency_matrix(g1$weiadj, mode = "undirected", weighted = TRUE)
   if (remove_singlet) {
     G_igraph <- igraph::delete_vertices(igraph::simplify(G_igraph), igraph::degree(G_igraph) == 0)

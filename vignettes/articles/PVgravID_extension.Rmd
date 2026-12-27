@@ -100,10 +100,11 @@ This makes it possible to use pregnancy status to define the population for subs
 
 ### Descriptive analysis
 
-For example, the characteristics of reports identified as pregnancy-related by the UMC algorithm can be summarized using `descriptive()`:
+For example, the characteristics of reports identified as pregnancy-related by the UMC algorithm can be summarized using `descriptive()`.
+PVgravID has a function with the same name, so we write `DiAna::descriptive()` to use the one of DiAna:
 
 ```{r descriptive}
-descr_table <- descriptive(
+descr_table <- DiAna::descriptive(
   UMC_pregnancy_reports
 )
 
@@ -122,7 +123,7 @@ reference_reports <- sample(
   10000
 )
 
-descr_comp_table <- descriptive(
+descr_comp_table <- DiAna::descriptive(
   UMC_pregnancy_reports,
   RG = reference_reports
 )

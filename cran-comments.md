@@ -31,7 +31,7 @@ This is the first submission of DiAna to CRAN.
 * Examples of functions that need the full cleaned FAERS data (about 2 GB,
   downloaded with setup_DiAna()) or MedDRA (which requires a subscription)
   are run only if those files are present.
-* setup_DiAna() and snippets_install_github() examples are in \dontrun{}:
+* setup_DiAna() and snippets_install() examples are in \dontrun{}:
   the first downloads about 2 GB of data, the second modifies the user's
   RStudio snippets and runs only interactively, after the user agrees.
 * No example, test or default writes to the user's file space: files are

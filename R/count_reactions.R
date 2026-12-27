@@ -12,7 +12,7 @@
 #'                \item \emph{indication};
 #'                \item \emph{substance}.
 #'                }
-#' @param level The desired MedDRA or ATC level for counting (default is "pt").
+#' @param level The desired level for counting. For reactions and indications, a MedDRA level: "pt" (default), "hlt", "hlgt" or "soc". For substances, "substance" (default), or an ATC level: "Class1", "Class2", "Class3" or "Class4".
 #'
 #' @param drug_role is only used for substances. By default both suspect and concomitant drugs are included.
 #'
@@ -52,11 +52,17 @@
 #'   temp_reac = sample_Reac, temp_drug = sample_Drug,
 #'   temp_indi = sample_Indi
 #' )
-reporting_rates <- function(pids_cases, entity = "reaction", level = "pt", drug_role = c(
+reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity == "substance") "substance" else "pt", drug_role = c(
                               "PS",
                               "SS", "I", "C"
                             ), drug_indi = NA, temp_reac = Reac, temp_drug = Drug,
                             temp_indi = Indi, temp_meddra = NULL, temp_atc = NULL) {
+  check_option(entity, c("reaction", "indication", "substance"), "entity")
+  check_option(level, if (entity == "substance") {
+    c("substance", "Class1", "Class2", "Class3", "Class4")
+  } else {
+    c("pt", "hlt", "hlgt", "soc")
+  }, "level")
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")
     temp <- temp_reac[primaryid %in% pids_cases]
@@ -91,9 +97,7 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = "pt", drug_
     ), with = FALSE])
   }
   if (entity == "substance") {
-    if (level == "pt") {
-      level <- "substance"
-    } else if (level %in% c(
+    if (level %in% c(
       "Class1", "Class2", "Class3",
       "Class4"
     )) {
@@ -166,6 +170,7 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = "pt", drug_
 #' }
 hierarchical_rates <- function(pids_cases, entity = "reaction", file_name = paste0(project_path, "reporting_rates.xlsx"), drug_role = c("PS", "SS", "I", "C"), save_in_excel = !missing(file_name),
                                temp_meddra = NULL, temp_atc = NULL, ...) {
+  check_option(entity, c("reaction", "indication", "substance"), "entity")
   if (entity %in% c("reaction", "indication")) {
     # get MedDRA once and pass it on, so the file is read at most once
     temp_meddra <- get_dictionary(temp_meddra, "MedDRA")

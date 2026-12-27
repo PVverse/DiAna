@@ -348,3 +348,52 @@ warn_empty <- function(pids, arg) {
   }
   invisible(NULL)
 }
+
+#' Check an argument that accepts only some values
+#'
+#' A clear error for misspelled options, naming the argument and the values
+#' accepted. The match is exact, unlike `match.arg()`.
+#' @param value The value supplied by the user.
+#' @param choices The values accepted.
+#' @param arg Name of the argument, used in the message.
+#' @noRd
+check_option <- function(value, choices, arg) {
+  if (length(value) == 1L && value %in% choices) {
+    return(invisible(TRUE))
+  }
+  stop("`", arg, "` must be one of ", paste0("\"", choices, "\"", collapse = ", "),
+    ", not ", paste0("\"", as.character(unlist(value)), "\"", collapse = ", "), ".",
+    call. = FALSE
+  )
+}
+
+#' Colors for the groups of a nested plot
+#'
+#' One color per group: the first seven are the original DiAna palette.
+#' @param groups The column with the groups.
+#' @noRd
+nested_palette <- function(groups) {
+  n <- max(nlevels(groups), length(unique(groups)))
+  colors <- c(
+    "goldenrod", "steelblue", "salmon2", "green4", "brown", "violet", "blue4",
+    "turquoise3", "deeppink3", "gray40", "olivedrab3", "tan4", "purple4", "black"
+  )
+  if (n > length(colors)) {
+    colors <- c(colors, grDevices::hcl.colors(n - length(colors), "Dark 3"))
+  }
+  colors[seq_len(n)]
+}
+
+#' Text of a ratio with its interval, or "not estimable"
+#'
+#' The limits of the PRR and RRR cannot be calculated with 0 cases.
+#' @noRd
+format_ratio <- function(median, lower, upper) {
+  if (is.nan(median)) {
+    return("not estimable")
+  }
+  if (is.nan(lower) || is.nan(upper)) {
+    return(paste0(round(median, 2), " (not estimable)"))
+  }
+  format_estimate(median, lower, upper)
+}

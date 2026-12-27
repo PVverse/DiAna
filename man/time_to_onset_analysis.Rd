@@ -19,9 +19,9 @@ time_to_onset_analysis(
 )
 }
 \arguments{
-\item{drug_selected}{A list of drugs for analysis. Can be a list of lists (to collapse terms together) if drug_level is set to custom.}
+\item{drug_selected}{A list of drugs for analysis. Can be a list of lists (to collapse terms together).}
 
-\item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together) if meddra_level is set to custom.}
+\item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together).}
 
 \item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects.}
 
@@ -29,9 +29,9 @@ time_to_onset_analysis(
 
 \item{temp_ther}{Data table containing therapy and temporal data (default is Ther).}
 
-\item{meddra_level}{The desired MedDRA level for analysis (default is "pt"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).}
+\item{meddra_level}{The desired MedDRA level for analysis (default is "pt").}
 
-\item{drug_level}{The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).}
+\item{drug_level}{The desired drug level for analysis (default is "substance").}
 
 \item{restriction}{Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo[!RB_duplicates_only_susp]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.}
 
@@ -49,6 +49,13 @@ With the AD test they are \code{NA} if there are no other reports to compare wit
 \description{
 This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 }
+\section{Random permutations}{
+
+The p-values of the AD test come from random permutations, so they change
+slightly at each run. Use \code{\link[=set.seed]{set.seed()}} before the analysis to always obtain
+the same values. The KS test does not use random permutations.
+}
+
 \examples{
 # This is just an example of how to use the function,
 # as sample_Data has only little information about time to onset.

@@ -8,6 +8,9 @@ First release on CRAN.
 * `new_descriptive()` is merged into `descriptive()`; the old name still works, with a warning. Pass the tables with the `temp_*` arguments instead of `database`.
 
 ## Changes that may affect your scripts
+* `snippets_install_github()` is removed: use the new `snippets_install()`, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.
+* `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
+* `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
 * `descriptive()` describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as "Non Serious". A new row, "Seriousness recorded", gives the reports that record at least one outcome, and the outcome percentages use only those reports as denominator. By default (`outcome = "each"`) there is one row per outcome type, and a report with several outcomes counts in each; `outcome = "most_severe"` gives one row per report with its most severe outcome. Reporter codes outside the standard list now appear as their own category instead of Unknown, and `num_Substances` (1, 2, 3-5, >5 substances) is included by default.
 * Functions no longer write files unless asked: `descriptive()`, `new_descriptive()`, `retrieve()`, `hierarchycal_rates()` (`save_in_excel`) and `network_analysis()` (`save_plot`) save only when you pass a `file_name` or set the argument to `TRUE`. Calls that relied on the default file name now only return the results. `hierarchycal_rates()` now also returns the hierarchy as a data.table.
 * `import()`, `import_MedDRA()` and `import_ATC()` assign the table in the environment they are called from (`env = parent.frame()`), instead of always in the global environment. From the console or a script nothing changes. Inside your own functions, the table is now created in the function: pass it on explicitly (e.g. `temp_drug = Drug`).
@@ -15,7 +18,21 @@ First release on CRAN.
 * ggplot2 is no longer attached by `library(DiAna)`. Call `library(ggplot2)` to customize plots, e.g. `render_forest(...) + theme(...)`. data.table is still attached.
 * DiAna now requires R 4.1.0 or later (it already used the `\(x)` syntax).
 
+## New features
+* `get_drugnames()` accepts several drugs, and warns if a drug is not found, instead of returning an empty table.
+* `disproportionality_trend()` has the argument `minimum_cases`, for the Bonferroni correction. It was fixed to 3, which is still the default.
+* Misspelled options now give an error with the accepted values.
+
 ## Bug fixes
+* `disproportionality_trend()` no longer gives a Bonferroni-corrected p-value of 0 when no period has enough cases, nor values above 1.
+* `FAERS_quarter_specifics()` gives the MedDRA version of 26Q1, 26Q2 and 26Q3 (29.1).
+* `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.
+* `render_forest()` and `render_tto()` give a color to every nested group. With more than 7 groups, the others had none.
+* The results of `disproportionality_trend()`, `time_to_onset_analysis()`, `get_drugnames()` and `disproportionality_analysis(store_pids = TRUE)` are printed the first time their name is typed in the console.
+* `descriptive()` also describes the groups in `list_pids` when there is no reference group, says how many reports are in both `pids_cases` and `RG` (they are counted only as cases), no longer fails if no report has a country or a reporter, and gives a clear error if there are no cases, or no other reports to compare them with.
+* `disproportionality_comparison()` gives an error for impossible counts (e.g. 900 reports of the drug and 900 of the event out of 1,000, but only 10 with both). With 0 cases, the limits of the PRR and RRR are "not estimable" instead of `NaN`.
+* `network_analysis()` explains when there are too few reports or terms to estimate the network.
+* `retrieve()` writes the cumulative dose as "40 MG", no longer as "MG 40".
 * `disproportionality_trend()` works with the other MedDRA levels (e.g. `meddra_level = "soc"`), using the `MedDRA` in your workspace. Previously it failed with "column not found".
 * `disproportionality_analysis()` with `save_in_excel = TRUE` adds the extension `.xlsx` to the file name, and no longer fails with `store_pids = TRUE`: the lists of primaryids are left out of the file.
 * `time_to_onset_analysis()` with `test = "AD"` gives `NA`, instead of a p-value of 1, when there are no other reports of the event or of the drug to compare the cases with.
@@ -33,7 +50,6 @@ First release on CRAN.
 * `hierarchical_rates()` (formerly `hierarchycal_rates()`) works again without first running `import_MedDRA()` or `import_ATC()`, and reads each dictionary at most once. It also accepts `temp_meddra`, `temp_atc`, and the case tables `temp_reac`, `temp_indi` and `temp_drug`.
 * `reporting_rates()` reuses the MedDRA and ATC already loaded in your workspace instead of reading the files on every call, and gains `temp_meddra` and `temp_atc` arguments.
 * `disproportionality_analysis()` accepts factors as `drug_selected` and `reac_selected` (e.g. a column of `Drug`), instead of failing with a join error.
-* `snippets_install_github()` reports the reason when a download fails (e.g. "HTTP status was '404 Not Found'").
 * `new_descriptive(database = <quarter>)` no longer replaces `Demo`, `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the subset of analyzed cases.
 * `retrieve_pregnancy_pids()` now uses its `quarter` argument (it always imported the quarter in `FAERS_version`), and no longer overwrites seven tables in your workspace.
 * `disproportionality_trend()` no longer adds a `period` column to your `Demo` table.
@@ -43,13 +59,16 @@ First release on CRAN.
 * `network_analysis()` no longer draws an extra IsingFit plot or prints a progress bar.
 * `retrieve()` no longer fails when a MedDRA table is passed as `temp_meddra`, and uses only the primary ATC code when `temp_atc` is given.
 * `disproportionality_analysis()` and `time_to_onset_analysis()`: the check for misspelled drugs and events no longer crashes on Windows. In non-interactive sessions (scripts, R Markdown, batch jobs) it now gives a warning instead of a prompt; previously `time_to_onset_analysis()` stopped in that case.
-* `snippets_install_github()` now keeps the user's existing RStudio snippets, replacing only those with the same name, and finds the snippets folder on Windows.
 * `setup_DiAna()` checks the quarter before creating any folder, restores the `timeout` option when it ends, and handles a canceled dialog.
 
 ## Documentation
-* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval when there are few cases.
+* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval, also used by the pvda package, when there are few cases.
+* The help page of `descriptive()` describes the tests actually used (Fisher's exact test and Wilcoxon rank-sum test), and what `method` changes.
+* The help pages of `time_to_onset_analysis()` and `descriptive()` explain that some p-values come from random permutations or simulations, and change slightly at each run unless `set.seed()` is used.
+* The help page of `setup_DiAna()` explains that the drug dictionary downloaded is always the latest one, also for older quarters, and links to it for the manual setup.
 
 ## Dependencies
+* IsingFit, used only by `network_analysis()`, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.
 * DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with `stats::fisher.test()`, which questionr was calling.
 * `disproportionality_analysis()` and `disproportionality_trend()` compute the IC for all combinations at once, and are about a third faster on many combinations.
 * 'PVomega' (formerly 'pvOmega', renamed upstream) moved from Imports to Suggests: it is needed only by `omega_analysis()`, which explains how to install it from CRAN when it is missing.

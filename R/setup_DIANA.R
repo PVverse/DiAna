@@ -35,6 +35,13 @@ DiAna_quarter_urls <- c(
 #'
 #' @return None. The function sets up the environment and downloads data.
 #'
+#' @section Drug dictionary:
+#' The DiAna dictionary saved in `external_sources` is always the latest one,
+#' also when an older quarter is downloaded. The drugs of each quarter were
+#' instead translated with the dictionary available when that quarter was
+#' prepared (see [FAERS_quarter_specifics()]). For an older quarter, the
+#' translations in the dictionary can therefore differ from those in `Drug`.
+#'
 #' @section Troubleshooting:
 #' On some systems the extraction step can fail even though the zip file was
 #' downloaded correctly. For example, `unzip` may report that it cannot find
@@ -53,7 +60,7 @@ DiAna_quarter_urls <- c(
 #' ```
 #' download.file("https://osf.io/download/b2p7k/",
 #'   destfile = here::here("external_sources", "ATC_DiAna.csv"), mode = "wb")
-#' download.file("https://osf.io/download/svmdn/",
+#' download.file("https://osf.io/download/nz7c2/",
 #'   destfile = here::here("external_sources", "DiAna_dictionary.csv"), mode = "wb")
 #' download.file("https://osf.io/download/2tkf3/",
 #'   destfile = here::here("external_sources", "Countries.csv"), mode = "wb")
@@ -70,7 +77,7 @@ DiAna_quarter_urls <- c(
 #' # and at new quarter updates.
 #' setup_DiAna()
 #' }
-setup_DiAna <- function(quarter = "25Q4", timeout = 100000) {
+setup_DiAna <- function(quarter = "26Q3", timeout = 100000) {
   if (!is.character(quarter) || length(quarter) != 1L || !quarter %in% names(DiAna_quarter_urls)) {
     stop("The quarter required is not available on the DiAna OSF. Available quarters: ",
       paste(names(DiAna_quarter_urls), collapse = ", "), ".",

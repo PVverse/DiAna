@@ -117,3 +117,12 @@ test_that("render_tto() colors by the p-values that are available", {
   df$p_drug <- list(0.01, 0.5, NA, NA, NA)
   expect_equal(render_tto(df)$data$color, c("red", "orange", "orange", "gray", "gray"))
 })
+
+test_that("render_tto() colors more than 7 nested groups", {
+  df <- data.frame(substance = "a", Q2 = 2, min = 1, max = 3, p_event = 0.5, p_drug = 0.5, analysis = paste("analysis", 1:10))
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  colors <- ggplot2::ggplot_build(render_tto(df, nested = "analysis"))$data[[1]]$colour
+  expect_length(unique(colors), 10)
+  expect_false(any(is.na(colors) | colors == "grey50"))
+})

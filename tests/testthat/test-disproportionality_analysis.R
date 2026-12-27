@@ -28,19 +28,19 @@ test_that("Disproportionality on databases works with heterogeneous input in dru
   t1 <- disproportionality_analysis(list("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = list("morphine", "paracetamol")), list("nausea", "injection site pain"), sample_Drug, sample_Reac)
   t2 <- disproportionality_analysis(list("adalimumab", "etanercept", "infliximab"), list("nausea", "injection site pain"), sample_Drug, sample_Reac)
   expect_equal(
-    disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = list("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac),
+    suppressMessages(disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = list("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac)),
     t1
   )
   expect_equal(
-    disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = c("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac),
+    suppressMessages(disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = c("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac)),
     t1
   )
   expect_equal(
-    disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = c("adalimumab", "etanercept", "infliximab"), "analgesics" = list("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac),
+    suppressMessages(disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = c("adalimumab", "etanercept", "infliximab"), "analgesics" = list("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac)),
     t1
   )
   expect_equal(
-    disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = c("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac),
+    suppressMessages(disproportionality_analysis(drug_selected = c("TNF-alpha inhibitors" = list("adalimumab", "etanercept", "infliximab"), "analgesics" = c("morphine", "paracetamol")), reac_selected = list("nausea", "injection site pain"), temp_d = sample_Drug, temp_r = sample_Reac)),
     t1
   )
   expect_equal(
@@ -479,4 +479,102 @@ test_that("Results are saved in an Excel file with extension .xlsx", {
   saved <- readxl::read_xlsx(file.path(folder, "c.xlsx"))
   expect_equal(saved$D_E, res$D_E)
   expect_false("primaryid_event" %in% names(saved))
+})
+
+test_that("render_forest() sizes the points by the number of cases", {
+  df <- disproportionality_analysis("paracetamol", c("overdose", "nausea", "headache"),
+    temp_drug = sample_Drug, temp_reac = sample_Reac
+  )
+  df$D_E <- c(1, 100, 0)
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  sizes <- function(p) {
+    points <- Filter(\(d) "size" %in% names(d), ggplot2::ggplot_build(p)$data)[[1]]
+    points$size[order(points$y)]
+  }
+  rows <- as.character(df$event)
+  p <- render_forest(df, row = "event", levs_row = rows)
+  s <- sizes(p)
+  expect_gt(s[2], s[1])
+  expect_equal(s[1], s[3])
+  # points with 0 or 1 case are still visible
+  expect_true(all(s > 0.5))
+  # a fixed size applies to all the points
+  expect_length(unique(sizes(render_forest(df, row = "event", levs_row = rows, point_size = 3))), 1)
+})
+
+test_that("render_forest() colors more than 7 nested groups", {
+  df <- disproportionality_analysis("paracetamol", "overdose", temp_drug = sample_Drug, temp_reac = sample_Reac)
+  df <- data.table::rbindlist(lapply(1:10, \(i) data.table::copy(df)[, analysis := paste("analysis", i)]))
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  colors <- ggplot2::ggplot_build(render_forest(df, nested = "analysis"))$data[[1]]$colour
+  expect_length(unique(colors), 10)
+  expect_false(any(is.na(colors) | colors == "grey50"))
+})
+
+test_that("Results print the first time their name is typed", {
+  prints <- function(code) {
+    script <- tempfile(fileext = ".R")
+    on.exit(unlink(script))
+    writeLines(c(paste("x <-", code), "x"), script)
+    out <- utils::capture.output(source(script, local = new.env(parent = environment()), print.eval = TRUE))
+    length(out) > 0L
+  }
+  expect_true(prints('disproportionality_analysis("paracetamol", "overdose", sample_Drug, sample_Reac, store_pids = TRUE)'))
+  expect_true(prints('disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo)'))
+  expect_true(prints('time_to_onset_analysis("skin care", "acne", sample_Drug, sample_Reac, sample_Ther)'))
+  expect_true(prints('get_drugnames("adalimumab", sample_Drug, sample_Drug_Name)'))
+})
+
+test_that("tailor_disproportionality_threshold() returns a new table and keeps the original", {
+  df <- disproportionality_analysis("paracetamol", "overdose", temp_drug = sample_Drug, temp_reac = sample_Reac)
+  original <- data.table::copy(df)
+  tailored <- tailor_disproportionality_threshold(df, minimum_cases = 100)
+  expect_visible(tailor_disproportionality_threshold(df, minimum_cases = 100))
+  expect_equal(as.character(tailored$IC_signal), "not enough cases")
+  expect_equal(df, original)
+})
+
+test_that("disproportionality_comparison() rejects impossible counts", {
+  expect_error(disproportionality_comparison(900, 900, 10, 1000), "impossible: 1790 reports")
+  expect_error(disproportionality_comparison(-1, 50, 0, 1000), "negative")
+  # all the reports have the drug, the event or both: possible
+  expect_no_error(disproportionality_comparison(600, 500, 100, 1000, print_results = FALSE))
+})
+
+test_that("disproportionality_comparison() has no NaN limits with 0 cases", {
+  res <- disproportionality_comparison(100, 50, 0, 10000, print_results = FALSE)
+  expect_equal(res$PRR, "0 (not estimable)")
+  expect_equal(res$RRR, "0 (not estimable)")
+  expect_false(any(grepl("NaN", unlist(res))))
+})
+
+test_that("disproportionality_trend() has an argument for the minimum number of cases", {
+  run <- function(...) {
+    disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
+  }
+  default <- run()
+  expect_equal(default, run(minimum_cases = 3))
+  one <- run(minimum_cases = 1)
+  expect_gt(sum(one$D_E >= 1), sum(one$D_E >= 3))
+  expect_equal(one$Bonferroni, pmin(1, one$p_value_fisher * sum(one$D_E >= 1)))
+  # no period with enough cases: no correction
+  none <- run(minimum_cases = 1000)
+  expect_equal(none$Bonferroni, none$p_value_fisher)
+})
+
+test_that("Misspelled options give a clear error", {
+  trend <- function(...) disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
+  expect_error(trend(time_granularity = "years"), "`time_granularity` must be one of")
+  expect_error(plot_disproportionality_trend(trend(), metric = "ic"), "`metric` must be one of")
+  df <- disproportionality_analysis("paracetamol", "overdose", sample_Drug, sample_Reac)
+  expect_error(render_forest(df, index = "ror"), "`index` must be one of")
+  tto <- function(...) time_to_onset_analysis("skin care", "acne", sample_Drug, sample_Reac, sample_Ther, ...)
+  expect_error(tto(test = "ad"), "`test` must be one of")
+  expect_error(plot_KS(tto(), RG = "drugs"), "`RG` must be one of")
+  pids <- sample_Demo$primaryid
+  expect_error(reporting_rates(pids, "reactions", temp_reac = sample_Reac), "`entity` must be one of")
+  expect_error(reporting_rates(pids, "reaction", "PT", temp_reac = sample_Reac), "`level` must be one of")
+  expect_error(hierarchical_rates(pids, "drug"), "`entity` must be one of")
 })
