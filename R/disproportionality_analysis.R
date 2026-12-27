@@ -490,7 +490,7 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' @param time_granularity Character string specifying the time granularity. Options are "year", "quarter", or "month". Defaults to "year".
 #' @param cumulative Logical indicating whether to calculate cumulative values. Defaults to `TRUE`.
 #' @param min_2004 Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to `TRUE`.
-#' @param minimum_cases Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases.
+#' @param minimum_cases Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.
 #'
 #' @return A data frame containing the disproportionality results over time, including:
 #' \item{period}{Time period. Default is 'year'. Other values are 'quarter' and 'month'. When using 'quarter' Demo_supp is required}
@@ -608,7 +608,7 @@ disproportionality_trend <- function(
     results <- results[, .(period, TOT = cum_TOT, D_E = cum_D_E, D_nE = cum_D_nE, D = cum_D, nD_E = cum_nD_E, E = cum_E, nD_nE = cum_nD_nE)]
   }
   results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value_fisher") := ror_fisher(D_E, D_nE, nD_E, nD_nE)]
-  results <- results[, Bonferroni := results$p_value_fisher * sum(results$D_E >= minimum_cases)]
+  results <- results[, Bonferroni := pmin(1, p_value_fisher * max(1, sum(D_E >= minimum_cases)))]
   results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_bcpnn(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]

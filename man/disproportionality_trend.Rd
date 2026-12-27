@@ -45,7 +45,7 @@ disproportionality_trend(
 
 \item{min_2004}{Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to \code{TRUE}.}
 
-\item{minimum_cases}{Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases.}
+\item{minimum_cases}{Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.}
 }
 \value{
 A data frame containing the disproportionality results over time, including:
