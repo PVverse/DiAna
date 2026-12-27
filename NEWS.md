@@ -8,6 +8,7 @@ First release on CRAN.
 * `new_descriptive()` is merged into `descriptive()`; the old name still works, with a warning. Pass the tables with the `temp_*` arguments instead of `database`.
 
 ## Changes that may affect your scripts
+* `snippets_install_github()` is removed: use the new `snippets_install()`, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.
 * `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
 * `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
 * `descriptive()` describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as "Non Serious". A new row, "Seriousness recorded", gives the reports that record at least one outcome, and the outcome percentages use only those reports as denominator. By default (`outcome = "each"`) there is one row per outcome type, and a report with several outcomes counts in each; `outcome = "most_severe"` gives one row per report with its most severe outcome. Reporter codes outside the standard list now appear as their own category instead of Unknown, and `num_Substances` (1, 2, 3-5, >5 substances) is included by default.
@@ -47,7 +48,6 @@ First release on CRAN.
 * `hierarchical_rates()` (formerly `hierarchycal_rates()`) works again without first running `import_MedDRA()` or `import_ATC()`, and reads each dictionary at most once. It also accepts `temp_meddra`, `temp_atc`, and the case tables `temp_reac`, `temp_indi` and `temp_drug`.
 * `reporting_rates()` reuses the MedDRA and ATC already loaded in your workspace instead of reading the files on every call, and gains `temp_meddra` and `temp_atc` arguments.
 * `disproportionality_analysis()` accepts factors as `drug_selected` and `reac_selected` (e.g. a column of `Drug`), instead of failing with a join error.
-* `snippets_install_github()` reports the reason when a download fails (e.g. "HTTP status was '404 Not Found'").
 * `new_descriptive(database = <quarter>)` no longer replaces `Demo`, `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the subset of analyzed cases.
 * `retrieve_pregnancy_pids()` now uses its `quarter` argument (it always imported the quarter in `FAERS_version`), and no longer overwrites seven tables in your workspace.
 * `disproportionality_trend()` no longer adds a `period` column to your `Demo` table.
@@ -57,7 +57,6 @@ First release on CRAN.
 * `network_analysis()` no longer draws an extra IsingFit plot or prints a progress bar.
 * `retrieve()` no longer fails when a MedDRA table is passed as `temp_meddra`, and uses only the primary ATC code when `temp_atc` is given.
 * `disproportionality_analysis()` and `time_to_onset_analysis()`: the check for misspelled drugs and events no longer crashes on Windows. In non-interactive sessions (scripts, R Markdown, batch jobs) it now gives a warning instead of a prompt; previously `time_to_onset_analysis()` stopped in that case.
-* `snippets_install_github()` now keeps the user's existing RStudio snippets, replacing only those with the same name, and finds the snippets folder on Windows.
 * `setup_DiAna()` checks the quarter before creating any folder, restores the `timeout` option when it ends, and handles a canceled dialog.
 
 ## Documentation

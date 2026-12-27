@@ -27,7 +27,7 @@ export(reporting_rates)
 export(retrieve)
 export(retrieve_pregnancy_pids)
 export(setup_DiAna)
-export(snippets_install_github)
+export(snippets_install)
 export(tailor_disproportionality_threshold)
 export(time_to_onset_analysis)
 import(data.table)
@@ -104,7 +104,6 @@ importFrom(igraph,
   set_vertex_attr,
   simplify
 )
-importFrom(jsonlite,fromJSON)
 importFrom(magrittr,"%>%")
 importFrom(purrr,
   map,
@@ -131,7 +130,6 @@ importFrom(utils,
   askYesNo,
   download.file,
   globalVariables,
-  modifyList,
   packageDate,
   packageVersion,
   unzip

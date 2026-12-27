@@ -9,10 +9,10 @@ test_that("Snippets are parsed and written back unchanged", {
   expect_equal(unlist(strsplit(format_snippets(parsed), "\n")), lines)
 })
 
-test_that("Downloaded snippets are merged into the existing ones", {
+test_that("New snippets are merged into the existing ones", {
   existing <- parse_snippets(c("snippet lib", "\tlibrary(x)", "snippet mine", "\tmy_code()"))
-  downloaded <- parse_snippets(c("snippet lib", "\tlibrary(DiAna)", "snippet diana", "\tsetup_DiAna()"))
-  merged <- utils::modifyList(existing, downloaded)
+  new <- parse_snippets(c("snippet lib", "\tlibrary(DiAna)", "snippet diana", "\tsetup_DiAna()"))
+  merged <- utils::modifyList(existing, new)
   expect_named(merged, c("lib", "mine", "diana"))
   expect_equal(merged$lib, "\tlibrary(DiAna)")
   expect_equal(merged$mine, "\tmy_code()")
@@ -25,51 +25,53 @@ test_that("Text before the first snippet header is ignored", {
 
 test_that("Snippets are not installed in a non-interactive session", {
   local_mocked_bindings(is_interactive = function() FALSE)
-  expect_error(snippets_install_github(), "interactively")
-})
-
-test_that("snippets_install_github() merges the downloaded snippets into the user's file", {
-  path <- tempfile(fileext = ".snippets")
-  writeLines(c("snippet lib", "\tlibrary(x)", "snippet mine", "\tmy_code()"), path)
-  listing <- '[{"type": "file", "name": "r.snippets", "download_url": "https://example.org/r.snippets"},
-               {"type": "file", "name": "LICENSE", "download_url": "https://example.org/LICENSE"},
-               {"type": "dir", "name": "old", "download_url": null}]'
-  local_mocked_bindings(
-    is_interactive = function() TRUE,
-    ask_yes_no = function(msg) TRUE,
-    snippets_path = function() path,
-    read_url = function(address) {
-      if (grepl("api.github.com", address)) {
-        listing
-      } else {
-        "snippet lib\n\tlibrary(DiAna)\nsnippet diana\n\tsetup_DiAna()"
-      }
-    }
-  )
-  expect_message(snippets_install_github(), "2 snippets installed")
-  merged <- parse_snippets(readLines(path))
-  expect_named(merged, c("lib", "mine", "diana"))
-  expect_equal(merged$lib, "\tlibrary(DiAna)")
-  expect_equal(merged$mine, "\tmy_code()")
-})
-
-test_that("snippets_install_github() changes nothing if the user declines or has no snippets file", {
-  path <- tempfile(fileext = ".snippets")
-  writeLines(c("snippet mine", "\tmy_code()"), path)
-  local_mocked_bindings(
-    is_interactive = function() TRUE,
-    ask_yes_no = function(msg) FALSE,
-    snippets_path = function() path,
-    read_url = function(address) stop("should not download")
-  )
-  expect_error(snippets_install_github(), "not downloaded")
-  expect_equal(readLines(path), c("snippet mine", "\tmy_code()"))
-
-  local_mocked_bindings(snippets_path = function() tempfile())
-  expect_error(snippets_install_github(), "Edit Code Snippets")
+  expect_error(snippets_install(), "interactively")
 })
 
 test_that("snippets_path() points to the RStudio snippets folder", {
   expect_match(snippets_path(), "r\\.snippets$")
   expect_match(snippets_path(), "snippets", fixed = TRUE)
+})
+
+packaged_snippets <- function() {
+  parse_snippets(readLines(system.file("snippets", "r.snippets", package = "DiAna")))
+}
+
+test_that("The packaged snippet is valid R code and calls functions that exist", {
+  snippet <- packaged_snippets()$new_FAERS_project
+  code <- parse(text = snippet)
+  calls <- setdiff(all.names(code), all.vars(code))
+  exported <- c("import", "import_MedDRA", "import_ATC")
+  expect_true(all(exported %in% calls))
+  expect_true(all(exported %in% getNamespaceExports("DiAna")))
+  # nothing else is called apart from base R and here::here()
+  expect_true(all(setdiff(calls, c(exported, "here")) %in% ls(baseenv(), all.names = TRUE)))
+  # the quarter can be downloaded
+  quarter <- sub('.*FAERS_version <- "([^"]+)".*', "\\1", snippet)
+  expect_true(quarter %in% names(DiAna_quarter_urls))
+})
+
+test_that("snippets_install() adds the packaged snippets and keeps the others", {
+  path <- tempfile(fileext = ".snippets")
+  local_mocked_bindings(
+    is_interactive = function() TRUE,
+    ask_yes_no = function(msg) TRUE,
+    snippets_path = function() path
+  )
+  writeLines(c("snippet mine", "\tmy_code()"), path)
+  expect_message(snippets_install(), "1 snippets? installed")
+  expect_equal(parse_snippets(readLines(path)), c(list(mine = "\tmy_code()"), packaged_snippets()))
+})
+
+test_that("snippets_install() changes nothing if the user declines or has no snippets file", {
+  path <- tempfile(fileext = ".snippets")
+  writeLines(c("snippet mine", "\tmy_code()"), path)
+  local_mocked_bindings(
+    is_interactive = function() TRUE, ask_yes_no = function(msg) FALSE, snippets_path = function() path
+  )
+  expect_error(snippets_install(), "not installed")
+  expect_equal(readLines(path), c("snippet mine", "\tmy_code()"))
+
+  local_mocked_bindings(snippets_path = function() tempfile())
+  expect_error(snippets_install(), "Edit Code Snippets")
 })
