@@ -536,6 +536,19 @@ test_that("tailor_disproportionality_threshold() returns a new table and keeps t
   expect_equal(df, original)
 })
 
+test_that("disproportionality_comparison() rejects impossible counts", {
+  expect_error(disproportionality_comparison(900, 900, 10, 1000), "impossible: 1790 reports")
+  expect_error(disproportionality_comparison(-1, 50, 0, 1000), "negative")
+  # all the reports have the drug, the event or both: possible
+  expect_no_error(disproportionality_comparison(600, 500, 100, 1000, print_results = FALSE))
+})
+
+test_that("disproportionality_comparison() has no NaN limits with 0 cases", {
+  res <- disproportionality_comparison(100, 50, 0, 10000, print_results = FALSE)
+  expect_equal(res$PRR, "0 (not estimable)")
+  expect_equal(res$RRR, "0 (not estimable)")
+  expect_false(any(grepl("NaN", unlist(res))))
+})
 test_that("Misspelled options give a clear error", {
   trend <- function(...) disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo, ...)
   expect_error(trend(time_granularity = "years"), "`time_granularity` must be one of")

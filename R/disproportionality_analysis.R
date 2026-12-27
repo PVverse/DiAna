@@ -372,6 +372,7 @@ render_forest <- function(disproportionality_df,
 #'   \item \code{IC}: Information Component with confidence intervals.
 #'   \item \code{IC_gamma}: Gamma distribution-based Information Component with confidence intervals.
 #' }
+#' With 0 cases the limits of the PRR and RRR cannot be calculated, and are given as "not estimable".
 #' @details
 #' The function constructs a contingency table for the drug-event combination and computes the following metrics:
 #' \describe{
@@ -394,6 +395,9 @@ render_forest <- function(disproportionality_df,
 disproportionality_comparison <- function(drug_count = length(pids_drug), event_count = length(pids_event),
                                           drug_event_count = length(intersect(pids_drug, pids_event)), tot = nrow(Demo), print_results = TRUE) {
   check_workspace_defaults(c("drug_count", "event_count", "drug_event_count", "tot"))
+  if (any(c(drug_count, event_count, drug_event_count, tot) < 0)) {
+    stop("The counts of reports cannot be negative. Please check the provided counts.")
+  }
   if (drug_count < drug_event_count) {
     stop("The count of reports recording a drug cannot be lower than the count of reports recording the drug and the event. Please check the provided counts.")
   }
@@ -402,6 +406,14 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   }
   if (event_count > tot | drug_count > tot | drug_event_count > tot) {
     stop("The count of total reports cannot be lower than any other provided count. Please check the provided counts.")
+  }
+  # reports with the drug, the event or both; as.numeric() avoids integer overflow
+  drug_or_event <- as.numeric(drug_count) + event_count - drug_event_count
+  if (drug_or_event > tot) {
+    stop("The provided counts are impossible: ", drug_or_event, " reports would record the drug, the event or both, more than the total of ",
+      tot, ". Please check the provided counts.",
+      call. = FALSE
+    )
   }
   tab <- as.matrix(data.table(
     E = c(drug_event_count, event_count - drug_event_count),
@@ -439,8 +451,8 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   PRR_lower <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.025) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
   PRR_upper <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.975) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
   ROR <- format_estimate(ROR_median, ROR_lower, ROR_upper)
-  PRR <- paste0(round(PRR_median, 2), " (", round(PRR_lower, 2), "-", round(PRR_upper, 2), ")")
-  RRR <- paste0(round(RRR_median, 2), " (", round(RRR_lower, 2), "-", round(RRR_upper, 2), ")")
+  PRR <- format_ratio(PRR_median, PRR_lower, PRR_upper)
+  RRR <- format_ratio(RRR_median, RRR_lower, RRR_upper)
   IC <- format_estimate(IC_median, IC_lower, IC_upper)
   IC_gamma <- paste0(round(gamma_median, 2), " (", round(gamma_lower, 2), "-", round(gamma_upper, 2), ")")
   if (print_results) {

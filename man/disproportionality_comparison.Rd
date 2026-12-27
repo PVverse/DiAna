@@ -32,6 +32,7 @@ This function prints a contingency table and several disproportionality metrics 
 \item \code{IC}: Information Component with confidence intervals.
 \item \code{IC_gamma}: Gamma distribution-based Information Component with confidence intervals.
 }
+With 0 cases the limits of the PRR and RRR cannot be calculated, and are given as "not estimable".
 }
 \description{
 This function performs a disproportionality analysis for drug-event combinations in the FAERS dataset,

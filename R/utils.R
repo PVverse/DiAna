@@ -383,3 +383,17 @@ nested_palette <- function(groups) {
   }
   colors[seq_len(n)]
 }
+
+#' Text of a ratio with its interval, or "not estimable"
+#'
+#' The limits of the PRR and RRR cannot be calculated with 0 cases.
+#' @noRd
+format_ratio <- function(median, lower, upper) {
+  if (is.nan(median)) {
+    return("not estimable")
+  }
+  if (is.nan(lower) || is.nan(upper)) {
+    return(paste0(round(median, 2), " (not estimable)"))
+  }
+  format_estimate(median, lower, upper)
+}
