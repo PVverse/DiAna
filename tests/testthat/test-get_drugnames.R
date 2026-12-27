@@ -16,6 +16,7 @@ test_that("get_drugnames() accepts several drugs", {
 })
 
 test_that("get_drugnames() warns about drugs that are not found", {
+  local_mocked_bindings(is_interactive = function() FALSE)
   expect_warning(res <- get_drugnames("adalimumabb", sample_Drug, sample_Drug_Name), "adalimumabb")
   expect_equal(nrow(res), 0)
   expect_warning(get_drugnames(c("adalimumab", "infliximabb"), sample_Drug, sample_Drug_Name), "infliximabb")

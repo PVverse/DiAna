@@ -1,3 +1,4 @@
+
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 # DiAna
@@ -54,22 +55,39 @@ analyses using DiAna.
 
 ## Setting Up Your DiAna Project
 
-For an organized and efficient workflow, we recommend creating a dedicated project for your DiAna analyses. Follow these steps to set up your DiAna project in R Studio:
+For an organized and efficient workflow, we recommend creating a
+dedicated project for your DiAna analyses. Follow these steps to set up
+your DiAna project in R Studio:
 
-1.  Open R Studio: Start by opening R Studio on your computer. If you’ve just installed R Studio, you can find it in your applications or programs menu.
+1.  Open R Studio: Start by opening R Studio on your computer. If you’ve
+    just installed R Studio, you can find it in your applications or
+    programs menu.
 
-2.  Create a New Project: In R Studio, click on File in the upper left corner, then select New Project. Choose New Directory and then New Project. Name your project (e.g., “DiAna”) and specify a location on your Desktop or any preferred directory.
+2.  Create a New Project: In R Studio, click on File in the upper left
+    corner, then select New Project. Choose New Directory and then New
+    Project. Name your project (e.g., “DiAna”) and specify a location on
+    your Desktop or any preferred directory.
 
-3.  Install the DiAna package: Begin by installing the DiAna package from [GitHub](https://github.com/) writing and running the following lines in the console:
+3.  Install the DiAna package: Begin by installing the DiAna package
+    from [GitHub](https://github.com/) writing and running the following
+    lines in the console:
 
 ``` r
 install.packages("devtools")
 devtools::install_github("PVverse/DiAna")
 ```
 
-It may be useful to run this command from time to time to download the latest update to the package (e.g., bugs solved, new or improved functions)
+It may be useful to run this command from time to time to download the
+latest update to the package (e.g., bugs solved, new or improved
+functions)
 
-4.  Setup the DiAna project: The first time we use DiAna, we have to set up the folder where the data will be stored together with the results of the analyses. This command will require a good internet connection. The better your internet connection, the faster the download. It usually takes between a few minutes and 20 minutes. On the console, we run the two rows below (note that rows preceded by a \# are comments and not commands):
+4.  Setup the DiAna project: The first time we use DiAna, we have to set
+    up the folder where the data will be stored together with the
+    results of the analyses. This command will require a good internet
+    connection. The better your internet connection, the faster the
+    download. It usually takes between a few minutes and 20 minutes. On
+    the console, we run the two rows below (note that rows preceded by a
+    \# are comments and not commands):
 
 ``` r
 library(DiAna)

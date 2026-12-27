@@ -306,12 +306,12 @@ requires a subscription, free for academics, from
    your release:
 
    ```{r meddra-build}
-   script <- file.path(tempdir(), "meddra_from_msso.R")
-   download.file("https://raw.githubusercontent.com/PVverse/DiAna/main/data-raw/cleaning/MedDRA_setup/meddra_from_msso.R", script)
-   system2(
-     file.path(R.home("bin"), "Rscript"),
-     shQuote(c(script, "path/to/MedAscii", "external_sources/meddra.csv"))
-   )
+script <- file.path(tempdir(), "meddra_from_msso.R")
+download.file("https://raw.githubusercontent.com/PVverse/DiAna/main/data-raw/cleaning/MedDRA_setup/meddra_from_msso.R", script)
+system2(
+  file.path(R.home("bin"), "Rscript"),
+  shQuote(c(script, "path/to/MedAscii", "external_sources/meddra.csv"))
+)
    ```
 
 3. Load it with `import_MedDRA()`. MedDRA is licensed: do not share this file.
