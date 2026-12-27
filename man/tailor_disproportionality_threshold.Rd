@@ -24,7 +24,7 @@ tailor_disproportionality_threshold(
 \item{multiple_comparison}{A logical value indicating whether to apply multiple comparison adjustments (e.g., Bonferroni correction). Defaults to TRUE.}
 }
 \value{
-A data frame with two new columns: \code{ROR_signal} and \code{IC_signal}, categorizing the signals based on the provided thresholds.
+A copy of the data frame with the columns \code{ROR_signal} and \code{IC_signal}, categorizing the signals based on the provided thresholds.
 }
 \description{
 This function analyzes a data frame of disproportionality metrics and categorizes signals based on specified thresholds.

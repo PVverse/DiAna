@@ -163,7 +163,7 @@ disproportionality_analysis <- function(
     to_write <- results[, !vapply(results, is.list, logical(1)), with = FALSE]
     writexl::write_xlsx(to_write, paste0(sub("\\.xlsx$", "", file_name), ".xlsx"))
   }
-  return(results)
+  return(results[])
 }
 
 
@@ -589,7 +589,7 @@ disproportionality_trend <- function(
   results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_bcpnn(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
-  return(results)
+  return(results[])
 }
 
 #' Plot Disproportionality Trend
@@ -738,7 +738,7 @@ format_input_disproportionality <- function(input) {
 #' @param frequentist_threshold A numeric value specifying the threshold for the Reporting Odds Ratio (ROR) signal. Defaults to 1.
 #' @param multiple_comparison A logical value indicating whether to apply multiple comparison adjustments (e.g., Bonferroni correction). Defaults to TRUE.
 #'
-#' @return A data frame with two new columns: `ROR_signal` and `IC_signal`, categorizing the signals based on the provided thresholds.
+#' @return A copy of the data frame with the columns `ROR_signal` and `IC_signal`, categorizing the signals based on the provided thresholds.
 #'
 #' @details
 #' The function categorizes signals into four levels:
@@ -761,7 +761,7 @@ format_input_disproportionality <- function(input) {
 tailor_disproportionality_threshold <- function(disproportionality_df, minimum_cases = 3,
                                                 log2_threshold = 0, frequentist_threshold = 1,
                                                 multiple_comparison = TRUE) {
-  results <- disproportionality_df
+  results <- data.table::copy(disproportionality_df)
   results[, ROR_signal := "not enough cases"]
   results[D_E >= minimum_cases, ROR_signal := "no SDR"]
   results[D_E >= minimum_cases & ROR_lower > frequentist_threshold & multiple_comparison == FALSE, ROR_signal := "SDR"]
@@ -776,6 +776,7 @@ tailor_disproportionality_threshold <- function(disproportionality_df, minimum_c
   )]
   results <- results[, ROR_signal := factor(ROR_signal, levels = c("not enough cases", "no SDR", "weak SDR", "SDR"), ordered = TRUE)]
   results <- results[, IC_signal := factor(IC_signal, levels = c("not enough cases", "no SDR", "SDR"), ordered = TRUE)]
+  results[]
 }
 
 #' Render a Forest Plot Table from Disproportionality Data

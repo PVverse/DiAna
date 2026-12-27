@@ -512,3 +512,26 @@ test_that("render_forest() colors more than 7 nested groups", {
   expect_length(unique(colors), 10)
   expect_false(any(is.na(colors) | colors == "grey50"))
 })
+
+test_that("Results print the first time their name is typed", {
+  prints <- function(code) {
+    script <- tempfile(fileext = ".R")
+    on.exit(unlink(script))
+    writeLines(c(paste("x <-", code), "x"), script)
+    out <- utils::capture.output(source(script, local = new.env(parent = environment()), print.eval = TRUE))
+    length(out) > 0L
+  }
+  expect_true(prints('disproportionality_analysis("paracetamol", "overdose", sample_Drug, sample_Reac, store_pids = TRUE)'))
+  expect_true(prints('disproportionality_trend("paracetamol", "overdose", sample_Drug, sample_Reac, sample_Demo)'))
+  expect_true(prints('time_to_onset_analysis("skin care", "acne", sample_Drug, sample_Reac, sample_Ther)'))
+  expect_true(prints('get_drugnames("adalimumab", sample_Drug, sample_Drug_Name)'))
+})
+
+test_that("tailor_disproportionality_threshold() returns a new table and keeps the original", {
+  df <- disproportionality_analysis("paracetamol", "overdose", temp_drug = sample_Drug, temp_reac = sample_Reac)
+  original <- data.table::copy(df)
+  tailored <- tailor_disproportionality_threshold(df, minimum_cases = 100)
+  expect_visible(tailor_disproportionality_threshold(df, minimum_cases = 100))
+  expect_equal(as.character(tailored$IC_signal), "not enough cases")
+  expect_equal(df, original)
+})

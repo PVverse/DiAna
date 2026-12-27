@@ -178,7 +178,7 @@ time_to_onset_analysis <- function(
     results <- results[, Q3 := map2(index, D_E, \(x, y) summary(unlist(y))[[5]])]
     results <- results[, max := map2(index, D_E, \(x, y) summary(unlist(y))[[6]])]
   }
-  return(results)
+  return(results[])
 }
 
 #' Plot Kolmogorov-Smirnov (KS) plot
