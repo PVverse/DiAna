@@ -117,11 +117,54 @@ test_that("new_descriptive() is deprecated and gives the same table as descripti
   expect_equal(old, do.call(descriptive, c(list(pids_cases = pids, drug = "adalimumab"), sample_tables)))
 })
 
+test_that("descriptive() describes list_pids with and without a reference group", {
+  pids <- sample_Demo[sex == "F"]$primaryid
+  others <- sample_Demo[sex == "M"]$primaryid
+  groups <- list("Group A" = c(pids[1:10], others[1:4]), "Group B" = integer(0))
+  run <- function(...) suppressWarnings(do.call(descriptive, c(list(pids_cases = pids, vars = "sex", ...), sample_tables)))
+  alone <- run(list_pids = groups)
+  expect_equal(row_of(alone, "Group A")$N_cases, "10")
+  expect_equal(row_of(alone, "Group B")$N_cases, "0")
+  compared <- run(list_pids = groups, RG = others)
+  label <- grep("Group A", compared[[1]])
+  expect_equal(compared$N_cases[label], "10")
+  expect_equal(compared$N_controls[label], "4")
+  expect_error(run(list_pids = list(pids)), "must be a named list")
+})
+
+test_that("descriptive() says how many reports are both cases and non-cases", {
+  pids <- sample_Demo$primaryid
+  run <- function(...) {
+    suppressWarnings(do.call(descriptive, c(list(pids_cases = pids[1:60], RG = pids[51:200], vars = "sex", ...), sample_tables)))
+  }
+  expect_message(res <- run(), "10 reports are in both")
+  expect_equal(c(res$N_cases[1], res$N_controls[1]), c("60", "140"))
+  # the cases are part of the reference group by design
+  expect_no_message(run(method = "goodness_of_fit"))
+})
+
+test_that("descriptive() works if no report has a country or a reporter", {
+  demo <- data.table::copy(sample_Demo)[1:60]
+  demo[, `:=`(occr_country = NA, reporter_country = NA, occp_cod = NA)]
+  tables <- sample_tables
+  tables$temp_demo <- demo
+  alone <- suppressWarnings(do.call(descriptive, c(list(pids_cases = demo$primaryid), tables)))
+  expect_equal(alone$N_cases[1], "60")
+  expect_equal(row_of(alone, "country")$N_cases, "0")
+  compared <- suppressWarnings(do.call(descriptive, c(list(pids_cases = demo$primaryid[1:30], RG = demo$primaryid[31:60]), tables)))
+  expect_equal(compared$N_controls[1], "30")
+})
+
 test_that("descriptive() gives clear messages for wrong input", {
   run <- function(...) do.call(descriptive, c(list(...), sample_tables))
+  expect_error(run(integer(0)), "no cases to describe")
+  expect_error(run(c(1, 2)), "no cases to describe")
   pids <- sample_Demo$primaryid[1:50]
   expect_error(run(pids, vars = c("sex", "ages")), "unknown variables: ages")
   expect_error(run(pids, method = "independence"), "`method` must be one of")
+  # no reports to compare with: not found, or all of them are cases
+  expect_error(run(pids, RG = 1, vars = "sex"), "`RG` has no reports")
+  expect_error(run(pids, RG = pids[1:5], vars = "sex"), "`RG` has no reports")
   # other columns of Demo can be described
   expect_no_error(run(pids, vars = c("sex", "rept_cod"), drug = "adalimumab"))
 })

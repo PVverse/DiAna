@@ -35,11 +35,11 @@ new_descriptive(
 
 \item{file_name}{The name of the Excel file to save the results. Default is "Descriptives.xlsx". It only works if save_in_excel is TRUE.}
 
-\item{vars}{A character vector of variable names to include in the analysis.}
+\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{temp_demo}, including ones created by the user.}
 
-\item{list_pids}{A list of vectors with primary IDs for custom groups whose distribution should be described. Default is an empty list.}
+\item{list_pids}{A named list of vectors with primary IDs for custom groups whose distribution should be described, with or without a reference group. The names are the labels of the groups. Default is an empty list.}
 
-\item{method}{The method for Chi-square test analysis, either "independence_test" or "goodness_of_fit". Default is "independence_test". It applies only for comparisons between cases and non-cases.}
+\item{method}{What the cases are compared with, if \code{RG} is given: \code{"independence_test"} (default) compares them with the reports in \code{RG} that are not cases; \code{"goodness_of_fit"} compares them with the reports in \code{RG} and the cases taken together. The tests are the same: see the section "Tests".}
 
 \item{database}{For \code{new_descriptive()}: \code{"sample"} for the sample data
 shipped with DiAna, or the name of a folder in \verb{data/} (a FAERS quarter

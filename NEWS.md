@@ -24,6 +24,7 @@ First release on CRAN.
 * `render_forest()` sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.
 * `render_forest()` and `render_tto()` give a color to every nested group. With more than 7 groups, the others had none.
 * The results of `disproportionality_trend()`, `time_to_onset_analysis()`, `get_drugnames()` and `disproportionality_analysis(store_pids = TRUE)` are printed the first time their name is typed in the console.
+* `descriptive()` also describes the groups in `list_pids` when there is no reference group, says how many reports are in both `pids_cases` and `RG` (they are counted only as cases), no longer fails if no report has a country or a reporter, and gives a clear error if there are no cases, or no other reports to compare them with.
 * `disproportionality_trend()` works with the other MedDRA levels (e.g. `meddra_level = "soc"`), using the `MedDRA` in your workspace. Previously it failed with "column not found".
 * `disproportionality_analysis()` with `save_in_excel = TRUE` adds the extension `.xlsx` to the file name, and no longer fails with `store_pids = TRUE`: the lists of primaryids are left out of the file.
 * `time_to_onset_analysis()` with `test = "AD"` gives `NA`, instead of a p-value of 1, when there are no other reports of the event or of the drug to compare the cases with.
@@ -56,6 +57,7 @@ First release on CRAN.
 
 ## Documentation
 * The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval when there are few cases.
+* The help page of `descriptive()` describes the tests actually used (Fisher's exact test and Wilcoxon rank-sum test), and what `method` changes.
 
 ## Dependencies
 * DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with `stats::fisher.test()`, which questionr was calling.

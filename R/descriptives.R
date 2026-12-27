@@ -44,6 +44,17 @@
 #'     non-serious.
 #' }
 #'
+#' @section Tests:
+#' If `RG` is given, categorical variables are compared with Fisher's exact test
+#' ([stats::fisher.test()]) and continuous variables with the Wilcoxon rank-sum
+#' test ([stats::wilcox.test()]). P-values are corrected for multiple testing
+#' with Holm's method. Reports in both `pids_cases` and `RG` are
+#' counted only as cases, unless `method = "goodness_of_fit"`.
+#'
+#' For variables with more than two categories, the p-value of Fisher's test
+#' comes from random simulations, so it changes slightly at each run. Use
+#' [set.seed()] before the function to always obtain the same values.
+#'
 #' @return The descriptive statistics as a table (a tibble), with counts and
 #'   percentages for cases and, if `RG` is given, for non-cases with p-values.
 #'   If `save_in_excel = TRUE`, the table is also saved to `file_name`.
@@ -91,8 +102,33 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
                         temp_demo = Demo, temp_drug = Drug, temp_reac = Reac,
                         temp_indi = Indi, temp_outc = Outc, temp_ther = Ther) {
   outcome <- match.arg(outcome)
+  check_option(method, c("independence_test", "goodness_of_fit"), "method")
+  if (length(list_pids) > 0L && (is.null(names(list_pids)) || any(names(list_pids) %in% c("", NA)))) {
+    stop("`list_pids` must be a named list, e.g. `list(\"Group A\" = pids_a)`.", call. = FALSE)
+  }
   check_workspace_defaults(c("temp_demo", "temp_drug", "temp_reac", "temp_indi", "temp_outc"))
   if ("time_to_onset" %in% vars && !is.null(drug)) check_workspace_defaults("temp_ther")
+  unknown_vars <- setdiff(vars, c(eval(formals(descriptive)$vars), names(temp_demo)))
+  if (length(unknown_vars) > 0L) {
+    stop("`vars` contains unknown variables: ", paste(unknown_vars, collapse = ", "),
+      ". The variables available are ", paste(eval(formals(descriptive)$vars), collapse = ", "),
+      ", and the columns of `temp_demo`.",
+      call. = FALSE
+    )
+  }
+  if (!any(pids_cases %in% temp_demo$primaryid)) {
+    stop("None of the reports in `pids_cases` was found in `temp_demo`: there are no cases to describe.", call. = FALSE)
+  }
+  if (!is.null(RG)) {
+    non_cases <- if (method == "independence_test") setdiff(RG, pids_cases) else RG
+    if (!any(non_cases %in% temp_demo$primaryid)) {
+      stop("`RG` has no reports to compare the cases with: none was found in `temp_demo`, or all of them are cases.", call. = FALSE)
+    }
+    n_both <- length(intersect(pids_cases, RG))
+    if (n_both > 0L && method == "independence_test") {
+      message(n_both, " reports are in both `pids_cases` and `RG`: they are counted only as cases.")
+    }
+  }
   # import data (subsetting creates copies, so the tables passed in are not modified)
   pids_tot <- base::union(pids_cases, RG)
   temp_demo <- temp_demo[primaryid %in% pids_tot]
@@ -126,7 +162,7 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     )
   )]
 
-  temp$Reporter <- as.factor(temp$Reporter)
+  temp$Reporter <- as_factor_or_na(temp$Reporter)
   temp[, age_in_years := age_in_days / 365]
   temp[, age_range := cut(age_in_days, c(0, 28, 730, 4380, 6570, 10950, 18250, 23725, 27375, 31025, 36500, 73000),
     include.lowest = TRUE, right = FALSE,
@@ -152,7 +188,7 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     temp <- dplyr::distinct(country_dictionary[, .(country, continent)][!is.na(country)])[temp, on = "country"]
     temp$continent <- factor(temp$continent, levels = c("North America", "Europe", "Asia", "South America", "Oceania", "Africa"), ordered = TRUE)
   }
-  temp$country <- as.factor(temp$country)
+  temp$country <- as_factor_or_na(temp$country)
   temp <- temp_reac[, .N, by = "primaryid"][, .(primaryid, Reactions = N)][temp, on = "primaryid"]
   temp <- temp_drug[, .N, by = "primaryid"][, .(primaryid, Substances = N)][temp, on = "primaryid"]
   if ("num_Substances" %in% vars) {
@@ -197,6 +233,12 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
   # outcomes is given by "Seriousness recorded"
   drop_outcome_unknown <- function(x) x[!(x$variable %in% outcome_vars & x$row_type == "missing"), ]
 
+  # custom groups
+  for (group in names(list_pids)) {
+    temp[[group]] <- temp$primaryid %in% list_pids[[group]]
+  }
+  vars <- c(vars, names(list_pids))
+
   # descriptive only cases
   if (is.null(RG)) {
     # select the vars
@@ -223,15 +265,10 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     }
   } else {
     # descriptives cases and non-cases
-    vars <- c(vars, "Group", names(list_pids))
+    vars <- c(vars, "Group")
     suppressWarnings(temp[, Group := ifelse(primaryid %in% pids_cases, "Cases", "Non-Cases")])
     if (method == "goodness_of_fit") {
       temp <- rbindlist(list(temp, temp[Group == "Cases"][, Group := "Non-Cases"]))
-    }
-    if (!is.null(names(list_pids))) {
-      for (n in 1:length(list_pids)) {
-        temp[[names(list_pids)[[n]]]] <- temp$primaryid %in% list_pids[[n]]
-      }
     }
     temp <- temp[, ..vars]
     # perform the descriptive analysis
@@ -322,6 +359,13 @@ new_descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     tables
   ))
 }
+
+#' Convert to factor, unless all values are missing
+#'
+#' gtsummary does not accept factors without levels. A logical `NA` is
+#' described with 0 reports, and all the reports as "Unknown".
+#' @noRd
+as_factor_or_na <- function(x) if (all(is.na(x))) as.logical(x) else as.factor(x)
 
 #' Seriousness outcomes of each report, for descriptive()
 #'

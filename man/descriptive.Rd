@@ -35,11 +35,11 @@ descriptive(
 
 \item{file_name}{The name of the Excel file to save the results. Default is "Descriptives.xlsx". It only works if save_in_excel is TRUE.}
 
-\item{vars}{A character vector of variable names to include in the analysis.}
+\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{temp_demo}, including ones created by the user.}
 
-\item{list_pids}{A list of vectors with primary IDs for custom groups whose distribution should be described. Default is an empty list.}
+\item{list_pids}{A named list of vectors with primary IDs for custom groups whose distribution should be described, with or without a reference group. The names are the labels of the groups. Default is an empty list.}
 
-\item{method}{The method for Chi-square test analysis, either "independence_test" or "goodness_of_fit". Default is "independence_test". It applies only for comparisons between cases and non-cases.}
+\item{method}{What the cases are compared with, if \code{RG} is given: \code{"independence_test"} (default) compares them with the reports in \code{RG} that are not cases; \code{"goodness_of_fit"} compares them with the reports in \code{RG} and the cases taken together. The tests are the same: see the section "Tests".}
 
 \item{outcome}{How to describe the seriousness outcomes, when \code{"Outcome"}
 is in \code{vars}:
@@ -89,6 +89,19 @@ reports with at least one recorded outcome. Reports without any
 recorded outcome are excluded from that denominator, not counted as
 non-serious.
 }
+}
+
+\section{Tests}{
+
+If \code{RG} is given, categorical variables are compared with Fisher's exact test
+(\code{\link[stats:fisher.test]{stats::fisher.test()}}) and continuous variables with the Wilcoxon rank-sum
+test (\code{\link[stats:wilcox.test]{stats::wilcox.test()}}). P-values are corrected for multiple testing
+with Holm's method. Reports in both \code{pids_cases} and \code{RG} are
+counted only as cases, unless \code{method = "goodness_of_fit"}.
+
+For variables with more than two categories, the p-value of Fisher's test
+comes from random simulations, so it changes slightly at each run. Use
+\code{\link[=set.seed]{set.seed()}} before the function to always obtain the same values.
 }
 
 \examples{
