@@ -95,7 +95,7 @@ DiAna_path <- here::here()
 project_name <- "tutorial"
 project_path <- paste0(DiAna_path, "/projects/", project_name)
 if (!file.exists(project_path)) {
-  dir.create(project_path)
+  dir.create(project_path, recursive = TRUE)
 }
 project_path <- paste0(project_path, "/")
 ```
@@ -118,7 +118,7 @@ that is the last quarter we want to be included in the analysis.
 ``` r
 
 ## FAERS_version --------------------------------------------------------------
-FAERS_version <- "24Q1"
+FAERS_version <- "26Q3"
 ```
 
 Note that you have to first download the data using setup_DiAna,
@@ -235,10 +235,10 @@ script automatically instead than manually. It is called snippet: a
 chunk of code that can be included in a script just by writing in the
 script a short snippet command.
 
-You can get a set of useful snippets running the DiAna command
-snippets_install_github() on your console, when you have an internet
-connection. Note that this way it is extremely easy to share scripts of
-FAERS studies.
+You can add this snippet to RStudio by running the DiAna command
+snippets_install() on your console. It asks before changing your
+snippets, keeps the ones you already have, and does not need an internet
+connection.
 
 After running the function, we can just open a new R script and write on
 it “new_FAERS_project” (which R Studio says us it is a snippet), and it
@@ -271,13 +271,13 @@ DiAna_path <- here::here()
 project_name <- "project_name"
 project_path <- paste0(DiAna_path, "/projects/", project_name)
 if (!file.exists(project_path)) {
-  dir.create(project_path)
+  dir.create(project_path, recursive = TRUE)
 }
 project_path <- paste0(project_path, "/")
 
 ## FAERS_version --------------------------------------------------------------
 
-FAERS_version <- "24Q1"
+FAERS_version <- "26Q3"
 
 ## Import data ----------------------------------------------------------------
 import("DRUG")

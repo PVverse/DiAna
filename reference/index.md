@@ -7,8 +7,8 @@ to automatically structure a script.
 
 - [`setup_DiAna()`](https://pvverse.github.io/DiAna/reference/setup_DiAna.md)
   : Set Up DiAna Environment
-- [`snippets_install_github()`](https://pvverse.github.io/DiAna/reference/snippets_install_github.md)
-  : Install RStudio Snippets from GitHub Repository
+- [`snippets_install()`](https://pvverse.github.io/DiAna/reference/snippets_install.md)
+  : Install the RStudio snippets of DiAna
 
 ## Datasets
 

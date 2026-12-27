@@ -68,6 +68,9 @@ metrics (which are also stored in a list):
 - `IC_gamma`: Gamma distribution-based Information Component with
   confidence intervals.
 
+With 0 cases the limits of the PRR and RRR cannot be calculated, and are
+given as "not estimable".
+
 ## Details
 
 The function constructs a contingency table for the drug-event
@@ -119,6 +122,11 @@ other reports of the drug and 5,000 other reports, the exact interval is
 tools using Woolf's ROR, mostly below about 5 cases; `minimum_cases`
 (default 3) already excludes the sparsest combinations from signal
 detection.
+
+The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of
+the drug, 340 of the event and 10,000 in total, the lower limit is 1.25
+in DiAna and 1.60 with Woolf's formula.
 
 ## See also
 

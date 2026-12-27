@@ -108,11 +108,14 @@ for subsequent pharmacovigilance analyses.
 
 For example, the characteristics of reports identified as
 pregnancy-related by the UMC algorithm can be summarized using
-[`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md):
+[`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md).
+PVgravID has a function with the same name, so we write
+[`DiAna::descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
+to use the one of DiAna:
 
 ``` r
 
-descr_table <- descriptive(
+descr_table <- DiAna::descriptive(
   UMC_pregnancy_reports
 )
 
@@ -133,7 +136,7 @@ reference_reports <- sample(
   10000
 )
 
-descr_comp_table <- descriptive(
+descr_comp_table <- DiAna::descriptive(
   UMC_pregnancy_reports,
   RG = reference_reports
 )

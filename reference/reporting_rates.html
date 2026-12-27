@@ -62,7 +62,7 @@ Calculates % as the proportion of individuals recording the event.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">reporting_rates</span><span class="op">(</span></span>
 <span>  <span class="va">pids_cases</span>,</span>
 <span>  entity <span class="op">=</span> <span class="st">"reaction"</span>,</span>
-<span>  level <span class="op">=</span> <span class="st">"pt"</span>,</span>
+<span>  level <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">entity</span> <span class="op">==</span> <span class="st">"substance"</span><span class="op">)</span> <span class="st">"substance"</span> <span class="kw">else</span> <span class="st">"pt"</span>,</span>
 <span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
 <span>  drug_indi <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  temp_reac <span class="op">=</span> <span class="va">Reac</span>,</span>
@@ -89,7 +89,7 @@ Calculates % as the proportion of individuals recording the event.</p>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
-<dd><p>The desired MedDRA or ATC level for counting (default is "pt").</p></dd>
+<dd><p>The desired level for counting. For reactions and indications, a MedDRA level: "pt" (default), "hlt", "hlgt" or "soc". For substances, "substance" (default), or an ATC level: "Class1", "Class2", "Class3" or "Class4".</p></dd>
 
 
 <dt id="arg-drug-role">drug_role<a class="anchor" aria-label="anchor" href="#arg-drug-role"></a></dt>

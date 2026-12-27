@@ -23,6 +23,17 @@ First release on CRAN.
 
 ### Changes that may affect your scripts
 
+- `snippets_install_github()` is removed: use the new
+  [`snippets_install()`](https://pvverse.github.io/DiAna/reference/snippets_install.md),
+  which adds the snippets included in DiAna to RStudio without an
+  internet connection, and keeps your existing ones.
+- [`tailor_disproportionality_threshold()`](https://pvverse.github.io/DiAna/reference/tailor_disproportionality_threshold.md)
+  no longer changes the table it receives: it returns a new one. Assign
+  the result,
+  e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
+- [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
+  needs the package IsingFit, which is no longer installed with DiAna:
+  run `install.packages("IsingFit")` once.
 - [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
   describes seriousness outcomes differently. A report without any
   recorded outcome is not known to be non-serious, so it is no longer
@@ -69,8 +80,53 @@ First release on CRAN.
 - DiAna now requires R 4.1.0 or later (it already used the `\(x)`
   syntax).
 
+### New features
+
+- [`get_drugnames()`](https://pvverse.github.io/DiAna/reference/get_drugnames.md)
+  accepts several drugs, and warns if a drug is not found, instead of
+  returning an empty table.
+- [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
+  has the argument `minimum_cases`, for the Bonferroni correction. It
+  was fixed to 3, which is still the default.
+- Misspelled options now give an error with the accepted values.
+
 ### Bug fixes
 
+- [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
+  no longer gives a Bonferroni-corrected p-value of 0 when no period has
+  enough cases, nor values above 1.
+- [`FAERS_quarter_specifics()`](https://pvverse.github.io/DiAna/reference/FAERS_quarter_specifics.md)
+  gives the MedDRA version of 26Q1, 26Q2 and 26Q3 (29.1).
+- [`render_forest()`](https://pvverse.github.io/DiAna/reference/render_forest.md)
+  sizes each point by its number of cases. All the points had the size
+  of the first row, and were not drawn at all if the first row had 1
+  case.
+- [`render_forest()`](https://pvverse.github.io/DiAna/reference/render_forest.md)
+  and
+  [`render_tto()`](https://pvverse.github.io/DiAna/reference/render_tto.md)
+  give a color to every nested group. With more than 7 groups, the
+  others had none.
+- The results of
+  [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md),
+  [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md),
+  [`get_drugnames()`](https://pvverse.github.io/DiAna/reference/get_drugnames.md)
+  and `disproportionality_analysis(store_pids = TRUE)` are printed the
+  first time their name is typed in the console.
+- [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
+  also describes the groups in `list_pids` when there is no reference
+  group, says how many reports are in both `pids_cases` and `RG` (they
+  are counted only as cases), no longer fails if no report has a country
+  or a reporter, and gives a clear error if there are no cases, or no
+  other reports to compare them with.
+- [`disproportionality_comparison()`](https://pvverse.github.io/DiAna/reference/disproportionality_comparison.md)
+  gives an error for impossible counts (e.g. 900 reports of the drug and
+  900 of the event out of 1,000, but only 10 with both). With 0 cases,
+  the limits of the PRR and RRR are “not estimable” instead of `NaN`.
+- [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
+  explains when there are too few reports or terms to estimate the
+  network.
+- [`retrieve()`](https://pvverse.github.io/DiAna/reference/retrieve.md)
+  writes the cumulative dose as “40 MG”, no longer as “MG 40”.
 - [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
   works with the other MedDRA levels (e.g. `meddra_level = "soc"`),
   using the `MedDRA` in your workspace. Previously it failed with
@@ -167,9 +223,6 @@ First release on CRAN.
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   accepts factors as `drug_selected` and `reac_selected` (e.g. a column
   of `Drug`), instead of failing with a join error.
-- [`snippets_install_github()`](https://pvverse.github.io/DiAna/reference/snippets_install_github.md)
-  reports the reason when a download fails (e.g. “HTTP status was ‘404
-  Not Found’”).
 - `new_descriptive(database = <quarter>)` no longer replaces `Demo`,
   `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the
   subset of analyzed cases.
@@ -207,9 +260,6 @@ First release on CRAN.
   it now gives a warning instead of a prompt; previously
   [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
   stopped in that case.
-- [`snippets_install_github()`](https://pvverse.github.io/DiAna/reference/snippets_install_github.md)
-  now keeps the user’s existing RStudio snippets, replacing only those
-  with the same name, and finds the snippets folder on Windows.
 - [`setup_DiAna()`](https://pvverse.github.io/DiAna/reference/setup_DiAna.md)
   checks the quarter before creating any folder, restores the `timeout`
   option when it ends, and handles a canceled dialog.
@@ -223,10 +273,30 @@ First release on CRAN.
   [`disproportionality_comparison()`](https://pvverse.github.io/DiAna/reference/disproportionality_comparison.md)
   explain that DiAna’s ROR is Fisher’s conditional maximum-likelihood
   odds ratio with an exact confidence interval, and how it differs from
-  the classic ROR with Woolf’s interval when there are few cases.
+  the classic ROR with Woolf’s interval, also used by the pvda package,
+  when there are few cases.
+- The help page of
+  [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
+  describes the tests actually used (Fisher’s exact test and Wilcoxon
+  rank-sum test), and what `method` changes.
+- The help pages of
+  [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
+  and
+  [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
+  explain that some p-values come from random permutations or
+  simulations, and change slightly at each run unless
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) is used.
+- The help page of
+  [`setup_DiAna()`](https://pvverse.github.io/DiAna/reference/setup_DiAna.md)
+  explains that the drug dictionary downloaded is always the latest one,
+  also for older quarters, and links to it for the manual setup.
 
 ### Dependencies
 
+- IsingFit, used only by
+  [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md),
+  is now optional, and gridExtra, never used, is no longer a dependency.
+  The packages installed with DiAna go from 134 to 97.
 - DiAna no longer depends on questionr, lubridate, httr and stringr,
   which reduces the packages installed with it from 158 to 130
   (questionr alone brought in 22, including shiny). Results are

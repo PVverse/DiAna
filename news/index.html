@@ -61,6 +61,12 @@
 <div class="section level3">
 <h3 id="changes-that-may-affect-your-scripts-2-2-0">Changes that may affect your scripts<a class="anchor" aria-label="anchor" href="#changes-that-may-affect-your-scripts-2-2-0"></a></h3>
 <ul><li>
+<code>snippets_install_github()</code> is removed: use the new <code><a href="../reference/snippets_install.html">snippets_install()</a></code>, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.</li>
+<li>
+<code><a href="../reference/tailor_disproportionality_threshold.html">tailor_disproportionality_threshold()</a></code> no longer changes the table it receives: it returns a new one. Assign the result, e.g. <code>df &lt;- tailor_disproportionality_threshold(df, minimum_cases = 5)</code>.</li>
+<li>
+<code><a href="../reference/network_analysis.html">network_analysis()</a></code> needs the package IsingFit, which is no longer installed with DiAna: run <code>install.packages("IsingFit")</code> once.</li>
+<li>
 <code><a href="../reference/descriptive.html">descriptive()</a></code> describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as “Non Serious”. A new row, “Seriousness recorded”, gives the reports that record at least one outcome, and the outcome percentages use only those reports as denominator. By default (<code>outcome = "each"</code>) there is one row per outcome type, and a report with several outcomes counts in each; <code>outcome = "most_severe"</code> gives one row per report with its most severe outcome. Reporter codes outside the standard list now appear as their own category instead of Unknown, and <code>num_Substances</code> (1, 2, 3-5, &gt;5 substances) is included by default.</li>
 <li>Functions no longer write files unless asked: <code><a href="../reference/descriptive.html">descriptive()</a></code>, <code><a href="../reference/DiAna-deprecated.html">new_descriptive()</a></code>, <code><a href="../reference/retrieve.html">retrieve()</a></code>, <code><a href="../reference/DiAna-deprecated.html">hierarchycal_rates()</a></code> (<code>save_in_excel</code>) and <code><a href="../reference/network_analysis.html">network_analysis()</a></code> (<code>save_plot</code>) save only when you pass a <code>file_name</code> or set the argument to <code>TRUE</code>. Calls that relied on the default file name now only return the results. <code><a href="../reference/DiAna-deprecated.html">hierarchycal_rates()</a></code> now also returns the hierarchy as a data.table.</li>
 <li>
@@ -71,8 +77,33 @@
 <li>DiAna now requires R 4.1.0 or later (it already used the <code>\(x)</code> syntax).</li>
 </ul></div>
 <div class="section level3">
+<h3 id="new-features-2-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-2-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/get_drugnames.html">get_drugnames()</a></code> accepts several drugs, and warns if a drug is not found, instead of returning an empty table.</li>
+<li>
+<code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> has the argument <code>minimum_cases</code>, for the Bonferroni correction. It was fixed to 3, which is still the default.</li>
+<li>Misspelled options now give an error with the accepted values.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="bug-fixes-2-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-2-0"></a></h3>
 <ul><li>
+<code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> no longer gives a Bonferroni-corrected p-value of 0 when no period has enough cases, nor values above 1.</li>
+<li>
+<code><a href="../reference/FAERS_quarter_specifics.html">FAERS_quarter_specifics()</a></code> gives the MedDRA version of 26Q1, 26Q2 and 26Q3 (29.1).</li>
+<li>
+<code><a href="../reference/render_forest.html">render_forest()</a></code> sizes each point by its number of cases. All the points had the size of the first row, and were not drawn at all if the first row had 1 case.</li>
+<li>
+<code><a href="../reference/render_forest.html">render_forest()</a></code> and <code><a href="../reference/render_tto.html">render_tto()</a></code> give a color to every nested group. With more than 7 groups, the others had none.</li>
+<li>The results of <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code>, <code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code>, <code><a href="../reference/get_drugnames.html">get_drugnames()</a></code> and <code>disproportionality_analysis(store_pids = TRUE)</code> are printed the first time their name is typed in the console.</li>
+<li>
+<code><a href="../reference/descriptive.html">descriptive()</a></code> also describes the groups in <code>list_pids</code> when there is no reference group, says how many reports are in both <code>pids_cases</code> and <code>RG</code> (they are counted only as cases), no longer fails if no report has a country or a reporter, and gives a clear error if there are no cases, or no other reports to compare them with.</li>
+<li>
+<code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code> gives an error for impossible counts (e.g. 900 reports of the drug and 900 of the event out of 1,000, but only 10 with both). With 0 cases, the limits of the PRR and RRR are “not estimable” instead of <code>NaN</code>.</li>
+<li>
+<code><a href="../reference/network_analysis.html">network_analysis()</a></code> explains when there are too few reports or terms to estimate the network.</li>
+<li>
+<code><a href="../reference/retrieve.html">retrieve()</a></code> writes the cumulative dose as “40 MG”, no longer as “MG 40”.</li>
+<li>
 <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> works with the other MedDRA levels (e.g. <code>meddra_level = "soc"</code>), using the <code>MedDRA</code> in your workspace. Previously it failed with “column not found”.</li>
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> with <code>save_in_excel = TRUE</code> adds the extension <code>.xlsx</code> to the file name, and no longer fails with <code>store_pids = TRUE</code>: the lists of primaryids are left out of the file.</li>
@@ -104,8 +135,6 @@
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> accepts factors as <code>drug_selected</code> and <code>reac_selected</code> (e.g. a column of <code>Drug</code>), instead of failing with a join error.</li>
 <li>
-<code><a href="../reference/snippets_install_github.html">snippets_install_github()</a></code> reports the reason when a download fails (e.g. “HTTP status was ‘404 Not Found’”).</li>
-<li>
 <code>new_descriptive(database = &lt;quarter&gt;)</code> no longer replaces <code>Demo</code>, <code>Drug</code>, <code>Reac</code>, <code>Indi</code>, <code>Outc</code> and <code>Ther</code> in your workspace with the subset of analyzed cases.</li>
 <li>
 <code><a href="../reference/retrieve_pregnancy_pids.html">retrieve_pregnancy_pids()</a></code> now uses its <code>quarter</code> argument (it always imported the quarter in <code>FAERS_version</code>), and no longer overwrites seven tables in your workspace.</li>
@@ -123,17 +152,19 @@
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> and <code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code>: the check for misspelled drugs and events no longer crashes on Windows. In non-interactive sessions (scripts, R Markdown, batch jobs) it now gives a warning instead of a prompt; previously <code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code> stopped in that case.</li>
 <li>
-<code><a href="../reference/snippets_install_github.html">snippets_install_github()</a></code> now keeps the user’s existing RStudio snippets, replacing only those with the same name, and finds the snippets folder on Windows.</li>
-<li>
 <code><a href="../reference/setup_DiAna.html">setup_DiAna()</a></code> checks the quarter before creating any folder, restores the <code>timeout</code> option when it ends, and handles a canceled dialog.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-2-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-2-0"></a></h3>
-<ul><li>The help pages of <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code>, <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> and <code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code> explain that DiAna’s ROR is Fisher’s conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf’s interval when there are few cases.</li>
+<ul><li>The help pages of <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code>, <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> and <code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code> explain that DiAna’s ROR is Fisher’s conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf’s interval, also used by the pvda package, when there are few cases.</li>
+<li>The help page of <code><a href="../reference/descriptive.html">descriptive()</a></code> describes the tests actually used (Fisher’s exact test and Wilcoxon rank-sum test), and what <code>method</code> changes.</li>
+<li>The help pages of <code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code> and <code><a href="../reference/descriptive.html">descriptive()</a></code> explain that some p-values come from random permutations or simulations, and change slightly at each run unless <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> is used.</li>
+<li>The help page of <code><a href="../reference/setup_DiAna.html">setup_DiAna()</a></code> explains that the drug dictionary downloaded is always the latest one, also for older quarters, and links to it for the manual setup.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="dependencies-2-2-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-2-2-0"></a></h3>
-<ul><li>DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, which questionr was calling.</li>
+<ul><li>IsingFit, used only by <code><a href="../reference/network_analysis.html">network_analysis()</a></code>, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.</li>
+<li>DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, which questionr was calling.</li>
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> and <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> compute the IC for all combinations at once, and are about a third faster on many combinations.</li>
 <li>‘PVomega’ (formerly ‘pvOmega’, renamed upstream) moved from Imports to Suggests: it is needed only by <code><a href="../reference/omega_analysis.html">omega_analysis()</a></code>, which explains how to install it from CRAN when it is missing.</li>

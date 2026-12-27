@@ -26,12 +26,12 @@ time_to_onset_analysis(
 - drug_selected:
 
   A list of drugs for analysis. Can be a list of lists (to collapse
-  terms together) if drug_level is set to custom.
+  terms together).
 
 - reac_selected:
 
   A list of adverse events for analysis. Can be a list of lists (to
-  collapse terms together) if meddra_level is set to custom.
+  collapse terms together).
 
 - temp_drug:
 
@@ -49,15 +49,11 @@ time_to_onset_analysis(
 
 - meddra_level:
 
-  The desired MedDRA level for analysis (default is "pt"). If set to
-  "custom" allows a list of lists for reac_selected (collapsing multiple
-  terms).
+  The desired MedDRA level for analysis (default is "pt").
 
 - drug_level:
 
-  The desired drug level for analysis (default is "substance"). If set
-  to "custom" allows a list of lists for reac_selected (collapsing
-  multiple terms).
+  The desired drug level for analysis (default is "substance").
 
 - restriction:
 
@@ -91,6 +87,14 @@ drug-event associations, test statistics, and p-values. `D_event` and
 `D_drug` and `p_drug` with the other reports of the drug. With the AD
 test they are `NA` if there are no other reports to compare with, or
 fewer cases than `minimum_cases`.
+
+## Random permutations
+
+The p-values of the AD test come from random permutations, so they
+change slightly at each run. Use
+[`set.seed()`](https://rdrr.io/r/base/Random.html) before the analysis
+to always obtain the same values. The KS test does not use random
+permutations.
 
 ## References
 

@@ -3,11 +3,13 @@
 performs disproportionality analysis and returns the results, which can
 be plotted using
 [`render_forest()`](https://pvverse.github.io/DiAna/reference/render_forest.md).
-Look at the DiAna website fore extensive tutorials to practically use
-the function
-(`vignette("Disproportionality Analysis", package = "DiAna")`) and to
-design and run disproportionality analysis based on expected biases
-(`vignette("Causal Inference", package = "DiAna")`) Contrary to
+Look at the DiAna website for extensive tutorials to practically use the
+function ([Disproportionality
+Analysis](https://pvverse.github.io/DiAna/articles/Disproportionality_Analysis.html))
+and to design and run disproportionality analysis based on expected
+biases ([Causal
+Inference](https://pvverse.github.io/DiAna/articles/Causal_inference.html)).
+Contrary to
 [`disproportionality_comparison()`](https://pvverse.github.io/DiAna/reference/disproportionality_comparison.md),
 it calculates the association based on the Drug and Reac database, and
 not based on number of reports. See
@@ -61,9 +63,7 @@ disproportionality_analysis(
 
 - drug_level:
 
-  The desired drug level for analysis (default is "substance"). If set
-  to "custom" allows a list of lists for reac_selected (collapsing
-  multiple terms).
+  The desired drug level for analysis (default is "substance").
 
 - restriction:
 
@@ -134,6 +134,11 @@ other reports of the drug and 5,000 other reports, the exact interval is
 tools using Woolf's ROR, mostly below about 5 cases; `minimum_cases`
 (default 3) already excludes the sparsest combinations from signal
 detection.
+
+The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of
+the drug, 340 of the event and 10,000 in total, the lower limit is 1.25
+in DiAna and 1.60 with Woolf's formula.
 
 ## See also
 

@@ -90,7 +90,7 @@ functions)
 ``` r
 
 library(DiAna)
-setup_DiAna(quarter = "24Q1")
+setup_DiAna(quarter = "26Q3")
 # input yes when asked to download the FAERS
 ```
 
@@ -115,7 +115,7 @@ require subscription (e.g., MedDRA).
 fails at the extraction step (e.g., `unzip` cannot find or open the
 file), the data have usually been downloaded correctly into the `data`
 folder as `<quarter>.zip`. Extract the zip manually so that the `.rds`
-files end up in `data/<quarter>/` (e.g., `data/24Q1/DRUG.rds`), delete
+files end up in `data/<quarter>/` (e.g., `data/26Q3/DRUG.rds`), delete
 the zip, and then download the external sources by hand. See the
 *Troubleshooting* section of
 [`?setup_DiAna`](https://pvverse.github.io/DiAna/reference/setup_DiAna.md)

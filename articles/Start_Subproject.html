@@ -162,7 +162,7 @@ string assigned to the variable project_name.</p>
 <span><span class="va">project_name</span> <span class="op">&lt;-</span> <span class="st">"tutorial"</span></span>
 <span><span class="va">project_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">DiAna_path</span>, <span class="st">"/projects/"</span>, <span class="va">project_name</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">project_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project_path</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project_path</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">project_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">project_path</span>, <span class="st">"/"</span><span class="op">)</span></span></code></pre></div>
 <p>By running this code, you establish a structured subproject
@@ -182,7 +182,7 @@ empowering pharmacovigilance analyses. We first set the FAERS version,
 that is the last quarter we want to be included in the analysis.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## FAERS_version --------------------------------------------------------------</span></span>
-<span><span class="va">FAERS_version</span> <span class="op">&lt;-</span> <span class="st">"24Q1"</span></span></code></pre></div>
+<span><span class="va">FAERS_version</span> <span class="op">&lt;-</span> <span class="st">"26Q3"</span></span></code></pre></div>
 <p>Note that you have to first download the data using setup_DiAna,
 following the information of the ReadMe, otherwise it will not find in
 the data folder the data you want to import. This structure will help
@@ -281,10 +281,10 @@ standardization, and at the same time gratify laziness, there is a way
 to include this entire script automatically instead than manually. It is
 called snippet: a chunk of code that can be included in a script just by
 writing in the script a short snippet command.</p>
-<p>You can get a set of useful snippets running the DiAna command
-snippets_install_github() on your console, when you have an internet
-connection. Note that this way it is extremely easy to share scripts of
-FAERS studies.</p>
+<p>You can add this snippet to RStudio by running the DiAna command
+snippets_install() on your console. It asks before changing your
+snippets, keeps the ones you already have, and does not need an internet
+connection.</p>
 <p>After running the function, we can just open a new R script and write
 on it “new_FAERS_project” (which R Studio says us it is a snippet), and
 it will autocompile the script with something similar to the following
@@ -315,13 +315,13 @@ study.</p>
 <span><span class="va">project_name</span> <span class="op">&lt;-</span> <span class="st">"project_name"</span></span>
 <span><span class="va">project_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">DiAna_path</span>, <span class="st">"/projects/"</span>, <span class="va">project_name</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">project_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project_path</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project_path</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">project_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">project_path</span>, <span class="st">"/"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## FAERS_version --------------------------------------------------------------</span></span>
 <span></span>
-<span><span class="va">FAERS_version</span> <span class="op">&lt;-</span> <span class="st">"24Q1"</span></span>
+<span><span class="va">FAERS_version</span> <span class="op">&lt;-</span> <span class="st">"26Q3"</span></span>
 <span></span>
 <span><span class="co">## Import data ----------------------------------------------------------------</span></span>
 <span><span class="fu"><a href="../reference/import.html">import</a></span><span class="op">(</span><span class="st">"DRUG"</span><span class="op">)</span></span>

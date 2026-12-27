@@ -1,8 +1,8 @@
 # Retrieve Drug Names from FAERS Database
 
 This function retrieves drug names and their occurrence percentages from
-the FDA Adverse Event Reporting System (FAERS) database for a specified
-drug substance.
+the FDA Adverse Event Reporting System (FAERS) database for one or more
+drug substances.
 
 ## Usage
 
@@ -14,8 +14,9 @@ get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
 
 - drug:
 
-  Character string representing the drug substance for which drug names
-  are to be retrieved.
+  The drug substance, or a vector of substances, for which drug names
+  are to be retrieved. Substances that are not in the database are
+  reported with a warning.
 
 - temp_d:
 
@@ -27,8 +28,10 @@ get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
 
 ## Value
 
-A data table containing drug names and their corresponding occurrence
-percentages.
+A data table containing drug names, their number of occurrences (`N`)
+and the corresponding proportion (`perc`). With more than one drug, the
+first column is the `substance`, and the proportions are calculated
+within each substance.
 
 ## Details
 
@@ -46,4 +49,18 @@ includes drug names and their occurrence percentages.
 
 ``` r
 get_drugnames("adalimumab", temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+#>      drugname     N       perc
+#>        <fctr> <int>      <num>
+#> 1:     humira    49 0.94230769
+#> 2:    imraldi     2 0.03846154
+#> 3: adalimumab     1 0.01923077
+get_drugnames(c("adalimumab", "infliximab"), temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+#>     substance   drugname     N       perc
+#>        <fctr>     <fctr> <int>      <num>
+#> 1: adalimumab     humira    49 0.94230769
+#> 2: adalimumab    imraldi     2 0.03846154
+#> 3: adalimumab adalimumab     1 0.01923077
+#> 4: infliximab  inflectra    16 0.55172414
+#> 5: infliximab   remicade    12 0.41379310
+#> 6: infliximab infliximab     1 0.03448276
 ```

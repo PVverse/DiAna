@@ -44,7 +44,7 @@ tailor_disproportionality_threshold(
 
 ## Value
 
-A data frame with two new columns: `ROR_signal` and `IC_signal`,
+A copy of the data frame with the columns `ROR_signal` and `IC_signal`,
 categorizing the signals based on the provided thresholds.
 
 ## Details

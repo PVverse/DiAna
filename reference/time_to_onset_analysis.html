@@ -73,11 +73,11 @@
 
 
 <dl><dt id="arg-drug-selected">drug_selected<a class="anchor" aria-label="anchor" href="#arg-drug-selected"></a></dt>
-<dd><p>A list of drugs for analysis. Can be a list of lists (to collapse terms together) if drug_level is set to custom.</p></dd>
+<dd><p>A list of drugs for analysis. Can be a list of lists (to collapse terms together).</p></dd>
 
 
 <dt id="arg-reac-selected">reac_selected<a class="anchor" aria-label="anchor" href="#arg-reac-selected"></a></dt>
-<dd><p>A list of adverse events for analysis. Can be a list of lists (to collapse terms together) if meddra_level is set to custom.</p></dd>
+<dd><p>A list of adverse events for analysis. Can be a list of lists (to collapse terms together).</p></dd>
 
 
 <dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
@@ -93,11 +93,11 @@
 
 
 <dt id="arg-meddra-level">meddra_level<a class="anchor" aria-label="anchor" href="#arg-meddra-level"></a></dt>
-<dd><p>The desired MedDRA level for analysis (default is "pt"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).</p></dd>
+<dd><p>The desired MedDRA level for analysis (default is "pt").</p></dd>
 
 
 <dt id="arg-drug-level">drug_level<a class="anchor" aria-label="anchor" href="#arg-drug-level"></a></dt>
-<dd><p>The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).</p></dd>
+<dd><p>The desired drug level for analysis (default is "substance").</p></dd>
 
 
 <dt id="arg-restriction">restriction<a class="anchor" aria-label="anchor" href="#arg-restriction"></a></dt>
@@ -121,6 +121,14 @@
     <p>A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values.
 <code>D_event</code> and <code>p_event</code> compare the cases with the other reports of the event, <code>D_drug</code> and <code>p_drug</code> with the other reports of the drug.
 With the AD test they are <code>NA</code> if there are no other reports to compare with, or fewer cases than <code>minimum_cases</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="random-permutations">Random permutations<a class="anchor" aria-label="anchor" href="#random-permutations"></a></h2>
+
+
+<p>The p-values of the AD test come from random permutations, so they change
+slightly at each run. Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the analysis to always obtain
+the same values. The KS test does not use random permutations.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

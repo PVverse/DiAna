@@ -65,17 +65,22 @@ new_descriptive(
 - vars:
 
   A character vector of variable names to include in the analysis.
+  Besides the default ones, it can include other columns of `temp_demo`,
+  including ones created by the user.
 
 - list_pids:
 
-  A list of vectors with primary IDs for custom groups whose
-  distribution should be described. Default is an empty list.
+  A named list of vectors with primary IDs for custom groups whose
+  distribution should be described, with or without a reference group.
+  The names are the labels of the groups. Default is an empty list.
 
 - method:
 
-  The method for Chi-square test analysis, either "independence_test" or
-  "goodness_of_fit". Default is "independence_test". It applies only for
-  comparisons between cases and non-cases.
+  What the cases are compared with, if `RG` is given:
+  `"independence_test"` (default) compares them with the reports in `RG`
+  that are not cases; `"goodness_of_fit"` compares them with the reports
+  in `RG` and the cases taken together. The tests are the same: see the
+  section "Tests".
 
 - database:
 

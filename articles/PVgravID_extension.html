@@ -167,9 +167,11 @@ population for subsequent pharmacovigilance analyses.</p>
 </h3>
 <p>For example, the characteristics of reports identified as
 pregnancy-related by the UMC algorithm can be summarized using
-<code><a href="../reference/descriptive.html">descriptive()</a></code>:</p>
+<code><a href="../reference/descriptive.html">descriptive()</a></code>. PVgravID has a function with the same name,
+so we write <code><a href="../reference/descriptive.html">DiAna::descriptive()</a></code> to use the one of
+DiAna:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">descr_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/descriptive.html">descriptive</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">descr_table</span> <span class="op">&lt;-</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="fu"><a href="../reference/descriptive.html">descriptive</a></span><span class="op">(</span></span>
 <span>  <span class="va">UMC_pregnancy_reports</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -185,7 +187,7 @@ pregnancy-related reports with another group of reports.</p>
 <span>  <span class="fl">10000</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">descr_comp_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/descriptive.html">descriptive</a></span><span class="op">(</span></span>
+<span><span class="va">descr_comp_table</span> <span class="op">&lt;-</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="fu"><a href="../reference/descriptive.html">descriptive</a></span><span class="op">(</span></span>
 <span>  <span class="va">UMC_pregnancy_reports</span>,</span>
 <span>  RG <span class="op">=</span> <span class="va">reference_reports</span></span>
 <span><span class="op">)</span></span>

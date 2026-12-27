@@ -103,6 +103,11 @@ The network, as an igraph object, which can be drawn with
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html). If
 `save_plot = TRUE`, the visualization is also saved as a TIFF file.
 
+## Details
+
+The 'IsingFit' package is needed only by this function. Install it from
+CRAN with `install.packages("IsingFit")`.
+
 ## References
 
 Fusaroli M, Raschi E, Gatti M, De Ponti F, Poluzzi E. Development of a
@@ -119,11 +124,13 @@ https://doi.org/10.1007/s40264-024-01471-z
 
 ``` r
 # Perform network analysis for reactions with specified pids
-net_plot <- network_analysis(
-  pids = sample_Demo$primaryid,
-  entity = "reaction", temp_reac = sample_Reac,
-  save_plot = FALSE
-)
-plot(net_plot)
+if (requireNamespace("IsingFit", quietly = TRUE)) {
+  net_plot <- network_analysis(
+    pids = sample_Demo$primaryid,
+    entity = "reaction", temp_reac = sample_Reac,
+    save_plot = FALSE
+  )
+  plot(net_plot)
+}
 
 ```

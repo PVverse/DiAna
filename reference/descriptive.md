@@ -55,17 +55,22 @@ descriptive(
 - vars:
 
   A character vector of variable names to include in the analysis.
+  Besides the default ones, it can include other columns of `temp_demo`,
+  including ones created by the user.
 
 - list_pids:
 
-  A list of vectors with primary IDs for custom groups whose
-  distribution should be described. Default is an empty list.
+  A named list of vectors with primary IDs for custom groups whose
+  distribution should be described, with or without a reference group.
+  The names are the labels of the groups. Default is an empty list.
 
 - method:
 
-  The method for Chi-square test analysis, either "independence_test" or
-  "goodness_of_fit". Default is "independence_test". It applies only for
-  comparisons between cases and non-cases.
+  What the cases are compared with, if `RG` is given:
+  `"independence_test"` (default) compares them with the reports in `RG`
+  that are not cases; `"goodness_of_fit"` compares them with the reports
+  in `RG` and the cases taken together. The tests are the same: see the
+  section "Tests".
 
 - outcome:
 
@@ -127,6 +132,22 @@ said about the seriousness of that report. For this reason:
   reports with at least one recorded outcome. Reports without any
   recorded outcome are excluded from that denominator, not counted as
   non-serious.
+
+## Tests
+
+If `RG` is given, categorical variables are compared with Fisher's exact
+test
+([`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html)) and
+continuous variables with the Wilcoxon rank-sum test
+([`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html)).
+P-values are corrected for multiple testing with Holm's method. Reports
+in both `pids_cases` and `RG` are counted only as cases, unless
+`method = "goodness_of_fit"`.
+
+For variables with more than two categories, the p-value of Fisher's
+test comes from random simulations, so it changes slightly at each run.
+Use [`set.seed()`](https://rdrr.io/r/base/Random.html) before the
+function to always obtain the same values.
 
 ## Examples
 

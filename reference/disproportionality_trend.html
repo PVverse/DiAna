@@ -71,7 +71,8 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 <span>  restriction <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  time_granularity <span class="op">=</span> <span class="st">"year"</span>,</span>
 <span>  cumulative <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  min_2004 <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  min_2004 <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  minimum_cases <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,7 +109,7 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 
 
 <dt id="arg-drug-level">drug_level<a class="anchor" aria-label="anchor" href="#arg-drug-level"></a></dt>
-<dd><p>The desired drug level for analysis (default is "substance"). If set to "custom" allows a list of lists for reac_selected (collapsing multiple terms).</p></dd>
+<dd><p>The desired drug level for analysis (default is "substance").</p></dd>
 
 
 <dt id="arg-restriction">restriction<a class="anchor" aria-label="anchor" href="#arg-restriction"></a></dt>
@@ -125,6 +126,10 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 
 <dt id="arg-min-">min_2004<a class="anchor" aria-label="anchor" href="#arg-min-"></a></dt>
 <dd><p>Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-minimum-cases">minimum_cases<a class="anchor" aria-label="anchor" href="#arg-minimum-cases"></a></dt>
+<dd><p>Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -208,6 +213,10 @@ the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
 Woolf's is 1.26-79.60. Results can therefore differ from tools using
 Woolf's ROR, mostly below about 5 cases; <code>minimum_cases</code> (default 3)
 already excludes the sparsest combinations from signal detection.</p>
+<p>The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of the
+drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
+and 1.60 with Woolf's formula.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

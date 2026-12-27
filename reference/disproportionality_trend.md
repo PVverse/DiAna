@@ -21,7 +21,8 @@ disproportionality_trend(
   restriction = "none",
   time_granularity = "year",
   cumulative = TRUE,
-  min_2004 = TRUE
+  min_2004 = TRUE,
+  minimum_cases = 3
 )
 ```
 
@@ -59,9 +60,7 @@ disproportionality_trend(
 
 - drug_level:
 
-  The desired drug level for analysis (default is "substance"). If set
-  to "custom" allows a list of lists for reac_selected (collapsing
-  multiple terms).
+  The desired drug level for analysis (default is "substance").
 
 - restriction:
 
@@ -86,6 +85,13 @@ disproportionality_trend(
 
   Logical indicating whether to start the analysis only from 2004, year
   of the FDA AERS first implementation. Defaults to `TRUE`.
+
+- minimum_cases:
+
+  Minimum number of cases for a period to count in the Bonferroni
+  correction (default is 3): the p-values are multiplied by the number
+  of periods with at least this many cases, or left as they are if there
+  are none.
 
 ## Value
 
@@ -191,6 +197,11 @@ other reports of the drug and 5,000 other reports, the exact interval is
 tools using Woolf's ROR, mostly below about 5 cases; `minimum_cases`
 (default 3) already excludes the sparsest combinations from signal
 detection.
+
+The pvda package also uses Woolf's interval, so its limits differ from
+DiAna's for the same counts. For example, with 5 cases, 40 reports of
+the drug, 340 of the event and 10,000 in total, the lower limit is 1.25
+in DiAna and 1.60 with Woolf's formula.
 
 ## See also
 
