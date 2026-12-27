@@ -27,6 +27,7 @@ First release on CRAN.
 * The results of `disproportionality_trend()`, `time_to_onset_analysis()`, `get_drugnames()` and `disproportionality_analysis(store_pids = TRUE)` are printed the first time their name is typed in the console.
 * `descriptive()` also describes the groups in `list_pids` when there is no reference group, says how many reports are in both `pids_cases` and `RG` (they are counted only as cases), no longer fails if no report has a country or a reporter, and gives a clear error if there are no cases, or no other reports to compare them with.
 * `disproportionality_comparison()` gives an error for impossible counts (e.g. 900 reports of the drug and 900 of the event out of 1,000, but only 10 with both). With 0 cases, the limits of the PRR and RRR are "not estimable" instead of `NaN`.
+* `retrieve()` writes the cumulative dose as "40 MG", no longer as "MG 40".
 * `disproportionality_trend()` works with the other MedDRA levels (e.g. `meddra_level = "soc"`), using the `MedDRA` in your workspace. Previously it failed with "column not found".
 * `disproportionality_analysis()` with `save_in_excel = TRUE` adds the extension `.xlsx` to the file name, and no longer fails with `store_pids = TRUE`: the lists of primaryids are left out of the file.
 * `time_to_onset_analysis()` with `test = "AD"` gives `NA`, instead of a p-value of 1, when there are no other reports of the event or of the drug to compare the cases with.

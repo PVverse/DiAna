@@ -133,7 +133,7 @@ retrieve <- function(pids, file_name = "individual_cases",
     on = c("primaryid", "drug_seq")
   ]
   t_drug2 <- t_drug2[, dose := gsub("NA", "", paste0(dose_amt, " ", dose_unit, " ", dose_freq))][
-    , cum_dose := gsub("NA", "", paste0(cum_dose_unit, " ", cum_dose_chr))
+    , cum_dose := gsub("NA", "", paste0(cum_dose_chr, " ", cum_dose_unit))
   ] %>%
     dplyr::select(-c(dose_amt, dose_unit, dose_freq, drug_seq, cum_dose_unit, cum_dose_chr))
   if (save_in_excel) {
