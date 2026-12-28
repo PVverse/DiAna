@@ -49,6 +49,17 @@ With the AD test they are \code{NA} if there are no other reports to compare wit
 \description{
 This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 }
+\details{
+A report can have more than one time to onset (TTO): one for each drug, and
+sometimes several for the same drug. Each report gets a single TTO:
+\itemize{
+\item for the cases and the other reports of the drug, the longest TTO of the
+drug, i.e., from its first exposure;
+\item for the other reports of the event, the shortest among the TTOs of the
+suspected and interacting drugs (\code{role_cod} in \code{PS}, \code{SS} and \code{I}), each of
+which is its longest TTO. Concomitant drugs are not considered.
+}
+}
 \section{Random permutations}{
 
 The p-values of the AD test come from random permutations, so they change
