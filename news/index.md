@@ -50,6 +50,14 @@ First release on CRAN.
   **results may differ, because the concomitants were included**. All
   three have the new argument `drug_role`: use
   `drug_role = c("PS", "SS", "I", "C")` for the results given until now.
+- [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md)
+  and
+  [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md)
+  calculate the percentages on all the reports in `pids_cases`.
+  Previously they left out the reports without a valid term (e.g. with
+  an unknown indication), so **the percentages may be lower, mostly for
+  the indications**. The counts do not change. For the indications, a
+  last row, “not specified”, gives the reports without a valid one.
 - `snippets_install_github()` is removed: use the new
   [`snippets_install()`](https://pvverse.github.io/DiAna/reference/snippets_install.md),
   which adds the snippets included in DiAna to RStudio without an
@@ -269,6 +277,9 @@ First release on CRAN.
   and reads each dictionary at most once. It also accepts `temp_meddra`,
   `temp_atc`, and the case tables `temp_reac`, `temp_indi` and
   `temp_drug`.
+- [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md)
+  no longer fails when there are only one or two terms to count and they
+  are stored as text, not as factors.
 - [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md)
   reuses the MedDRA and ATC already loaded in your workspace instead of
   reading the files on every call, and gains `temp_meddra` and

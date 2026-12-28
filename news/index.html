@@ -69,6 +69,8 @@
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> and <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> now consider only suspect and interacting drugs by default, as <code><a href="../reference/omega_analysis.html">omega_analysis()</a></code>: <strong>results may differ, because the concomitants were included</strong>. All three have the new argument <code>drug_role</code>: use <code>drug_role = c("PS", "SS", "I", "C")</code> for the results given until now.</li>
 <li>
+<code><a href="../reference/reporting_rates.html">reporting_rates()</a></code> and <code><a href="../reference/hierarchical_rates.html">hierarchical_rates()</a></code> calculate the percentages on all the reports in <code>pids_cases</code>. Previously they left out the reports without a valid term (e.g. with an unknown indication), so <strong>the percentages may be lower, mostly for the indications</strong>. The counts do not change. For the indications, a last row, “not specified”, gives the reports without a valid one.</li>
+<li>
 <code>snippets_install_github()</code> is removed: use the new <code><a href="../reference/snippets_install.html">snippets_install()</a></code>, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.</li>
 <li>
 <code><a href="../reference/tailor_disproportionality_threshold.html">tailor_disproportionality_threshold()</a></code> no longer changes the table it receives: it returns a new one. Assign the result, e.g. <code>df &lt;- tailor_disproportionality_threshold(df, minimum_cases = 5)</code>.</li>
@@ -144,6 +146,8 @@
 <code><a href="../reference/extractSMQ.html">extractSMQ()</a></code> no longer returns an empty element named <code>NA</code> for the unused levels of the SMQ hierarchy. When the dictionary is missing it says which file and columns it expects, instead of pointing to instructions that did not exist, and it checks the columns of the file.</li>
 <li>
 <code><a href="../reference/hierarchical_rates.html">hierarchical_rates()</a></code> (formerly <code><a href="../reference/DiAna-deprecated.html">hierarchycal_rates()</a></code>) works again without first running <code><a href="../reference/import_MedDRA.html">import_MedDRA()</a></code> or <code><a href="../reference/import_ATC.html">import_ATC()</a></code>, and reads each dictionary at most once. It also accepts <code>temp_meddra</code>, <code>temp_atc</code>, and the case tables <code>temp_reac</code>, <code>temp_indi</code> and <code>temp_drug</code>.</li>
+<li>
+<code><a href="../reference/reporting_rates.html">reporting_rates()</a></code> no longer fails when there are only one or two terms to count and they are stored as text, not as factors.</li>
 <li>
 <code><a href="../reference/reporting_rates.html">reporting_rates()</a></code> reuses the MedDRA and ATC already loaded in your workspace instead of reading the files on every call, and gains <code>temp_meddra</code> and <code>temp_atc</code> arguments.</li>
 <li>
