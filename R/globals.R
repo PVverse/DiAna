@@ -3,7 +3,7 @@
 .SD <- .N <- .I <- .GRP <- .BY <- .EACHI <- NULL
 
 utils::globalVariables(c(
-  "primaryid", "FAERS_version", "Drug_name", "drugname",
+  "primaryid", "group", "FAERS_version", "Drug_name", "drugname",
   "drug_seq", "role_cod", "substance", "sex", "Submission",
   "rept_cod", "Reporter", "occp_cod", "age_in_years",
   "age_in_days", "age_range", "outc_cod", "Outcome",
