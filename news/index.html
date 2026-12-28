@@ -75,6 +75,8 @@
 <li>
 <code><a href="../reference/import_MedDRA.html">import_MedDRA()</a></code> now reads <code>external_sources/meddra.csv</code>, which has every SOC of each PT and marks the primary one. By default it keeps only the primary SOCs, as before; the new <code>primary = FALSE</code> returns all of them. The column <code>def</code> (short SOC name) is no longer returned from this file. An existing <code>meddra_primary.csv</code> still works.</li>
 <li>ggplot2 is no longer attached by <code><a href="https://pvverse.github.io/DiAna/">library(DiAna)</a></code>. Call <code><a href="https://ggplot2.tidyverse.org" class="external-link">library(ggplot2)</a></code> to customize plots, e.g. <code>render_forest(...) + theme(...)</code>. data.table is still attached.</li>
+<li>
+<code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code> takes the time to onset of the other reports of the event (<code>nD_E</code>) only from the suspected and interacting drugs (<code>role_cod</code> in <code>PS</code>, <code>SS</code> and <code>I</code>): for each of these drugs the longest time to onset (from first exposure), and then the shortest among them. Previously it took the shortest time to onset of any drug of the report, concomitants included. <strong>Earlier results for <code>nD_E</code>, <code>D_event</code> and <code>p_event</code>, and the colors of <code><a href="../reference/render_tto.html">render_tto()</a></code>, may differ.</strong> The cases and the other reports of the drug still use the longest time to onset of the drug.</li>
 <li>DiAna now requires R 4.1.0 or later (it already used the <code>\(x)</code> syntax).</li>
 </ul></div>
 <div class="section level3">

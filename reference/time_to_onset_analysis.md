@@ -37,7 +37,10 @@ time_to_onset_analysis(
 
   Data table containing drug data (default is Drug). If set to
   Drug\[role_cod %in% c("PS","SS")\] allows to investigate only
-  suspects.
+  suspects. The other reports of the event always use only the suspected
+  and interacting drugs of this table (`role_cod` in `PS`, `SS` and
+  `I`); to use only these drugs for the cases and the other reports of
+  the drug too, set it to Drug\[role_cod %in% c("PS","SS","I")\].
 
 - temp_reac:
 
@@ -87,6 +90,19 @@ drug-event associations, test statistics, and p-values. `D_event` and
 `D_drug` and `p_drug` with the other reports of the drug. With the AD
 test they are `NA` if there are no other reports to compare with, or
 fewer cases than `minimum_cases`.
+
+## Details
+
+A report can have more than one time to onset (TTO): one for each drug,
+and sometimes several for the same drug. Each report gets a single TTO:
+
+- for the cases and the other reports of the drug, the longest TTO of
+  the drug, i.e., from its first exposure;
+
+- for the other reports of the event, the shortest among the TTOs of the
+  suspected and interacting drugs (`role_cod` in `PS`, `SS` and `I`),
+  each of which is its longest TTO. Concomitant drugs are not
+  considered.
 
 ## Random permutations
 

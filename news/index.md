@@ -77,6 +77,17 @@ First release on CRAN.
   [`library(ggplot2)`](https://ggplot2.tidyverse.org) to customize
   plots, e.g. `render_forest(...) + theme(...)`. data.table is still
   attached.
+- [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
+  takes the time to onset of the other reports of the event (`nD_E`)
+  only from the suspected and interacting drugs (`role_cod` in `PS`,
+  `SS` and `I`): for each of these drugs the longest time to onset (from
+  first exposure), and then the shortest among them. Previously it took
+  the shortest time to onset of any drug of the report, concomitants
+  included. **Earlier results for `nD_E`, `D_event` and `p_event`, and
+  the colors of
+  [`render_tto()`](https://pvverse.github.io/DiAna/reference/render_tto.md),
+  may differ.** The cases and the other reports of the drug still use
+  the longest time to onset of the drug.
 - DiAna now requires R 4.1.0 or later (it already used the `\(x)`
   syntax).
 

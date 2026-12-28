@@ -82,7 +82,7 @@
 
 
 <dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
-<dd><p>Data table containing drug data (default is Drug). If set to Drug[role_cod %in% c("PS","SS")] allows to investigate only suspects.</p></dd>
+<dd><p>Data table containing drug data (default is Drug). If set to Drug[role_cod %in% c("PS","SS")] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (<code>role_cod</code> in <code>PS</code>, <code>SS</code> and <code>I</code>); to use only these drugs for the cases and the other reports of the drug too, set it to Drug[role_cod %in% c("PS","SS","I")].</p></dd>
 
 
 <dt id="arg-temp-reac">temp_reac<a class="anchor" aria-label="anchor" href="#arg-temp-reac"></a></dt>
@@ -123,6 +123,15 @@
 <code>D_event</code> and <code>p_event</code> compare the cases with the other reports of the event, <code>D_drug</code> and <code>p_drug</code> with the other reports of the drug.
 With the AD test they are <code>NA</code> if there are no other reports to compare with, or fewer cases than <code>minimum_cases</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>A report can have more than one time to onset (TTO): one for each drug, and
+sometimes several for the same drug. Each report gets a single TTO:</p><ul><li><p>for the cases and the other reports of the drug, the longest TTO of the
+drug, i.e., from its first exposure;</p></li>
+<li><p>for the other reports of the event, the shortest among the TTOs of the
+suspected and interacting drugs (<code>role_cod</code> in <code>PS</code>, <code>SS</code> and <code>I</code>), each of
+which is its longest TTO. Concomitant drugs are not considered.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="random-permutations">Random permutations<a class="anchor" aria-label="anchor" href="#random-permutations"></a></h2>
 
