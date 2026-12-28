@@ -25,6 +25,10 @@ test_that("omega works starting from input combination and DiAna data model", {
     )
   )
   males <- sample_Demo[sex == "M"]
-  omega <- omega_analysis("paracetamol", "ibuprofen", "overdose", sample_Drug, sample_Reac, restriction = males$primaryid, demo_data = sample_Demo)
+  # no male has both drugs
+  expect_warning(
+    omega <- omega_analysis("paracetamol", "ibuprofen", "overdose", sample_Drug, sample_Reac, restriction = males$primaryid, demo_data = sample_Demo),
+    "Omega could not be computed"
+  )
   expect_equal(omega$n..., nrow(males))
 })
