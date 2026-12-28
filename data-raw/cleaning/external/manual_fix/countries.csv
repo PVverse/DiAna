@@ -320,7 +320,7 @@
 320;FO;Europe;Faroe Islands
 321;FAROE ISLANDS;Europe;Faroe Islands
 322;FK;South America;Falkland Islands (Malvinas)
-323;European Union;Europe;Europe NS
+323;European Union;Europe;Europe NOS
 324;ET;Africa;Ethiopia, Federal Democratic Republic of
 325;ETHIOPIA;Africa;Ethiopia, Federal Democratic Republic of
 326;EE;Europe;Estonia, Republic of
@@ -454,13 +454,13 @@
 454;GIBRALTAR;Europe;Gibraltar
 455;COUNTRY NOT SPECIFIED;;NA
 456;A1;;NA
-457;XE;Europe;NA
+457;XE;Europe;Europe NOS
 458;XA;Asia;United Arab Emirates
 459;TO;Oceania;Tonga
-460;QU;Oceania;NA
+460;QU;Oceania;Oceania NOS
 461;TK;Oceania;Tokelau
-462;EU;Europe;NA
-463;XG;South America;NA
+462;EU;Europe;Europe NOS
+463;XG;South America;South America NOS
 464;XW;World Wide;NA
 465;CK;Oceania;Cook Islands
 466;XI;Europe;Northen Ireland
