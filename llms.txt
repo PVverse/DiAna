@@ -1,5 +1,7 @@
 # DiAna
 
+![](reference/figures/logo.png)
+
 The goal of DiAna is to enhance the transparency, flexibility,
 replicability, and tool exchange capabilities within the domain of
 pharmacovigilance studies. This specialized R package has been
