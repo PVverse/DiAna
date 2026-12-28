@@ -65,10 +65,10 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity 
   }, "level")
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")
-    temp <- temp_reac[primaryid %in% pids_cases]
+    temp <- temp_reac[temp_reac$primaryid %in% pids_cases]
   } else if (entity == "indication") {
     check_workspace_defaults("temp_indi")
-    temp <- temp_indi[primaryid %in% pids_cases]
+    temp <- temp_indi[temp_indi$primaryid %in% pids_cases]
     if (sum(!is.na(drug_indi)) > 0) {
       check_workspace_defaults("temp_drug")
       temp <- temp_drug[temp, on = c("primaryid", "drug_seq")][substance %in%
@@ -81,7 +81,7 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity 
       )]
   } else if (entity == "substance") {
     check_workspace_defaults("temp_drug")
-    temp <- dplyr::distinct(temp_drug[primaryid %in% pids_cases])[role_cod %in% drug_role][
+    temp <- dplyr::distinct(temp_drug[temp_drug$primaryid %in% pids_cases])[role_cod %in% drug_role][
       ,
       .(primaryid, substance)
     ]

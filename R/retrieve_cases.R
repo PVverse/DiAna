@@ -47,7 +47,7 @@ retrieve <- function(pids, file_name = "individual_cases",
   ))
 
   ## Reactions
-  temp_reac <- temp_reac[primaryid %in% pids]
+  temp_reac <- temp_reac[temp_reac$primaryid %in% pids]
   if (is.data.frame(temp_meddra)) {
     temp_reac <- temp_meddra[temp_reac, on = "pt"][order(soc)]
     temp_reac <- temp_reac[, .(
@@ -77,7 +77,7 @@ retrieve <- function(pids, file_name = "individual_cases",
   by = c("primaryid")
   ]
   ## Drug
-  temp_drug <- temp_drug[primaryid %in% pids]
+  temp_drug <- temp_drug[temp_drug$primaryid %in% pids]
   if (is.data.frame(temp_atc)) {
     temp_atc <- temp_atc[code == primary_code]
     temp_drug <- temp_atc[temp_drug, on = "substance"][order(-substance)][order(-Class1)]
@@ -95,7 +95,7 @@ retrieve <- function(pids, file_name = "individual_cases",
   t <- t_drug1[temp_reac, on = "primaryid"]
 
   ## Demo
-  t <- temp_demo[primaryid %in% pids][
+  t <- temp_demo[temp_demo$primaryid %in% pids][
     , age_in_years := round(age_in_days / 365)
   ][
     t,
@@ -121,7 +121,7 @@ retrieve <- function(pids, file_name = "individual_cases",
   t_drug2 <- temp_drug[, .(substance = paste0(unique(substance), collapse = ",")),
     by = c("primaryid", "drug_seq", "role_cod")
   ]
-  t_drug2 <- merge(temp_drug_name[primaryid %in% pids],
+  t_drug2 <- merge(temp_drug_name[temp_drug_name$primaryid %in% pids],
     t_drug2,
     by = c("primaryid", "drug_seq"), all = TRUE
   )

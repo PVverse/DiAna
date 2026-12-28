@@ -52,7 +52,7 @@ import <- function(df_name, quarter = FAERS_version, pids = NA, save_in_environm
   }
   t <- setDT(readRDS(path))
   if (sum(!is.na(pids)) > 0) {
-    t <- t[primaryid %in% pids]
+    t <- t[t$primaryid %in% pids]
   }
   if (save_in_environment) {
     # e.g. "DRUG_NAME" is assigned as Drug_name

@@ -131,11 +131,11 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
   }
   # import data (subsetting creates copies, so the tables passed in are not modified)
   pids_tot <- base::union(pids_cases, RG)
-  temp_demo <- temp_demo[primaryid %in% pids_tot]
-  temp_outc <- temp_outc[primaryid %in% pids_tot]
-  temp_reac <- temp_reac[primaryid %in% pids_tot]
-  temp_indi <- temp_indi[primaryid %in% pids_tot]
-  temp_drug <- temp_drug[primaryid %in% pids_tot]
+  temp_demo <- temp_demo[temp_demo$primaryid %in% pids_tot]
+  temp_outc <- temp_outc[temp_outc$primaryid %in% pids_tot]
+  temp_reac <- temp_reac[temp_reac$primaryid %in% pids_tot]
+  temp_indi <- temp_indi[temp_indi$primaryid %in% pids_tot]
+  temp_drug <- temp_drug[temp_drug$primaryid %in% pids_tot]
 
   temp <- temp_demo
   temp[, sex := ifelse(sex == "F", "Female", ifelse(sex == "M", "Male", NA))]
@@ -210,7 +210,7 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
   # add the max role_cod and the time to onset for the drug
   if (!is.null(drug)) {
     if ("time_to_onset" %in% vars) {
-      temp_ther <- temp_ther[primaryid %in% pids_tot]
+      temp_ther <- temp_ther[temp_ther$primaryid %in% pids_tot]
       temp_tto <- temp_drug[temp_ther, on = c("primaryid", "drug_seq")][substance %in% drug]
       temp_tto <- temp_tto[!is.na(time_to_onset) & time_to_onset >= 0]
       suppressWarnings(temp_tto <- temp_tto[, .(time_to_onset = max(time_to_onset)), by = "primaryid"])
