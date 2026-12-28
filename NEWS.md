@@ -8,6 +8,10 @@ First release on CRAN.
 * `new_descriptive()` is merged into `descriptive()`; the old name still works, with a warning. Pass the tables with the `temp_*` arguments instead of `database`.
 
 ## Changes that may affect your scripts
+* The ROR, PRR and IC are calculated with the pvda package, in `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()`. **Results with few cases may differ:**
+  * The ROR is now the classic one, with Woolf's confidence interval, as in many studies and tools. With few cases (mostly 3 or 4) the interval is narrower than before, so some combinations become signals. If a cell of the 2x2 table is empty (e.g. no other reports of the event), the limits are missing ("not estimable") and there is no signal of ROR. Use `ror_method = "fisher"` for the ROR given until now, from Fisher's exact test: it is more precise with few cases, but slower.
+  * The limits of the IC are exact, no longer approximate. They change slightly (e.g. a lower limit of 0.17 instead of 0.15).
+  * The column `p_value_fisher` of `disproportionality_trend()` is now `p_value`, from the method chosen in `ror_method`.
 * `snippets_install_github()` is removed: use the new `snippets_install()`, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.
 * `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
 * `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
@@ -45,7 +49,7 @@ First release on CRAN.
 * `disproportionality_analysis()`, `disproportionality_trend()` and `time_to_onset_analysis()` no longer ignore a `restriction` with a single report, or an empty one. Both silently ran on the entire database. A single report is now analyzed as requested, and an empty restriction (e.g. from a filter that matched no reports) gives an error. The default, `restriction = "none"`, still analyzes the entire database.
 * `disproportionality_trend()` with `time_granularity = "quarter"` now applies `restriction` to the total number of reports, and counts each report once even when `Demo_supp` has several rows for it. Previously the totals were too high: **earlier quarterly trends may differ, mostly those with a `restriction`**. It also no longer adds a `period` column to the table passed as `temp_demo_supp`. Yearly and monthly trends were not affected.
 * `descriptive()` now always shows the number of reports in the row "N". It was missing (`NA`) with 1,000 or more cases and no reference group, and with a reference group round numbers were in scientific notation (e.g. `1e+05` instead of 100000).
-* The ROR and its 95% confidence interval are now computed precisely, so they are the same in every R version. They came from `stats::fisher.test()`, whose limits can be off by about 0.1% and differ between R versions, so after rounding a limit could change in the second decimal (e.g. 41.71 instead of 41.68). Large upper limits change most.
+* With `ror_method = "fisher"`, the ROR and its 95% confidence interval are now computed precisely, so they are the same in every R version. They came from `stats::fisher.test()`, whose limits can be off by about 0.1% and differ between R versions, so after rounding a limit could change in the second decimal (e.g. 41.71 instead of 41.68). Large upper limits change most.
 * `render_forest()` with `point_size` or `xcoord_lims` failed with "could not find function" since ggplot2 is no longer attached by `library(DiAna)`; it now calls these ggplot2 functions explicitly.
 * `render_tto()` with `nested` drew every group in the same gray and failed when `nested_colors` was given; groups now get their colors and a legend.
 * `DiAna_reference()` and `FAERS_quarter_specifics()` now honor `print`: by default they print the text and return it invisibly; `print = FALSE` only returns it.
@@ -65,14 +69,15 @@ First release on CRAN.
 * `setup_DiAna()` checks the quarter before creating any folder, restores the `timeout` option when it ends, and handles a canceled dialog.
 
 ## Documentation
-* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain that DiAna's ROR is Fisher's conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf's interval, also used by the pvda package, when there are few cases.
+* The help pages of `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()` explain how Woolf's and Fisher's ROR differ when there are few cases.
 * The help page of `descriptive()` describes the tests actually used (Fisher's exact test and Wilcoxon rank-sum test), and what `method` changes.
 * The help pages of `time_to_onset_analysis()` and `descriptive()` explain that some p-values come from random permutations or simulations, and change slightly at each run unless `set.seed()` is used.
 * The help page of `setup_DiAna()` explains that the drug dictionary downloaded is always the latest one, also for older quarters, and links to it for the manual setup.
 
 ## Dependencies
+* pvda is a new dependency, for the ROR, PRR and IC. It installs three more packages: dtplyr, Rdpack and rbibutils.
 * IsingFit, used only by `network_analysis()`, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.
-* DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with `stats::fisher.test()`, which questionr was calling.
+* DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny).
 * `disproportionality_analysis()` and `disproportionality_trend()` compute the IC for all combinations at once, and are about a third faster on many combinations.
 * 'PVomega' (formerly 'pvOmega', renamed upstream) moved from Imports to Suggests: it is needed only by `omega_analysis()`, which explains how to install it from CRAN when it is missing.
 

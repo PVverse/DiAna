@@ -228,7 +228,7 @@ fisher_or <- function(tab, conf.level = 0.95) {
 #' not rounded.
 #' @param D_E,D_nE,nD_E,nD_nE Vectors of counts: reports with drug and event,
 #'   drug without event, event without drug, neither.
-#' @return A list of four vectors: ROR_median, ROR_lower, ROR_upper, p_value_fisher.
+#' @return A list of four vectors: ROR_median, ROR_lower, ROR_upper, p_value.
 #' @noRd
 ror_fisher <- function(D_E, D_nE, nD_E, nD_nE) {
   res <- vapply(seq_along(D_E), function(i) {
@@ -239,23 +239,51 @@ ror_fisher <- function(D_E, D_nE, nD_E, nD_nE) {
     ROR_median = res[1, ],
     ROR_lower = res[2, ],
     ROR_upper = res[3, ],
-    p_value_fisher = res[4, ]
+    p_value = res[4, ]
   )
 }
 
-#' Information component (BCPNN) for many drug-event combinations
+#' Reporting odds ratio with Woolf's interval, from pvda
 #'
-#' The IC with its approximate 95% credibility interval (Noren et al.), with
-#' the shrinkage of 0.5, not rounded. Vectorised over the combinations.
+#' With an empty cell the interval cannot be calculated: limits and p-value are
+#' `NA`. The p-value comes from the same log-normal approximation.
+#' @inheritParams ror_fisher
+#' @return A list of four vectors: ROR_median, ROR_lower, ROR_upper, p_value.
+#' @noRd
+ror_woolf <- function(D_E, D_nE, nD_E, nD_nE) {
+  if (length(D_E) == 0L) {
+    return(rep(list(numeric()), 4))
+  }
+  ror <- pvda::ror(D_E, D_nE, nD_E, nD_nE)
+  se <- sqrt(1 / D_E + 1 / D_nE + 1 / nD_E + 1 / nD_nE)
+  se[is.infinite(se)] <- NA
+  list(
+    ROR_median = ifelse(is.nan(ror$ror), NA_real_, ror$ror),
+    ROR_lower = ifelse(is.na(se), NA_real_, ror$ror2.5),
+    ROR_upper = ifelse(is.na(se), NA_real_, ror$ror97.5),
+    p_value = 2 * stats::pnorm(-abs(log(ror$ror)) / se)
+  )
+}
+
+#' Reporting odds ratio with the method chosen by the user
+#' @noRd
+ror_estimate <- function(D_E, D_nE, nD_E, nD_nE, ror_method) {
+  ror <- if (ror_method == "fisher") ror_fisher else ror_woolf
+  ror(D_E, D_nE, nD_E, nD_nE)
+}
+
+#' Information component for many drug-event combinations, from pvda
+#'
 #' @param D_E Reports with drug and event; D reports with drug; E reports
 #'   with event; TOT all reports.
 #' @return A list of three vectors: IC_median, IC_lower, IC_upper.
 #' @noRd
-ic_bcpnn <- function(D_E, D, E, TOT) {
-  IC_median <- log2((D_E + .5) / (((D * E) / TOT) + .5))
-  IC_lower <- IC_median - 3.3 * (D_E + .5)^(-1 / 2) - 2 * (D_E + .5)^(-3 / 2)
-  IC_upper <- IC_median + 2.4 * (D_E + .5)^(-1 / 2) - 0.5 * (D_E + .5)^(-3 / 2)
-  list(IC_median = IC_median, IC_lower = IC_lower, IC_upper = IC_upper)
+ic_estimate <- function(D_E, D, E, TOT) {
+  if (length(D_E) == 0L) {
+    return(rep(list(numeric()), 3))
+  }
+  ic <- pvda::ic(obs = D_E, exp = as.numeric(D) * E / TOT)
+  list(IC_median = ic$ic, IC_lower = ic$ic2.5, IC_upper = ic$ic97.5)
 }
 
 #' Anderson-Darling test, or missing if there is nothing to compare
@@ -285,9 +313,13 @@ as_type_of <- function(x, like) {
 }
 
 #' Text of an estimate with its interval, rounded to two decimals
+#'
+#' "not estimable" where the estimate or its limits are missing, e.g. the limits
+#' of the PRR with 0 cases.
 #' @noRd
 format_estimate <- function(median, lower, upper) {
-  paste0(round(median, 2), " (", round(lower, 2), "-", round(upper, 2), ")")
+  limits <- ifelse(is.na(lower) | is.na(upper), "not estimable", paste0(round(lower, 2), "-", round(upper, 2)))
+  ifelse(is.na(median), "not estimable", paste0(round(median, 2), " (", limits, ")"))
 }
 
 #' Is the analysis restricted to a set of reports?
@@ -396,18 +428,4 @@ nested_palette <- function(groups) {
     colors <- c(colors, grDevices::hcl.colors(n - length(colors), "Dark 3"))
   }
   colors[seq_len(n)]
-}
-
-#' Text of a ratio with its interval, or "not estimable"
-#'
-#' The limits of the PRR and RRR cannot be calculated with 0 cases.
-#' @noRd
-format_ratio <- function(median, lower, upper) {
-  if (is.nan(median)) {
-    return("not estimable")
-  }
-  if (is.nan(lower) || is.nan(upper)) {
-    return(paste0(round(median, 2), " (not estimable)"))
-  }
-  format_estimate(median, lower, upper)
 }

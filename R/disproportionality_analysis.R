@@ -23,30 +23,42 @@
 #' @param store_pids Logical specifying whether to store primaryids recording the drug and primaryids recording the event as lists. Default to FALSE.
 #' @param save_in_excel Whether to also save the results in an Excel file, `file_name`. Default `FALSE`.
 #' @param file_name Name of the Excel file, used if `save_in_excel = TRUE`. The extension `.xlsx` is added if missing. The lists of primaryids (`store_pids = TRUE`) are not saved.
+#' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
 #' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'
 #' @section Reporting odds ratio (ROR):
-#' DiAna's ROR is the conditional maximum-likelihood estimate of the odds
-#' ratio from Fisher's exact test ([stats::fisher.test()]), with its exact 95%
-#' confidence interval; the p-value used for the Bonferroni correction comes
-#' from the same test. Estimates and limits are returned, and
-#' compared with the thresholds, in full precision; only the labels are rounded,
-#' to two decimals.
+#' By default (`ror_method = "woolf"`) the ROR is `(a * d) / (b * c)`, with
+#' Woolf's log-normal 95% confidence interval, as in many studies and tools. It
+#' is calculated by [pvda::ror()]. If one of the four cells is empty (e.g. no
+#' other reports of the event) the interval cannot be calculated: the limits are
+#' `NA`, "not estimable" in the labels, and the combination is not a signal.
 #'
-#' This is not the classic ROR, `(a * d) / (b * c)`, with Woolf's
-#' log-normal confidence interval, used by many studies and tools. The point
-#' estimates are nearly identical, but with few cases the exact interval is
-#' wider, and the two can disagree on whether the lower limit exceeds 1. For
-#' example, with 1 case, 10 other reports of the event, 50 other reports of
-#' the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
-#' Woolf's is 1.26-79.60. Results can therefore differ from tools using
-#' Woolf's ROR, mostly below about 5 cases; `minimum_cases` (default 3)
-#' already excludes the sparsest combinations from signal detection.
+#' With `ror_method = "fisher"` it is the conditional maximum-likelihood estimate
+#' of Fisher's exact test ([stats::fisher.test()]), with its exact 95% confidence
+#' interval. This is more precise with few cases, and gives limits also when a
+#' cell is empty, but it is slower: up to about half a second per combination
+#' for drugs and events with a million reports.
 #'
-#' The pvda package also uses Woolf's interval, so its limits differ from
-#' DiAna's for the same counts. For example, with 5 cases, 40 reports of the
-#' drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
-#' and 1.60 with Woolf's formula.
+#' The point estimates are nearly identical, but with few cases the exact
+#' interval is wider, and the two can disagree on whether the lower limit
+#' exceeds 1. For example, with 5 cases, 40 reports of the drug, 340 of the event
+#' and 10,000 in total, the lower limit is 1.60 with Woolf's formula and 1.25
+#' with Fisher's.
+#'
+#' Consider `ror_method = "fisher"` in two situations:
+#' * with few cases, where Woolf's interval is too sensitive: it can give signals
+#'   due to chance more often than expected;
+#' * when every report of the event also records the drug, or every report of the
+#'   drug also records the event: Woolf's method has no limits, and misses even a
+#'   strong association.
+#'
+#' The p-value used for the Bonferroni correction comes from the same method as
+#' the interval. Estimates and limits are returned, and compared with the
+#' thresholds, in full precision; only the labels are rounded, to two decimals.
+#'
+#' @section Information component (IC):
+#' The IC and its 95% credibility interval, from the exact quantiles of the gamma
+#' distribution, are calculated by [pvda::ic()].
 #'
 #' @importFrom dplyr distinct rename
 #' @importFrom purrr map map2
@@ -72,8 +84,10 @@ disproportionality_analysis <- function(
   multiple_comparison = TRUE,
   store_pids = FALSE,
   save_in_excel = FALSE,
-  file_name = "disproportionality_results"
+  file_name = "disproportionality_results",
+  ror_method = "woolf"
 ) {
+  check_option(ror_method, c("woolf", "fisher"), "ror_method")
   # custom is deprecated
   if (drug_level == "custom" | meddra_level == "custom") {
     warning("the parameter custom is not needed and was deprecated for drug and reac selected to improve the accessibility of the function.")
@@ -158,13 +172,13 @@ disproportionality_analysis <- function(
   results <- results[, nD_E := as.numeric(purrr::map2(primaryid_event, primaryid_substance, \(x, y)length(setdiff(x, y))))]
   results <- results[, E := D_E + nD_E]
   results <- results[, nD_nE := TOT - (D_E + D_nE + nD_E)]
-  results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value_fisher") := ror_fisher(D_E, D_nE, nD_E, nD_nE)]
-  results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_bcpnn(D_E, D, E, TOT)]
+  results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value") := ror_estimate(D_E, D_nE, nD_E, nD_nE, ror_method)]
+  results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_estimate(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
   # correct for multiple comparisons
-  results <- results[, Bonferroni := ROR_lower > 1 & (p_value_fisher < (0.05 / nrow(results[D_E >= minimum_cases])))]
-  results <- results %>% select(-p_value_fisher)
+  results <- results[, Bonferroni := ROR_lower > 1 & (p_value < (0.05 / nrow(results[D_E >= minimum_cases])))]
+  results <- results %>% select(-p_value)
   results <- results %>% droplevels()
   results <- tailor_disproportionality_threshold(results, minimum_cases, log2_threshold, frequentist_threshold, multiple_comparison)
   if (!store_pids) {
@@ -377,6 +391,7 @@ render_forest <- function(disproportionality_df,
 #' @param drug_event_count An integer representing the number of reports for the drug-event combination. Default is the length of the intersection of \code{pids_drug} and \code{pids_event}.
 #' @param tot An integer representing the total number of reports in the dataset. Default is the number of rows in the \code{Demo} table.
 #' @param print_results A logical to control whether the results should also be printed, besides being stored in the results.
+#' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
 #' @return This function prints a contingency table and several disproportionality metrics (which are also stored in a list):
 #' \itemize{
 #'   \item \code{ROR}: Reporting Odds Ratio with confidence intervals.
@@ -389,13 +404,14 @@ render_forest <- function(disproportionality_df,
 #' @details
 #' The function constructs a contingency table for the drug-event combination and computes the following metrics:
 #' \describe{
-#'   \item{\code{ROR}}{Reporting Odds Ratio: Fisher's conditional maximum-likelihood odds ratio with its exact confidence interval (see the section below).}
+#'   \item{\code{ROR}}{Reporting Odds Ratio, with the method chosen in `ror_method` (see the section below).}
 #'   \item{\code{PRR}}{Proportional Reporting Ratio: The expected probability of the event is calculated on the population not having the drug of interest.}
 #'   \item{\code{RRR}}{Relative Reporting Ratio: The expected probability of the event is calculated on the entire population.}
 #'   \item{\code{IC}}{Information Component: A measure based on Bayesian confidence propagation neural network models. It is the log2 of the shrunk RRR.}
-#'   \item{\code{IC_gamma}}{Gamma distribution-based Information Component: An alternative IC calculation using the gamma distribution. It is more appropriate for small databases}
+#'   \item{\code{IC_gamma}}{Gamma distribution-based Information Component: the same limits as `IC`, with the median of the gamma distribution as the estimate.}
 #' }
 #' @inheritSection disproportionality_analysis Reporting odds ratio (ROR)
+#' @inheritSection disproportionality_analysis Information component (IC)
 #' @importFrom stats qgamma qnorm
 #' @export
 #' @examples
@@ -406,7 +422,9 @@ render_forest <- function(disproportionality_df,
 #' )
 #'
 disproportionality_comparison <- function(drug_count = length(pids_drug), event_count = length(pids_event),
-                                          drug_event_count = length(intersect(pids_drug, pids_event)), tot = nrow(Demo), print_results = TRUE) {
+                                          drug_event_count = length(intersect(pids_drug, pids_event)), tot = nrow(Demo), print_results = TRUE,
+                                          ror_method = "woolf") {
+  check_option(ror_method, c("woolf", "fisher"), "ror_method")
   check_workspace_defaults(c("drug_count", "event_count", "drug_event_count", "tot"))
   if (any(c(drug_count, event_count, drug_event_count, tot) < 0)) {
     stop("The counts of reports cannot be negative. Please check the provided counts.")
@@ -435,13 +453,9 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   rownames(tab) <- c("D", "nD")
   drug_count <- as.numeric(drug_count)
   event_count <- as.numeric(event_count)
-  or <- fisher_or(tab)
-  ROR_median <- or$OR
-  ROR_lower <- or$lower
-  ROR_upper <- or$upper
-  IC_median <- log2((drug_event_count + .5) / (((drug_count * event_count) / tot) + .5))
-  IC_lower <- IC_median - 3.3 * (drug_event_count + .5)^(-1 / 2) - 2 * (drug_event_count + .5)^(-3 / 2)
-  IC_upper <- IC_median + 2.4 * (drug_event_count + .5)^(-1 / 2) - 0.5 * (drug_event_count + .5)^(-3 / 2)
+  ror <- ror_estimate(tab["D", "E"], tab["D", "nE"], tab["nD", "E"], tab["nD", "nE"], ror_method)
+  ic <- ic_estimate(drug_event_count, drug_count, event_count, tot)
+  prr <- pvda::prr(drug_event_count, drug_count, event_count - drug_event_count, tot - drug_count)
   gamma_lower <- log2(stats::qgamma(
     p = .025,
     shape = drug_event_count + 0.5,
@@ -460,13 +474,10 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
   RRR_median <- drug_event_count / ((drug_count * event_count) / tot)
   RRR_lower <- (drug_event_count) / (drug_count * event_count / tot) * exp(stats::qnorm(.025) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / event_count - 1 / tot))
   RRR_upper <- (drug_event_count) / (drug_count * event_count / tot) * exp(stats::qnorm(.975) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / event_count - 1 / tot))
-  PRR_median <- (drug_event_count) / (tot * (drug_count / tot) * ((event_count - drug_event_count) / (tot - drug_count)))
-  PRR_lower <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.025) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
-  PRR_upper <- (drug_event_count) / (drug_count * (event_count - drug_event_count) / (tot - drug_count)) * exp(stats::qnorm(.975) * sqrt(1 / drug_event_count - 1 / drug_count + 1 / (event_count - drug_event_count) - 1 / (tot - drug_count)))
-  ROR <- format_estimate(ROR_median, ROR_lower, ROR_upper)
-  PRR <- format_ratio(PRR_median, PRR_lower, PRR_upper)
-  RRR <- format_ratio(RRR_median, RRR_lower, RRR_upper)
-  IC <- format_estimate(IC_median, IC_lower, IC_upper)
+  ROR <- format_estimate(ror$ROR_median, ror$ROR_lower, ror$ROR_upper)
+  PRR <- format_estimate(prr$prr, prr$prr2.5, prr$prr97.5)
+  RRR <- format_estimate(RRR_median, RRR_lower, RRR_upper)
+  IC <- format_estimate(ic$IC_median, ic$IC_lower, ic$IC_upper)
   IC_gamma <- paste0(round(gamma_median, 2), " (", round(gamma_lower, 2), "-", round(gamma_upper, 2), ")")
   if (print_results) {
     print(tab)
@@ -510,7 +521,7 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' \item{ROR_median}{Reporting odds ratio (ROR) median}
 #' \item{ROR_lower}{ROR lower bound (2.5%)}
 #' \item{ROR_upper}{ROR upper bound (97.5%)}
-#' \item{p_value_fisher}{Fisher's exact test p-value}
+#' \item{p_value}{p-value of the ROR, from the method chosen in `ror_method`}
 #' \item{Bonferroni}{Bonferroni-corrected p-value}
 #' \item{IC_median}{Information component (IC) median}
 #' \item{IC_lower}{IC lower bound}
@@ -524,6 +535,7 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' The function processes the provided data to calculate the reporting odds ratio (ROR) and the information component (IC) for the specified drug-event combination over time.
 #'
 #' @inheritSection disproportionality_analysis Reporting odds ratio (ROR)
+#' @inheritSection disproportionality_analysis Information component (IC)
 #' @examples
 #' drug_selected <- "paracetamol"
 #' reac_selected <- "overdose"
@@ -542,8 +554,10 @@ disproportionality_trend <- function(
   time_granularity = "year",
   cumulative = TRUE,
   min_2004 = TRUE,
-  minimum_cases = 3
+  minimum_cases = 3,
+  ror_method = "woolf"
 ) {
+  check_option(ror_method, c("woolf", "fisher"), "ror_method")
   check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
@@ -613,9 +627,9 @@ disproportionality_trend <- function(
     results <- results[, cum_TOT := Reduce(function(x, y) sum(x[[1]], y), TOT, accumulate = TRUE)]
     results <- results[, .(period, TOT = cum_TOT, D_E = cum_D_E, D_nE = cum_D_nE, D = cum_D, nD_E = cum_nD_E, E = cum_E, nD_nE = cum_nD_nE)]
   }
-  results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value_fisher") := ror_fisher(D_E, D_nE, nD_E, nD_nE)]
-  results <- results[, Bonferroni := pmin(1, p_value_fisher * max(1, sum(D_E >= minimum_cases)))]
-  results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_bcpnn(D_E, D, E, TOT)]
+  results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value") := ror_estimate(D_E, D_nE, nD_E, nD_nE, ror_method)]
+  results <- results[, Bonferroni := pmin(1, p_value * max(1, sum(D_E >= minimum_cases)))]
+  results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_estimate(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
   return(results[])

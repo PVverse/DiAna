@@ -1,9 +1,9 @@
 test_that("Basic disproportionality on numbers work", {
-  t <- disproportionality_comparison(100, 50, 3, 20000, print_results = FALSE)
+  t <- disproportionality_comparison(100, 50, 3, 20000, print_results = FALSE, ror_method = "fisher")
   expect_equal(t$ROR, "13.06 (2.56-41.68)")
   expect_equal(t$PRR, "12.7 (4.02-40.14)")
   expect_equal(t$RRR, "12 (3.81-37.84)")
-  expect_equal(t$IC, "2.22 (0.15-3.43)")
+  expect_equal(t$IC, "2.22 (0.17-3.42)")
   expect_equal(t$IC_gamma, "2.08 (0.17-3.42)")
 })
 
@@ -14,14 +14,14 @@ test_that("Errors in input to disproportionality comparison are correctly identi
 })
 
 test_that("Disproportionality on databases works on lists", {
-  expect_equal(disproportionality_analysis("paracetamol", "nausea", sample_Drug, sample_Reac)$label_ROR, "1.57 (0.18-6.64) [2]")
-  expect_equal(disproportionality_analysis(list("paracetamol", "infliximab"), "nausea", sample_Drug, sample_Reac)$label_ROR, c("1.57 (0.18-6.64) [2]", "0 (0-12.89) [0]"))
-  expect_equal(disproportionality_analysis(list("paracetamol", "infliximab"), list("nausea", "injection site pain"), sample_Drug, sample_Reac)$label_ROR, c("1.57 (0.18-6.64) [2]", "0 (0-12.89) [0]", "0 (0-7.56) [0]", "0 (0-33.63) [0]"))
+  expect_equal(disproportionality_analysis("paracetamol", "nausea", sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, "1.57 (0.18-6.64) [2]")
+  expect_equal(disproportionality_analysis(list("paracetamol", "infliximab"), "nausea", sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, c("1.57 (0.18-6.64) [2]", "0 (0-12.89) [0]"))
+  expect_equal(disproportionality_analysis(list("paracetamol", "infliximab"), list("nausea", "injection site pain"), sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, c("1.57 (0.18-6.64) [2]", "0 (0-12.89) [0]", "0 (0-7.56) [0]", "0 (0-33.63) [0]"))
 })
 test_that("Disproportionality on databases works on lists of lists", {
-  expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("nausea", "injection site pain"), sample_Drug, sample_Reac)$label_ROR, c("1.33 (0.25-4.53) [3]", "12.85 (3.19-54.44) [6]"))
-  expect_equal(disproportionality_analysis(list("infliximab", "etanercept", "adalimumab"), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac)$label_ROR, c("2.8 (0.3-13.29) [2]", "1.31 (0.25-4.36) [3]", "1.97 (0.58-5.26) [5]"))
-  expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac)$label_ROR, c("1.55 (0.61-3.42) [8]"))
+  expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("nausea", "injection site pain"), sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, c("1.33 (0.25-4.53) [3]", "12.85 (3.19-54.44) [6]"))
+  expect_equal(disproportionality_analysis(list("infliximab", "etanercept", "adalimumab"), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, c("2.8 (0.3-13.29) [2]", "1.31 (0.25-4.36) [3]", "1.97 (0.58-5.26) [5]"))
+  expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac, ror_method = "fisher")$label_ROR, c("1.55 (0.61-3.42) [8]"))
 })
 
 test_that("Disproportionality on databases works with heterogeneous input in drug (and reac) selected", {
@@ -56,7 +56,7 @@ test_that("Disproportionality on databases works with heterogeneous input in dru
 
 test_that("Disproportionality trend works", {
   expect_equal(
-    disproportionality_trend("adalimumab", "injection site pain", temp_d = sample_Drug, temp_r = sample_Reac, temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp)$label_ROR,
+    disproportionality_trend("adalimumab", "injection site pain", temp_d = sample_Drug, temp_r = sample_Reac, temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp, ror_method = "fisher")$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]",
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-962) [0]",
@@ -72,7 +72,7 @@ test_that("Disproportionality trend works with customized queries", {
   expect_equal(
     disproportionality_trend(list("adalimumab", "etanercept", "infliximab"), "injection site pain",
       temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp
+      temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp, ror_method = "fisher"
     )$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]",
@@ -87,7 +87,7 @@ test_that("Disproportionality trend works with customized queries", {
     disproportionality_trend(list("adalimumab", "etanercept", "infliximab"),
       list("injection site pain", "injection site reaction", "injection site discomfort"),
       temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp
+      temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp, ror_method = "fisher"
     )$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "Inf (1.1-Inf) [2]", "Inf (1.28-Inf) [2]",
@@ -107,7 +107,7 @@ test_that("Disproportionality trend works also in a incidental way", {
       list("injection site pain", "injection site reaction", "injection site discomfort"),
       temp_drug = sample_Drug, temp_reac = sample_Reac,
       temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp,
-      cumulative = FALSE
+      cumulative = FALSE, ror_method = "fisher"
     )$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "Inf (0.6-Inf) [2]", "0 (0-Inf) [0]",
@@ -154,7 +154,7 @@ test_that("Disproportionality trend works also using quarters and months", {
       list("injection site pain", "injection site reaction", "injection site discomfort"),
       temp_drug = sample_Drug, temp_reac = sample_Reac,
       temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp,
-      time_granularity = "quarter"
+      time_granularity = "quarter", ror_method = "fisher"
     )$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]",
@@ -193,7 +193,7 @@ test_that("Disproportionality trend works also using quarters and months", {
       list("injection site pain", "injection site reaction", "injection site discomfort"),
       temp_drug = sample_Drug, temp_reac = sample_Reac,
       temp_demo = sample_Demo, temp_demo_supp = sample_Demo_Supp,
-      time_granularity = "month"
+      time_granularity = "month", ror_method = "fisher"
     )$label_ROR,
     c(
       "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]", "0 (0-Inf) [0]",
@@ -313,9 +313,10 @@ test_that("ROR and IC helpers match the scalar formulas", {
   ror <- ror_fisher(D_E = 5, D_nE = 45, nD_E = 10, nD_nE = 940)
   expect_equal(ror$ROR_median, unname(ft$estimate), tolerance = 1e-4)
   expect_equal(ror$ROR_lower, ft$conf.int[1], tolerance = 1e-3)
-  expect_equal(ror$p_value_fisher, ft$p.value)
-  ic <- ic_bcpnn(D_E = 5, D = 50, E = 15, TOT = 1000)
+  expect_equal(ror$p_value, ft$p.value)
+  ic <- ic_estimate(D_E = 5, D = 50, E = 15, TOT = 1000)
   expect_equal(ic$IC_median, log2(5.5 / (50 * 15 / 1000 + .5)))
+  expect_equal(ic$IC_lower, log2(stats::qgamma(.025, 5.5, rate = 50 * 15 / 1000 + .5)))
 })
 
 test_that("render_forest_table() draws the forest table", {
@@ -430,16 +431,16 @@ test_that("Signals use the limits in full precision, and only the labels are rou
       )
     )
   }
-  # IC lower limit 0.0019
-  res <- analyze(5, 40, 340, 10000)
+  # IC lower limit 0.0002
+  res <- analyze(4, 50, 170, 10000)
   expect_true(res$IC_lower > 0 && res$IC_lower < 0.005)
   expect_equal(as.character(res$IC_signal), "SDR")
-  expect_equal(res$label_IC, "1.56 (0-2.55) [5]")
-  # ROR lower limit 1.0008
-  res <- analyze(4, 40, 280, 10000)
+  expect_equal(res$label_IC, "1.74 (0-2.82) [4]")
+  # ROR lower limit 1.0005
+  res <- analyze(4, 30, 510, 10000)
   expect_true(res$ROR_lower > 1 && res$ROR_lower < 1.005)
   expect_equal(as.character(res$ROR_signal), "SDR")
-  expect_equal(res$label_ROR, "3.9 (1-10.98) [4]")
+  expect_equal(res$label_ROR, "2.88 (1-8.28) [4]")
 })
 
 test_that("Trends work with the other MedDRA levels", {
@@ -558,10 +559,10 @@ test_that("disproportionality_trend() has an argument for the minimum number of 
   expect_equal(default, run(minimum_cases = 3))
   one <- run(minimum_cases = 1)
   expect_gt(sum(one$D_E >= 1), sum(one$D_E >= 3))
-  expect_equal(one$Bonferroni, pmin(1, one$p_value_fisher * sum(one$D_E >= 1)))
+  expect_equal(one$Bonferroni, pmin(1, one$p_value * sum(one$D_E >= 1)))
   # no period with enough cases: no correction
   none <- run(minimum_cases = 1000)
-  expect_equal(none$Bonferroni, none$p_value_fisher)
+  expect_equal(none$Bonferroni, none$p_value)
 })
 
 test_that("Misspelled options give a clear error", {
@@ -577,4 +578,24 @@ test_that("Misspelled options give a clear error", {
   expect_error(reporting_rates(pids, "reactions", temp_reac = sample_Reac), "`entity` must be one of")
   expect_error(reporting_rates(pids, "reaction", "PT", temp_reac = sample_Reac), "`level` must be one of")
   expect_error(hierarchical_rates(pids, "drug"), "`entity` must be one of")
+})
+
+test_that("The ROR is Woolf's by default, and Fisher's on request", {
+  res <- disproportionality_comparison(40, 340, 5, 10000, print_results = FALSE)
+  expect_equal(res$ROR, "4.1 (1.6-10.54)")
+  expect_equal(res$IC, "1.56 (0.04-2.56)")
+  fisher <- disproportionality_comparison(40, 340, 5, 10000, print_results = FALSE, ror_method = "fisher")
+  expect_match(fisher$ROR, "(1.25-", fixed = TRUE)
+  expect_equal(fisher$IC, res$IC)
+
+  a <- ror_woolf(5, 45, 10, 940)
+  se <- sqrt(1 / 5 + 1 / 45 + 1 / 10 + 1 / 940)
+  expect_equal(a$ROR_lower, exp(log(5 * 940 / (45 * 10)) - stats::qnorm(.975) * se))
+  # the p-value agrees with the interval
+  at_limit <- 2 * stats::pnorm(-(log(a$ROR_median) - log(a$ROR_lower)) / se)
+  expect_equal(at_limit, 0.05)
+
+  run <- function(...) disproportionality_analysis("paracetamol", "nausea", sample_Drug, sample_Reac, ...)
+  expect_equal(run(), run(ror_method = "woolf"))
+  expect_error(run(ror_method = "Fisher"), "`ror_method` must be one of")
 })
