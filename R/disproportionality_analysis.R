@@ -23,7 +23,7 @@
 #' @param store_pids Logical specifying whether to store primaryids recording the drug and primaryids recording the event as lists. Default to FALSE.
 #' @param save_in_excel Whether to also save the results in an Excel file, `file_name`. Default `FALSE`.
 #' @param file_name Name of the Excel file, used if `save_in_excel = TRUE`. The extension `.xlsx` is added if missing. The lists of primaryids (`store_pids = TRUE`) are not saved.
-#' @return A data.table containing disproportionality analysis results.
+#' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'
 #' @section Reporting odds ratio (ROR):
 #' DiAna's ROR is the conditional maximum-likelihood estimate of the odds
@@ -144,12 +144,11 @@ disproportionality_analysis <- function(
   colnames(temp_r1) <- c("event", "primaryid_event")
   colnames(temp_d1) <- c("substance", "primaryid_substance")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
-  # keep the pairs whose drug or event has no reports, with 0 cases
+  # keep the pairs whose drug or event has no reports, with 0 cases, and the
+  # order given by the user (drugs within events)
   results <- temp_d1[results, on = "substance"]
   results <- temp_r1[results, on = "event"]
   setcolorder(results, c("substance", "event", "primaryid_substance", "primaryid_event"))
-  # same order as before, with the pairs without reports at the end
-  results <- results[order(match(event, temp_r1$event), match(substance, temp_d1$substance))]
   # keep the type of the columns of Drug and Reac (e.g. ordered factors)
   results[, substance := as_type_of(substance, temp_d1$substance)]
   results[, event := as_type_of(event, temp_r1$event)]
@@ -737,13 +736,9 @@ format_input_disproportionality <- function(input) {
   }
   # a flat list with names, e.g. from c("TGA" = list("a", "b"))
   if (!is.null(names(t)) && all(vapply(t, \(x) is.atomic(x) && length(x) == 1L, logical(1)))) {
-    t <- split(unname(t), undo_c_numbering(names(t)))
-    t1 <- t
-    for (n in 1:length(t)) {
-      t1[n] <- t[length(t) - n + 1]
-      names(t1)[n] <- names(t)[length(t) - n + 1]
-    }
-    t <- t1
+    # groups in the order given, not alphabetical
+    groups <- undo_c_numbering(names(t))
+    t <- split(unname(t), factor(groups, levels = unique(groups)))
   }
   t1 <- t
   for (n in 1:length(t)) {

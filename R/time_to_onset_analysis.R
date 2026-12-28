@@ -13,7 +13,7 @@
 #' @param max_TTO The maximum time to onset considered in the analysis, in days (default is 365).
 #' @param test The two-sample goodness of fit test to apply for TTO analysis. Choices are AD (Anderson-Darling test - default) and KS (Kolmogorov-Smirnov test).
 #'
-#' @return A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values.
+#' @return A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'   `D_event` and `p_event` compare the cases with the other reports of the event, `D_drug` and `p_drug` with the other reports of the drug.
 #'   With the AD test they are `NA` if there are no other reports to compare with, or fewer cases than `minimum_cases`.
 #'
@@ -152,8 +152,12 @@ time_to_onset_analysis <- function(
   colnames(temp_reac1) <- c("event", "primaryid_event", "ttos_event")
   colnames(temp_drug1) <- c("substance", "primaryid_substance", "ttos_drug")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
-  results <- results[temp_drug1, on = "substance"]
-  results <- results[temp_reac1, on = "event"]
+  # in the order given by the user (drugs within events)
+  results <- temp_drug1[results, on = "substance"]
+  results <- temp_reac1[results, on = "event"]
+  setcolorder(results, c("substance", "event", "primaryid_substance", "ttos_drug", "primaryid_event", "ttos_event"))
+  results[, substance := as_type_of(substance, temp_drug1$substance)]
+  results[, event := as_type_of(event, temp_reac1$event)]
   results <- results[, D_E := map2(primaryid_substance, primaryid_event, \(x, y) x %in% y)]
   results <- results[, D_E := map2(ttos_drug, D_E, \(x, y) x[y])]
   results <- results[, D_nE := map2(primaryid_substance, primaryid_event, \(x, y) !x %in% y)]

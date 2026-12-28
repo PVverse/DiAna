@@ -51,7 +51,7 @@ disproportionality_analysis(
 \item{file_name}{Name of the Excel file, used if \code{save_in_excel = TRUE}. The extension \code{.xlsx} is added if missing. The lists of primaryids (\code{store_pids = TRUE}) are not saved.}
 }
 \value{
-A data.table containing disproportionality analysis results.
+A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events).
 }
 \description{
 performs disproportionality analysis and returns the results, which can be plotted using \code{render_forest()}.
