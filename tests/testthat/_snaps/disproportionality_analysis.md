@@ -2,7 +2,7 @@
 
     Code
       t <- render_forest(disproportionality_analysis("paracetamol", "nausea",
-        sample_Drug, sample_Reac))
+        sample_Drug, sample_Reac, temp_demo = sample_Demo))
 
 # Plot disproportionality trend works as usual
 

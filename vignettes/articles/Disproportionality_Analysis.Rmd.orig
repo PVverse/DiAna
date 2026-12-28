@@ -71,6 +71,7 @@ FAERS_version <- "24Q1"
 ## Import data ----------------------------------------------------------------
 import("DRUG")
 import("REAC")
+import("DEMO")
 
 ## Input files ----------------------------------------------------------------
 
@@ -105,7 +106,8 @@ Already using these simple definitions, we can ran the simplest disproportionali
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -130,7 +132,8 @@ reac_selected <- "impulse-control disorder"
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 ```{r fix_misspelling_query_show,eval=FALSE}
@@ -143,7 +146,7 @@ knitr::kable(disproportionality_df, caption = "Tab 2: Disproportionality datafra
 ```
 
 
-This time no error appears, and after few seconds we can see that our environment (window pane usually on the upper right) has been populated with a dataset called disproportionality_df. Calling the name of the object prints it in the console, and we can see that the object is now a dataset with one row (per drug-event combination) and 19 columns, including the name of the substance and the event, the instances of the contingency table, the median and 95% confidence interval of the Reporting Odds Ratio ROR and of the Information component, these same results summarised as a string in the following format "median (lower limit-upper limit) [N cases]". A Bonferroni column that specifies whether the ROR was still significant after correcting for multiple comparison, and two columns that summarise whether a signal exists (SDR) or not (no SDR) or exists but disappear at the correction for multiple comparison (weak SDR). In this case we have found a signal of disproportionate reporting using both the analyses. These columns exist to simplify input to further functions, such as, for example, the visualization using render_forest.
+This time no error appears, and after few seconds we can see that our environment (window pane usually on the upper right) has been populated with a dataset called disproportionality_df. Calling the name of the object prints it in the console, and we can see that the object is now a dataset with one row (per drug-event combination) and 19 columns, including the name of the substance and the event, the instances of the contingency table, the median and 95% confidence interval of the Reporting Odds Ratio ROR and of the Information component, these same results summarised as a string in the following format "median (lower limit-upper limit) [N cases]". A Bonferroni column that specifies whether the ROR was still significant after correcting for multiple comparison (the corrected p-value is in p_value_bonferroni), and two columns that summarise whether a signal exists (SDR) or not (no SDR) or exists but disappear at the correction for multiple comparison (weak SDR). In this case we have found a signal of disproportionate reporting using both the analyses. These columns exist to simplify input to further functions, such as, for example, the visualization using render_forest.
 
 ```{r disproportionality_analysis_render_forest1, fig.show="hide", fig.height=2, fig.width=6}
 render_forest(disproportionality_df, index = "IC")
@@ -179,7 +182,8 @@ reac_selected <- list("impulse-control disorder" = list(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -267,7 +271,8 @@ reac_selected <- rlist::list.append(ICDs, "ICD" = as.list(unlist(purrr::flatten(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -363,7 +368,8 @@ reac_selected <- rlist::list.append(ICDs,
 # Positive and negative controls
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -391,7 +397,7 @@ Here we see an extensive association of impulsive manifestations with aripiprazo
 
 #### Focusing on suspected drugs
 
-In fact, paracetamol is used so much that it could be in many cases just recorded as a concomitant. For this reason the next step is performing the same analysis only considering suspected drugs. We are not going to change anymore the definition section. Let's work only on the disproportionality one, specifying in the temp_drug (the drug database we want to use, which is the entire drug by default) only drugs which are recorded as primary or secondary suspect (rol_cod %in% c("PS","SS")). Remember to respond "no" in the console when the function asks you if you want to refine the query.
+In fact, paracetamol is used so much that it could be in many cases just recorded as a concomitant. For this reason the next step is performing the same analysis only considering suspected drugs. We are not going to change anymore the definition section. Let's work only on the disproportionality one, specifying in drug_role only drugs which are recorded as primary or secondary suspect (by default the interacting drugs are also included; until now we also asked for the concomitants, "C"). Remember to respond "no" in the console when the function asks you if you want to refine the query.
 
 ```{r only_suspect, fig.height=3, fig.width=9}
 ## Disproportionality analysis ----------------------------------------------------------
@@ -399,7 +405,7 @@ In fact, paracetamol is used so much that it could be in many cases just recorde
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
   reac_selected = reac_selected,
-  temp_drug = Drug[role_cod %in% c("PS", "SS")]
+  drug_role = c("PS", "SS")
 )
 ```
 ```{r only_suspect_show,eval=FALSE}
@@ -423,13 +429,7 @@ You see this way how all the associations between impulsivity and paracetamol di
 
 #### Removing duplicates
 
-Duplicates may also distort our results. The problem is that we are not sure which reports are duplicates and which are not. Applying a deduplication algorithm may therefore introduce even more distortion. The DiAna package already comes with multiple rule-based strategies to detect potential duplicates, and will soon add even more advanced probabilistic algorithms. The results of these duplicates detection is stored in the DEMO dataset. We therefore have to first import it, going back into the dedicated section and adding the following row together with the other two importing Drug and Reac:
-
-```{r import_Demo}
-## Import data ----------------------------------------------------------------
-import("DEMO")
-```
-
+Duplicates may also distort our results. The problem is that we are not sure which reports are duplicates and which are not. Applying a deduplication algorithm may therefore introduce even more distortion. The DiAna package already comes with multiple rule-based strategies to detect potential duplicates, and will soon add even more advanced probabilistic algorithms. The results of these duplicates detection is stored in the DEMO dataset.
 In the printed dataset we see that the last two columns are RB_duplicates and RB_duplicates_only_susp: the first is more conservative, considering as duplicates all the reports that have not only the same sex, age, country, event list, event date, and suspected drug list, but also the concomitants. The second algorithm considers instead only suspected drugs in the drug list.
 
 Let's reduce the queries considered among the reactions to visualize better the differences in the disproportionality results obtained with the two different algorithms compared to the raw analysis. You can comment the previous generation to reac_selected with a \# if you want to keep it and then go back to the previous definition later.

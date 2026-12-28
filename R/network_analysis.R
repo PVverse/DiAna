@@ -62,15 +62,15 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
   if (entity == "reaction") {
     check_workspace_defaults("temp_reac")
     entity_var <- "pt"
-    df <- temp_reac[, .(primaryid, pt)][primaryid %in% pids]
+    df <- temp_reac[temp_reac$primaryid %in% pids, .(primaryid, pt)]
   } else if (entity == "indication") {
     check_workspace_defaults("temp_indi")
     entity_var <- "indi_pt"
-    df <- temp_indi[, .(primaryid, indi_pt)][primaryid %in% pids]
+    df <- temp_indi[temp_indi$primaryid %in% pids, .(primaryid, indi_pt)]
   } else if (entity == "substance") {
     check_workspace_defaults("temp_drug")
     entity_var <- "substance"
-    df <- temp_drug[primaryid %in% pids]
+    df <- temp_drug[temp_drug$primaryid %in% pids]
     if (restriction == "suspects") {
       df <- df[role_cod %in% c("PS", "SS")]
     }

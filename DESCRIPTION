@@ -43,6 +43,7 @@ Imports:
     igraph,
     magrittr,
     purrr (>= 1.0.0),
+    pvda (>= 0.0.4),
     readr,
     readxl,
     stats,

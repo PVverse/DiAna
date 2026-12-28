@@ -1,7 +1,7 @@
 # The three functions that take `restriction` as report IDs, on the sample data
 run_da <- function(...) {
   disproportionality_analysis("oxycodone", "overdose",
-    temp_drug = sample_Drug, temp_reac = sample_Reac, ...
+    temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo, ...
   )
 }
 run_trend <- function(...) {

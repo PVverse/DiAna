@@ -9,7 +9,8 @@ disproportionality_comparison(
   event_count = length(pids_event),
   drug_event_count = length(intersect(pids_drug, pids_event)),
   tot = nrow(Demo),
-  print_results = TRUE
+  print_results = TRUE,
+  ror_method = "woolf"
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ disproportionality_comparison(
 \item{tot}{An integer representing the total number of reports in the dataset. Default is the number of rows in the \code{Demo} table.}
 
 \item{print_results}{A logical to control whether the results should also be printed, besides being stored in the results.}
+
+\item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
 }
 \value{
 This function prints a contingency table and several disproportionality metrics (which are also stored in a list):
@@ -47,36 +50,51 @@ of the pvda R package.
 \details{
 The function constructs a contingency table for the drug-event combination and computes the following metrics:
 \describe{
-\item{\code{ROR}}{Reporting Odds Ratio: Fisher's conditional maximum-likelihood odds ratio with its exact confidence interval (see the section below).}
+\item{\code{ROR}}{Reporting Odds Ratio, with the method chosen in \code{ror_method} (see the section below).}
 \item{\code{PRR}}{Proportional Reporting Ratio: The expected probability of the event is calculated on the population not having the drug of interest.}
 \item{\code{RRR}}{Relative Reporting Ratio: The expected probability of the event is calculated on the entire population.}
 \item{\code{IC}}{Information Component: A measure based on Bayesian confidence propagation neural network models. It is the log2 of the shrunk RRR.}
-\item{\code{IC_gamma}}{Gamma distribution-based Information Component: An alternative IC calculation using the gamma distribution. It is more appropriate for small databases}
+\item{\code{IC_gamma}}{Gamma distribution-based Information Component: the same limits as \code{IC}, with the median of the gamma distribution as the estimate.}
 }
 }
 \section{Reporting odds ratio (ROR)}{
 
-DiAna's ROR is the conditional maximum-likelihood estimate of the odds
-ratio from Fisher's exact test (\code{\link[stats:fisher.test]{stats::fisher.test()}}), with its exact 95\%
-confidence interval; the p-value used for the Bonferroni correction comes
-from the same test. Estimates and limits are returned, and
-compared with the thresholds, in full precision; only the labels are rounded,
-to two decimals.
+By default (\code{ror_method = "woolf"}) the ROR is \code{(a * d) / (b * c)}, with
+Woolf's log-normal 95\% confidence interval, as in many studies and tools. It
+is calculated by \code{\link[pvda:ror]{pvda::ror()}}. If one of the four cells is empty (e.g. no
+other reports of the event) the interval cannot be calculated: the limits are
+\code{NA}, "not estimable" in the labels, and the combination is not a signal.
 
-This is not the classic ROR, \code{(a * d) / (b * c)}, with Woolf's
-log-normal confidence interval, used by many studies and tools. The point
-estimates are nearly identical, but with few cases the exact interval is
-wider, and the two can disagree on whether the lower limit exceeds 1. For
-example, with 1 case, 10 other reports of the event, 50 other reports of
-the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
-Woolf's is 1.26-79.60. Results can therefore differ from tools using
-Woolf's ROR, mostly below about 5 cases; \code{minimum_cases} (default 3)
-already excludes the sparsest combinations from signal detection.
+With \code{ror_method = "fisher"} it is the conditional maximum-likelihood estimate
+of Fisher's exact test (\code{\link[stats:fisher.test]{stats::fisher.test()}}), with its exact 95\% confidence
+interval. This is more precise with few cases, and gives limits also when a
+cell is empty, but it is slower: up to about half a second per combination
+for drugs and events with a million reports.
 
-The pvda package also uses Woolf's interval, so its limits differ from
-DiAna's for the same counts. For example, with 5 cases, 40 reports of the
-drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
-and 1.60 with Woolf's formula.
+The point estimates are nearly identical, but with few cases the exact
+interval is wider, and the two can disagree on whether the lower limit
+exceeds 1. For example, with 5 cases, 40 reports of the drug, 340 of the event
+and 10,000 in total, the lower limit is 1.60 with Woolf's formula and 1.25
+with Fisher's.
+
+Consider \code{ror_method = "fisher"} in two situations:
+\itemize{
+\item with few cases, where Woolf's interval is too sensitive: it can give signals
+due to chance more often than expected;
+\item when every report of the event also records the drug, or every report of the
+drug also records the event: Woolf's method has no limits, and misses even a
+strong association.
+}
+
+The p-value used for the Bonferroni correction comes from the same method as
+the interval. Estimates and limits are returned, and compared with the
+thresholds, in full precision; only the labels are rounded, to two decimals.
+}
+
+\section{Information component (IC)}{
+
+The IC and its 95\% credibility interval, from the exact quantiles of the gamma
+distribution, are calculated by \code{\link[pvda:ic]{pvda::ic()}}.
 }
 
 \examples{
