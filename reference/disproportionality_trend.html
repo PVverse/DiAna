@@ -73,7 +73,9 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 <span>  time_granularity <span class="op">=</span> <span class="st">"year"</span>,</span>
 <span>  cumulative <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  min_2004 <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  minimum_cases <span class="op">=</span> <span class="fl">3</span></span>
+<span>  minimum_cases <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  ror_method <span class="op">=</span> <span class="st">"woolf"</span>,</span>
+<span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -98,7 +100,7 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 
 
 <dt id="arg-temp-demo">temp_demo<a class="anchor" aria-label="anchor" href="#arg-temp-demo"></a></dt>
-<dd><p>Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing</p></dd>
+<dd><p>Demo dataset. Its reports, within <code>restriction</code>, make up the total. Defaults to <code>Demo</code>. Can be set to <code>sample_Demo</code> for testing. It also gives the period, except for quarters.</p></dd>
 
 
 <dt id="arg-temp-demo-supp">temp_demo_supp<a class="anchor" aria-label="anchor" href="#arg-temp-demo-supp"></a></dt>
@@ -131,6 +133,14 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 
 <dt id="arg-minimum-cases">minimum_cases<a class="anchor" aria-label="anchor" href="#arg-minimum-cases"></a></dt>
 <dd><p>Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.</p></dd>
+
+
+<dt id="arg-ror-method">ror_method<a class="anchor" aria-label="anchor" href="#arg-ror-method"></a></dt>
+<dd><p>How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.</p></dd>
+
+
+<dt id="arg-drug-role">drug_role<a class="anchor" aria-label="anchor" href="#arg-drug-role"></a></dt>
+<dd><p>Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to <code>c("PS", "SS", "I")</code>. Reports with the drug in another role still count in the total, as reports without the drug.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -169,11 +179,14 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
 <dt>ROR_upper</dt>
 <dd><p>ROR upper bound (97.5%)</p></dd>
 
-<dt>p_value_fisher</dt>
-<dd><p>Fisher's exact test p-value</p></dd>
+<dt>p_value</dt>
+<dd><p>p-value of the ROR, from the method chosen in <code>ror_method</code></p></dd>
+
+<dt>p_value_bonferroni</dt>
+<dd><p>p-value after the Bonferroni correction</p></dd>
 
 <dt>Bonferroni</dt>
-<dd><p>Bonferroni-corrected p-value</p></dd>
+<dd><p>Logical: is the ROR still significant after the Bonferroni correction, i.e. ROR_lower above 1 and p_value_bonferroni below 0.05?</p></dd>
 
 <dt>IC_median</dt>
 <dd><p>Information component (IC) median</p></dd>
@@ -199,25 +212,36 @@ Its results can be visualized using <code><a href="plot_disproportionality_trend
     <h2 id="reporting-odds-ratio-ror-">Reporting odds ratio (ROR)<a class="anchor" aria-label="anchor" href="#reporting-odds-ratio-ror-"></a></h2>
 
 
-<p>DiAna's ROR is the conditional maximum-likelihood estimate of the odds
-ratio from Fisher's exact test (<code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>), with its exact 95%
-confidence interval; the p-value used for the Bonferroni correction comes
-from the same test. Estimates and limits are returned, and
-compared with the thresholds, in full precision; only the labels are rounded,
-to two decimals.</p>
-<p>This is not the classic ROR, <code>(a * d) / (b * c)</code>, with Woolf's
-log-normal confidence interval, used by many studies and tools. The point
-estimates are nearly identical, but with few cases the exact interval is
-wider, and the two can disagree on whether the lower limit exceeds 1. For
-example, with 1 case, 10 other reports of the event, 50 other reports of
-the drug and 5,000 other reports, the exact interval is 0.22-72.59 and
-Woolf's is 1.26-79.60. Results can therefore differ from tools using
-Woolf's ROR, mostly below about 5 cases; <code>minimum_cases</code> (default 3)
-already excludes the sparsest combinations from signal detection.</p>
-<p>The pvda package also uses Woolf's interval, so its limits differ from
-DiAna's for the same counts. For example, with 5 cases, 40 reports of the
-drug, 340 of the event and 10,000 in total, the lower limit is 1.25 in DiAna
-and 1.60 with Woolf's formula.</p>
+<p>By default (<code>ror_method = "woolf"</code>) the ROR is <code>(a * d) / (b * c)</code>, with
+Woolf's log-normal 95% confidence interval, as in many studies and tools. It
+is calculated by <code><a href="https://rdrr.io/pkg/pvda/man/ror.html" class="external-link">pvda::ror()</a></code>. If one of the four cells is empty (e.g. no
+other reports of the event) the interval cannot be calculated: the limits are
+<code>NA</code>, "not estimable" in the labels, and the combination is not a signal.</p>
+<p>With <code>ror_method = "fisher"</code> it is the conditional maximum-likelihood estimate
+of Fisher's exact test (<code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>), with its exact 95% confidence
+interval. This is more precise with few cases, and gives limits also when a
+cell is empty, but it is slower: up to about half a second per combination
+for drugs and events with a million reports.</p>
+<p>The point estimates are nearly identical, but with few cases the exact
+interval is wider, and the two can disagree on whether the lower limit
+exceeds 1. For example, with 5 cases, 40 reports of the drug, 340 of the event
+and 10,000 in total, the lower limit is 1.60 with Woolf's formula and 1.25
+with Fisher's.</p>
+<p>Consider <code>ror_method = "fisher"</code> in two situations:</p><ul><li><p>with few cases, where Woolf's interval is too sensitive: it can give signals
+due to chance more often than expected;</p></li>
+<li><p>when every report of the event also records the drug, or every report of the
+drug also records the event: Woolf's method has no limits, and misses even a
+strong association.</p></li>
+</ul><p>The p-value used for the Bonferroni correction comes from the same method as
+the interval. Estimates and limits are returned, and compared with the
+thresholds, in full precision; only the labels are rounded, to two decimals.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="information-component-ic-">Information component (IC)<a class="anchor" aria-label="anchor" href="#information-component-ic-"></a></h2>
+
+
+<p>The IC and its 95% credibility interval, from the exact quantiles of the gamma
+distribution, are calculated by <code><a href="https://rdrr.io/pkg/pvda/man/ic.html" class="external-link">pvda::ic()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -61,7 +61,14 @@
 </ul></div>
 <div class="section level3">
 <h3 id="changes-that-may-affect-your-scripts-2-2-0">Changes that may affect your scripts<a class="anchor" aria-label="anchor" href="#changes-that-may-affect-your-scripts-2-2-0"></a></h3>
-<ul><li>
+<ul><li>The ROR, PRR and IC are calculated with the pvda package, in <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code>, <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> and <code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code>. <strong>Results with few cases may differ:</strong>
+<ul><li>The ROR is now the classic one, with Woolf’s confidence interval, as in many studies and tools. With few cases (mostly 3 or 4) the interval is narrower than before, so some combinations become signals. If a cell of the 2x2 table is empty (e.g. no other reports of the event), the limits are missing (“not estimable”) and there is no signal of ROR. Use <code>ror_method = "fisher"</code> for the ROR given until now, from Fisher’s exact test: it is more precise with few cases, but slower.</li>
+<li>The limits of the IC are exact, no longer approximate. They change slightly (e.g. a lower limit of 0.17 instead of 0.15).</li>
+<li>The column <code>p_value_fisher</code> of <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> is now <code>p_value</code>, from the method chosen in <code>ror_method</code>.</li>
+</ul></li>
+<li>
+<code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> and <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> now consider only suspect and interacting drugs by default, as <code><a href="../reference/omega_analysis.html">omega_analysis()</a></code>: <strong>results may differ, because the concomitants were included</strong>. All three have the new argument <code>drug_role</code>: use <code>drug_role = c("PS", "SS", "I", "C")</code> for the results given until now.</li>
+<li>
 <code>snippets_install_github()</code> is removed: use the new <code><a href="../reference/snippets_install.html">snippets_install()</a></code>, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.</li>
 <li>
 <code><a href="../reference/tailor_disproportionality_threshold.html">tailor_disproportionality_threshold()</a></code> no longer changes the table it receives: it returns a new one. Assign the result, e.g. <code>df &lt;- tailor_disproportionality_threshold(df, minimum_cases = 5)</code>.</li>
@@ -126,7 +133,7 @@
 <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> with <code>time_granularity = "quarter"</code> now applies <code>restriction</code> to the total number of reports, and counts each report once even when <code>Demo_supp</code> has several rows for it. Previously the totals were too high: <strong>earlier quarterly trends may differ, mostly those with a <code>restriction</code></strong>. It also no longer adds a <code>period</code> column to the table passed as <code>temp_demo_supp</code>. Yearly and monthly trends were not affected.</li>
 <li>
 <code><a href="../reference/descriptive.html">descriptive()</a></code> now always shows the number of reports in the row “N”. It was missing (<code>NA</code>) with 1,000 or more cases and no reference group, and with a reference group round numbers were in scientific notation (e.g. <code>1e+05</code> instead of 100000).</li>
-<li>The ROR and its 95% confidence interval are now computed precisely, so they are the same in every R version. They came from <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, whose limits can be off by about 0.1% and differ between R versions, so after rounding a limit could change in the second decimal (e.g. 41.71 instead of 41.68). Large upper limits change most.</li>
+<li>With <code>ror_method = "fisher"</code>, the ROR and its 95% confidence interval are now computed precisely, so they are the same in every R version. They came from <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, whose limits can be off by about 0.1% and differ between R versions, so after rounding a limit could change in the second decimal (e.g. 41.71 instead of 41.68). Large upper limits change most.</li>
 <li>
 <code><a href="../reference/render_forest.html">render_forest()</a></code> with <code>point_size</code> or <code>xcoord_lims</code> failed with “could not find function” since ggplot2 is no longer attached by <code><a href="https://pvverse.github.io/DiAna/">library(DiAna)</a></code>; it now calls these ggplot2 functions explicitly.</li>
 <li>
@@ -163,15 +170,16 @@
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-2-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-2-0"></a></h3>
-<ul><li>The help pages of <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code>, <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> and <code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code> explain that DiAna’s ROR is Fisher’s conditional maximum-likelihood odds ratio with an exact confidence interval, and how it differs from the classic ROR with Woolf’s interval, also used by the pvda package, when there are few cases.</li>
+<ul><li>The help pages of <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code>, <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> and <code><a href="../reference/disproportionality_comparison.html">disproportionality_comparison()</a></code> explain how Woolf’s and Fisher’s ROR differ when there are few cases.</li>
 <li>The help page of <code><a href="../reference/descriptive.html">descriptive()</a></code> describes the tests actually used (Fisher’s exact test and Wilcoxon rank-sum test), and what <code>method</code> changes.</li>
 <li>The help pages of <code><a href="../reference/time_to_onset_analysis.html">time_to_onset_analysis()</a></code> and <code><a href="../reference/descriptive.html">descriptive()</a></code> explain that some p-values come from random permutations or simulations, and change slightly at each run unless <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> is used.</li>
 <li>The help page of <code><a href="../reference/setup_DiAna.html">setup_DiAna()</a></code> explains that the drug dictionary downloaded is always the latest one, also for older quarters, and links to it for the manual setup.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="dependencies-2-2-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-2-2-0"></a></h3>
-<ul><li>IsingFit, used only by <code><a href="../reference/network_analysis.html">network_analysis()</a></code>, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.</li>
-<li>DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny). Results are unchanged: the reporting odds ratio is computed with <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">stats::fisher.test()</a></code>, which questionr was calling.</li>
+<ul><li>pvda is a new dependency, for the ROR, PRR and IC. It installs three more packages: dtplyr, Rdpack and rbibutils.</li>
+<li>IsingFit, used only by <code><a href="../reference/network_analysis.html">network_analysis()</a></code>, is now optional, and gridExtra, never used, is no longer a dependency. The packages installed with DiAna go from 134 to 97.</li>
+<li>DiAna no longer depends on questionr, lubridate, httr and stringr, which reduces the packages installed with it from 158 to 130 (questionr alone brought in 22, including shiny).</li>
 <li>
 <code><a href="../reference/disproportionality_analysis.html">disproportionality_analysis()</a></code> and <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> compute the IC for all combinations at once, and are about a third faster on many combinations.</li>
 <li>‘PVomega’ (formerly ‘pvOmega’, renamed upstream) moved from Imports to Suggests: it is needed only by <code><a href="../reference/omega_analysis.html">omega_analysis()</a></code>, which explains how to install it from CRAN when it is missing.</li>

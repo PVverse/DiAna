@@ -30,14 +30,14 @@ omega_analysis(
   drug2_selected = "ibuprofen",
   reac_selected = "overdose",
   temp_drug = DiAna::sample_Drug,
-  temp_reac = DiAna::sample_Reac
+  temp_reac = DiAna::sample_Reac, temp_demo = DiAna::sample_Demo
 )
 ```
 
 Here, paracetamol and ibuprofen define the drug pair and overdose is the
 event of interest. The `temp_drug` and `temp_reac` arguments specify the
 drug and reaction tables used to construct the counts required for the
-Omega calculation.
+Omega calculation, and `temp_demo` the reports that make up the total.
 
 ## Using FAERS data
 
@@ -53,6 +53,7 @@ library(data.table)
 
 import("DRUG")
 import("REAC")
+import("DEMO")
 ```
 
 The examples below are not evaluated when the vignette is built because
@@ -78,8 +79,9 @@ omega_analysis(
 The reports contributing to a particular drug-drug-event combination can
 also be identified directly from the underlying tables.
 
-For example, restricting drug exposure to primary suspect (`PS`),
-secondary suspect (`SS`), and interacting (`I`) drug roles:
+By default only the primary suspect (`PS`), secondary suspect (`SS`),
+and interacting (`I`) drugs are considered. Use `drug_role` to choose
+others, for example to include the concomitants (`C`):
 
 ``` r
 
@@ -87,7 +89,7 @@ omega_analysis(
   drug1_selected = "gemfibrozil",
   drug2_selected = "cerivastatin",
   reac_selected = "rhabdomyolysis",
-  temp_drug = Drug[role_cod %in% c("PS", "SS", "I")]
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 

@@ -89,6 +89,46 @@ import("REAC")
 #> 52222722: 237079291                          scar         <NA>
 #> 52222723: 237203351 injection site discolouration         <NA>
 #> 52222724: 237203351       injection site bruising         <NA>
+import("DEMO")
+#>           primaryid    sex age_in_days wt_in_kgs occr_country event_dt
+#>               <num> <fctr>       <num>     <num>       <fctr>    <int>
+#>        1:  45217461      M        9855        NA         <NA> 19861106
+#>        2:  57910401   <NA>          NA        NA         <NA>       NA
+#>        3:  56962401   <NA>          NA        NA         <NA> 19960123
+#>        4:  54662121      F       22630        NA         <NA> 19960919
+#>        5:  31231172      F       21535        68         <NA> 19970927
+#>       ---                                                             
+#> 17598475: 236937711      F        9490        68         <NA> 20240318
+#> 17598476: 236937721      M        6205        NA         <NA> 20240101
+#> 17598477: 236937741      F       13140       134         <NA> 20240322
+#> 17598478: 237079261      F       15695        90         <NA>       NA
+#> 17598479: 237079291      M       22265       108         <NA> 20240228
+#>           occp_cod          reporter_country rept_cod init_fda_dt   fda_dt
+#>             <fctr>                    <fctr>   <fctr>       <int>    <int>
+#>        1:       MD  United States of America      DIR    19861224 19861224
+#>        2:     <NA>  United States of America      DIR    19920917 19920917
+#>        3:     <NA>  United States of America      DIR    19960126 19960126
+#>        4:       CN South Africa, Republic of      EXP    19961022 19961022
+#>        5:       MD  United States of America      EXP    19971203 19971212
+#>       ---                                                                 
+#> 17598475:       CN  United States of America      DIR    20240331 20240331
+#> 17598476:       CN  United States of America      DIR    20240331 20240331
+#> 17598477:       CN  United States of America      DIR    20240331 20240331
+#> 17598478:       CN  United States of America      DIR    20240331 20240331
+#> 17598479:       CN  United States of America      DIR    20240331 20240331
+#>           premarketing literature RB_duplicates RB_duplicates_only_susp
+#>                 <lgcl>     <lgcl>        <lgcl>                  <lgcl>
+#>        1:        FALSE      FALSE         FALSE                   FALSE
+#>        2:        FALSE      FALSE         FALSE                   FALSE
+#>        3:        FALSE      FALSE         FALSE                   FALSE
+#>        4:        FALSE      FALSE         FALSE                   FALSE
+#>        5:        FALSE      FALSE         FALSE                   FALSE
+#>       ---                                                              
+#> 17598475:        FALSE      FALSE         FALSE                   FALSE
+#> 17598476:        FALSE      FALSE         FALSE                   FALSE
+#> 17598477:        FALSE      FALSE         FALSE                   FALSE
+#> 17598478:        FALSE      FALSE         FALSE                   FALSE
+#> 17598479:        FALSE      FALSE         FALSE                   FALSE
 
 ## Input files ----------------------------------------------------------------
 
@@ -131,7 +171,8 @@ the drug and reaction specified.
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -181,7 +222,8 @@ reac_selected <- "impulse-control disorder"
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -209,12 +251,13 @@ Reporting Odds Ratio ROR and of the Information component, these same
 results summarised as a string in the following format “median (lower
 limit-upper limit) \[N cases\]”. A Bonferroni column that specifies
 whether the ROR was still significant after correcting for multiple
-comparison, and two columns that summarise whether a signal exists (SDR)
-or not (no SDR) or exists but disappear at the correction for multiple
-comparison (weak SDR). In this case we have found a signal of
-disproportionate reporting using both the analyses. These columns exist
-to simplify input to further functions, such as, for example, the
-visualization using render_forest.
+comparison (the corrected p-value is in p_value_bonferroni), and two
+columns that summarise whether a signal exists (SDR) or not (no SDR) or
+exists but disappear at the correction for multiple comparison (weak
+SDR). In this case we have found a signal of disproportionate reporting
+using both the analyses. These columns exist to simplify input to
+further functions, such as, for example, the visualization using
+render_forest.
 
 ``` r
 
@@ -268,7 +311,8 @@ reac_selected <- list("impulse-control disorder" = list(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -383,7 +427,8 @@ reac_selected <- rlist::list.append(ICDs, "ICD" = as.list(unlist(purrr::flatten(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -517,7 +562,8 @@ reac_selected <- rlist::list.append(ICDs,
 # Positive and negative controls
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -641,11 +687,11 @@ In fact, paracetamol is used so much that it could be in many cases just
 recorded as a concomitant. For this reason the next step is performing
 the same analysis only considering suspected drugs. We are not going to
 change anymore the definition section. Let’s work only on the
-disproportionality one, specifying in the temp_drug (the drug database
-we want to use, which is the entire drug by default) only drugs which
-are recorded as primary or secondary suspect (rol_cod %in%
-c(“PS”,“SS”)). Remember to respond “no” in the console when the function
-asks you if you want to refine the query.
+disproportionality one, specifying in drug_role only drugs which are
+recorded as primary or secondary suspect (by default the interacting
+drugs are also included; until now we also asked for the concomitants,
+“C”). Remember to respond “no” in the console when the function asks you
+if you want to refine the query.
 
 ``` r
 
@@ -654,7 +700,7 @@ asks you if you want to refine the query.
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
   reac_selected = reac_selected,
-  temp_drug = Drug[role_cod %in% c("PS", "SS")]
+  drug_role = c("PS", "SS")
 )
 ```
 
@@ -770,54 +816,7 @@ deduplication algorithm may therefore introduce even more distortion.
 The DiAna package already comes with multiple rule-based strategies to
 detect potential duplicates, and will soon add even more advanced
 probabilistic algorithms. The results of these duplicates detection is
-stored in the DEMO dataset. We therefore have to first import it, going
-back into the dedicated section and adding the following row together
-with the other two importing Drug and Reac:
-
-``` r
-
-## Import data ----------------------------------------------------------------
-import("DEMO")
-#>           primaryid    sex age_in_days wt_in_kgs occr_country event_dt
-#>               <num> <fctr>       <num>     <num>       <fctr>    <int>
-#>        1:  45217461      M        9855        NA         <NA> 19861106
-#>        2:  57910401   <NA>          NA        NA         <NA>       NA
-#>        3:  56962401   <NA>          NA        NA         <NA> 19960123
-#>        4:  54662121      F       22630        NA         <NA> 19960919
-#>        5:  31231172      F       21535        68         <NA> 19970927
-#>       ---                                                             
-#> 17598475: 236937711      F        9490        68         <NA> 20240318
-#> 17598476: 236937721      M        6205        NA         <NA> 20240101
-#> 17598477: 236937741      F       13140       134         <NA> 20240322
-#> 17598478: 237079261      F       15695        90         <NA>       NA
-#> 17598479: 237079291      M       22265       108         <NA> 20240228
-#>           occp_cod          reporter_country rept_cod init_fda_dt   fda_dt
-#>             <fctr>                    <fctr>   <fctr>       <int>    <int>
-#>        1:       MD  United States of America      DIR    19861224 19861224
-#>        2:     <NA>  United States of America      DIR    19920917 19920917
-#>        3:     <NA>  United States of America      DIR    19960126 19960126
-#>        4:       CN South Africa, Republic of      EXP    19961022 19961022
-#>        5:       MD  United States of America      EXP    19971203 19971212
-#>       ---                                                                 
-#> 17598475:       CN  United States of America      DIR    20240331 20240331
-#> 17598476:       CN  United States of America      DIR    20240331 20240331
-#> 17598477:       CN  United States of America      DIR    20240331 20240331
-#> 17598478:       CN  United States of America      DIR    20240331 20240331
-#> 17598479:       CN  United States of America      DIR    20240331 20240331
-#>           premarketing literature RB_duplicates RB_duplicates_only_susp
-#>                 <lgcl>     <lgcl>        <lgcl>                  <lgcl>
-#>        1:        FALSE      FALSE         FALSE                   FALSE
-#>        2:        FALSE      FALSE         FALSE                   FALSE
-#>        3:        FALSE      FALSE         FALSE                   FALSE
-#>        4:        FALSE      FALSE         FALSE                   FALSE
-#>        5:        FALSE      FALSE         FALSE                   FALSE
-#>       ---                                                              
-#> 17598475:        FALSE      FALSE         FALSE                   FALSE
-#> 17598476:        FALSE      FALSE         FALSE                   FALSE
-#> 17598477:        FALSE      FALSE         FALSE                   FALSE
-#> 17598478:        FALSE      FALSE         FALSE                   FALSE
-#> 17598479:        FALSE      FALSE         FALSE                   FALSE
-```
+stored in the DEMO dataset.
 
 In the printed dataset we see that the last two columns are
 RB_duplicates and RB_duplicates_only_susp: the first is more

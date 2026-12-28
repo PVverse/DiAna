@@ -23,6 +23,33 @@ First release on CRAN.
 
 ### Changes that may affect your scripts
 
+- The ROR, PRR and IC are calculated with the pvda package, in
+  [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md),
+  [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
+  and
+  [`disproportionality_comparison()`](https://pvverse.github.io/DiAna/reference/disproportionality_comparison.md).
+  **Results with few cases may differ:**
+  - The ROR is now the classic one, with Woolf’s confidence interval, as
+    in many studies and tools. With few cases (mostly 3 or 4) the
+    interval is narrower than before, so some combinations become
+    signals. If a cell of the 2x2 table is empty (e.g. no other reports
+    of the event), the limits are missing (“not estimable”) and there is
+    no signal of ROR. Use `ror_method = "fisher"` for the ROR given
+    until now, from Fisher’s exact test: it is more precise with few
+    cases, but slower.
+  - The limits of the IC are exact, no longer approximate. They change
+    slightly (e.g. a lower limit of 0.17 instead of 0.15).
+  - The column `p_value_fisher` of
+    [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
+    is now `p_value`, from the method chosen in `ror_method`.
+- [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
+  and
+  [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
+  now consider only suspect and interacting drugs by default, as
+  [`omega_analysis()`](https://pvverse.github.io/DiAna/reference/omega_analysis.md):
+  **results may differ, because the concomitants were included**. All
+  three have the new argument `drug_role`: use
+  `drug_role = c("PS", "SS", "I", "C")` for the results given until now.
 - `snippets_install_github()` is removed: use the new
   [`snippets_install()`](https://pvverse.github.io/DiAna/reference/snippets_install.md),
   which adds the snippets included in DiAna to RStudio without an
@@ -207,8 +234,9 @@ First release on CRAN.
   (`NA`) with 1,000 or more cases and no reference group, and with a
   reference group round numbers were in scientific notation
   (e.g. `1e+05` instead of 100000).
-- The ROR and its 95% confidence interval are now computed precisely, so
-  they are the same in every R version. They came from
+- With `ror_method = "fisher"`, the ROR and its 95% confidence interval
+  are now computed precisely, so they are the same in every R version.
+  They came from
   [`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html),
   whose limits can be off by about 0.1% and differ between R versions,
   so after rounding a limit could change in the second decimal
@@ -296,10 +324,7 @@ First release on CRAN.
   [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
   and
   [`disproportionality_comparison()`](https://pvverse.github.io/DiAna/reference/disproportionality_comparison.md)
-  explain that DiAna’s ROR is Fisher’s conditional maximum-likelihood
-  odds ratio with an exact confidence interval, and how it differs from
-  the classic ROR with Woolf’s interval, also used by the pvda package,
-  when there are few cases.
+  explain how Woolf’s and Fisher’s ROR differ when there are few cases.
 - The help page of
   [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
   describes the tests actually used (Fisher’s exact test and Wilcoxon
@@ -318,16 +343,15 @@ First release on CRAN.
 
 ### Dependencies
 
+- pvda is a new dependency, for the ROR, PRR and IC. It installs three
+  more packages: dtplyr, Rdpack and rbibutils.
 - IsingFit, used only by
   [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md),
   is now optional, and gridExtra, never used, is no longer a dependency.
   The packages installed with DiAna go from 134 to 97.
 - DiAna no longer depends on questionr, lubridate, httr and stringr,
   which reduces the packages installed with it from 158 to 130
-  (questionr alone brought in 22, including shiny). Results are
-  unchanged: the reporting odds ratio is computed with
-  [`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html),
-  which questionr was calling.
+  (questionr alone brought in 22, including shiny).
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   and
   [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)

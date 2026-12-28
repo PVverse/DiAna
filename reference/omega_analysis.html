@@ -67,14 +67,16 @@ interface mirrors <code><a href="disproportionality_analysis.html">disproportion
 <span>  <span class="va">drug1_selected</span>,</span>
 <span>  <span class="va">drug2_selected</span>,</span>
 <span>  <span class="va">reac_selected</span>,</span>
-<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span><span class="op">[</span><span class="va">role_cod</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span>,</span>
 <span>  temp_reac <span class="op">=</span> <span class="va">Reac</span>,</span>
 <span>  restriction <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  minimum_cases <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  log2_threshold <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  store_pids <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  save_in_excel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  file_name <span class="op">=</span> <span class="st">"omega_results"</span></span>
+<span>  file_name <span class="op">=</span> <span class="st">"omega_results"</span>,</span>
+<span>  temp_demo <span class="op">=</span> <span class="va">Demo</span>,</span>
+<span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -96,7 +98,7 @@ whose elements are character vectors of terms to collapse into one group.</p></d
 
 
 <dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
-<dd><p>Drug dataset (default <code>Drug[role_cod%in%c("PS","SS","I")]</code>, as created by
+<dd><p>Drug dataset (default <code>Drug</code>, as created by
 <code>DiAna::import("DRUG")</code>). Can be set to <code><a href="sample_Drug.html">DiAna::sample_Drug</a></code> for testing.</p></dd>
 
 
@@ -137,6 +139,14 @@ file (requires the 'writexl' package). Default <code>FALSE</code>.</p></dd>
 <dd><p>Name of the Excel file (without extension). Only used if
 <code>save_in_excel = TRUE</code>.</p></dd>
 
+
+<dt id="arg-temp-demo">temp_demo<a class="anchor" aria-label="anchor" href="#arg-temp-demo"></a></dt>
+<dd><p>Demo dataset. Its reports, within <code>restriction</code>, make up the total. Defaults to <code>Demo</code>. Can be set to <code>sample_Demo</code> for testing.</p></dd>
+
+
+<dt id="arg-drug-role">drug_role<a class="anchor" aria-label="anchor" href="#arg-drug-role"></a></dt>
+<dd><p>Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to <code>c("PS", "SS", "I")</code>. Reports with the drug in another role still count in the total, as reports without the drug.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -153,7 +163,7 @@ Install it from CRAN with <code>install.packages("PVomega")</code>.</p><div clas
 
 
 <p>The total number of reports (<code>n...</code>) is the number of distinct
-<code>primaryid</code> in <code>temp_reac</code>, intersected with <code>restriction</code> when supplied.
+<code>primaryid</code> in <code>temp_demo</code>, intersected with <code>restriction</code> when supplied.
 All drug and event report sets are intersected with this universe, so every
 count refers to the same population.
 When both orderings of a drug pair occur (e.g. A-B and B-A), only the first is kept.
@@ -168,8 +178,7 @@ Omega is symmetric in the two drugs.</p>
 interacting (<code>role_cod</code> in <code>PS</code>, <code>SS</code>, <code>I</code>) count as exposure, following
 the approach used at Uppsala Monitoring Centre (Hult et al. 2020). The
 universe is not filtered by role: a report where a drug is only concomitant
-contributes to the background stratum. Set <code>temp_drug = Drug</code> to count all
-roles.</p>
+contributes to the background stratum. Use <code>drug_role</code> to choose other roles.</p>
 </div>
 
 <div class="section">
@@ -204,21 +213,21 @@ interaction signal detection in regular pharmacovigilance. Drug Saf.
 <span class="r-in"><span>    drug2_selected <span class="op">=</span> <span class="st">"ibuprofen"</span>,</span></span>
 <span class="r-in"><span>    reac_selected <span class="op">=</span> <span class="st">"overdose"</span>,</span></span>
 <span class="r-in"><span>    temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
-<span class="r-in"><span>    temp_reac <span class="op">=</span> <span class="va">sample_Reac</span></span></span>
+<span class="r-in"><span>    temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>, temp_demo <span class="op">=</span> <span class="va">sample_Demo</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          drug1     drug2    event  n1.1  n.11  n1..  n.1.  n..1  n...  n111</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;char&gt;    &lt;char&gt;   &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: paracetamol ibuprofen overdose     5     0    51    15    15  1000     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     n110  n101  n100  n011  n010  n001  n000  n11.  n10.  n01.  n00.       f00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     6     5    40     0     9    10   930     6    45     9   940 0.0106383</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          f10   f01   f11       g11      E111     omega omega_lower omega_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;       &lt;num&gt;       &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 0.1111111     0     0 0.1111111 0.6666667 -1.222392   -11.21428    1.106411</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: paracetamol ibuprofen overdose     5     0    14     4    15  1000     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n110  n101  n100  n011  n010  n001  n000  n11.  n10.  n01.  n00.        f00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;      &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     1     5     8     0     3    10   973     1    13     3   983 0.01017294</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          f10   f01   f11       g11      E111      omega omega_lower omega_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;       &lt;num&gt;       &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 0.3846154     0     0 0.3846154 0.3846154 -0.8231222   -10.81501    1.505682</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 label_omega     omega_signal</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      &lt;char&gt;            &lt;ord&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: -1.22 (-11.21; 1.11) [0] not enough cases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: -0.82 (-10.82; 1.51) [0] not enough cases</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -68,7 +68,7 @@ disproportionality_df <- disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "headache",
   temp_drug = sample_Drug,
-  temp_reac = sample_Reac
+  temp_reac = sample_Reac, temp_demo = sample_Demo
 )
 
 disproportionality_df <- tailor_disproportionality_threshold(disproportionality_df,

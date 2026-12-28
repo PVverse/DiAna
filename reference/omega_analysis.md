@@ -14,14 +14,16 @@ omega_analysis(
   drug1_selected,
   drug2_selected,
   reac_selected,
-  temp_drug = Drug[role_cod %in% c("PS", "SS", "I")],
+  temp_drug = Drug,
   temp_reac = Reac,
   restriction = "none",
   minimum_cases = 3,
   log2_threshold = 0,
   store_pids = FALSE,
   save_in_excel = FALSE,
-  file_name = "omega_results"
+  file_name = "omega_results",
+  temp_demo = Demo,
+  drug_role = c("PS", "SS", "I")
 )
 ```
 
@@ -42,8 +44,8 @@ omega_analysis(
 
 - temp_drug:
 
-  Drug dataset (default `Drug[role_cod%in%c("PS","SS","I")]`, as created
-  by `DiAna::import("DRUG")`). Can be set to
+  Drug dataset (default `Drug`, as created by `DiAna::import("DRUG")`).
+  Can be set to
   [`DiAna::sample_Drug`](https://pvverse.github.io/DiAna/reference/sample_Drug.md)
   for testing.
 
@@ -85,6 +87,18 @@ omega_analysis(
   Name of the Excel file (without extension). Only used if
   `save_in_excel = TRUE`.
 
+- temp_demo:
+
+  Demo dataset. Its reports, within `restriction`, make up the total.
+  Defaults to `Demo`. Can be set to `sample_Demo` for testing.
+
+- drug_role:
+
+  Roles of the drugs to consider: primary suspect ("PS"), secondary
+  suspect ("SS"), interacting ("I") and concomitant ("C"). Default to
+  `c("PS", "SS", "I")`. Reports with the drug in another role still
+  count in the total, as reports without the drug.
+
 ## Value
 
 A `data.table` with one row per drug1-drug2-event combination: the
@@ -101,7 +115,7 @@ CRAN with `install.packages("PVomega")`.
 ### Report universe
 
 The total number of reports (`n...`) is the number of distinct
-`primaryid` in `temp_reac`, intersected with `restriction` when
+`primaryid` in `temp_demo`, intersected with `restriction` when
 supplied. All drug and event report sets are intersected with this
 universe, so every count refers to the same population. When both
 orderings of a drug pair occur (e.g. A-B and B-A), only the first is
@@ -113,8 +127,8 @@ By default only drugs recorded as primary suspect, secondary suspect or
 interacting (`role_cod` in `PS`, `SS`, `I`) count as exposure, following
 the approach used at Uppsala Monitoring Centre (Hult et al. 2020). The
 universe is not filtered by role: a report where a drug is only
-concomitant contributes to the background stratum. Set
-`temp_drug = Drug` to count all roles.
+concomitant contributes to the background stratum. Use `drug_role` to
+choose other roles.
 
 ### Interpretation
 
@@ -147,19 +161,19 @@ if (requireNamespace("PVomega", quietly = TRUE)) {
     drug2_selected = "ibuprofen",
     reac_selected = "overdose",
     temp_drug = sample_Drug,
-    temp_reac = sample_Reac
+    temp_reac = sample_Reac, temp_demo = sample_Demo
   )
 }
 #>          drug1     drug2    event  n1.1  n.11  n1..  n.1.  n..1  n...  n111
 #>         <char>    <char>   <char> <num> <num> <num> <num> <num> <num> <num>
-#> 1: paracetamol ibuprofen overdose     5     0    51    15    15  1000     0
-#>     n110  n101  n100  n011  n010  n001  n000  n11.  n10.  n01.  n00.       f00
-#>    <num> <num> <num> <num> <num> <num> <num> <num> <num> <num> <num>     <num>
-#> 1:     6     5    40     0     9    10   930     6    45     9   940 0.0106383
-#>          f10   f01   f11       g11      E111     omega omega_lower omega_upper
-#>        <num> <num> <num>     <num>     <num>     <num>       <num>       <num>
-#> 1: 0.1111111     0     0 0.1111111 0.6666667 -1.222392   -11.21428    1.106411
+#> 1: paracetamol ibuprofen overdose     5     0    14     4    15  1000     0
+#>     n110  n101  n100  n011  n010  n001  n000  n11.  n10.  n01.  n00.        f00
+#>    <num> <num> <num> <num> <num> <num> <num> <num> <num> <num> <num>      <num>
+#> 1:     1     5     8     0     3    10   973     1    13     3   983 0.01017294
+#>          f10   f01   f11       g11      E111      omega omega_lower omega_upper
+#>        <num> <num> <num>     <num>     <num>      <num>       <num>       <num>
+#> 1: 0.3846154     0     0 0.3846154 0.3846154 -0.8231222   -10.81501    1.505682
 #>                 label_omega     omega_signal
 #>                      <char>            <ord>
-#> 1: -1.22 (-11.21; 1.11) [0] not enough cases
+#> 1: -0.82 (-10.82; 1.51) [0] not enough cases
 ```

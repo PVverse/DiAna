@@ -108,12 +108,13 @@ pharmacovigilance database.</p>
 <span>  drug2_selected <span class="op">=</span> <span class="st">"ibuprofen"</span>,</span>
 <span>  reac_selected <span class="op">=</span> <span class="st">"overdose"</span>,</span>
 <span>  temp_drug <span class="op">=</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="va"><a href="../reference/sample_Drug.html">sample_Drug</a></span>,</span>
-<span>  temp_reac <span class="op">=</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="va"><a href="../reference/sample_Reac.html">sample_Reac</a></span></span>
+<span>  temp_reac <span class="op">=</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="va"><a href="../reference/sample_Reac.html">sample_Reac</a></span>, temp_demo <span class="op">=</span> <span class="fu">DiAna</span><span class="fu">::</span><span class="va"><a href="../reference/sample_Demo.html">sample_Demo</a></span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Here, paracetamol and ibuprofen define the drug pair and overdose is
 the event of interest. The <code>temp_drug</code> and
 <code>temp_reac</code> arguments specify the drug and reaction tables
-used to construct the counts required for the Omega calculation.</p>
+used to construct the counts required for the Omega calculation, and
+<code>temp_demo</code> the reports that make up the total.</p>
 </div>
 <div class="section level2">
 <h2 id="using-faers-data">Using FAERS data<a class="anchor" aria-label="anchor" href="#using-faers-data"></a>
@@ -126,7 +127,8 @@ used to download them locally.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/import.html">import</a></span><span class="op">(</span><span class="st">"DRUG"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/import.html">import</a></span><span class="op">(</span><span class="st">"REAC"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/import.html">import</a></span><span class="op">(</span><span class="st">"REAC"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/import.html">import</a></span><span class="op">(</span><span class="st">"DEMO"</span><span class="op">)</span></span></code></pre></div>
 <p>The examples below are not evaluated when the vignette is built
 because the FAERS data are not distributed with the package.</p>
 </div>
@@ -147,15 +149,16 @@ rhabdomyolysis as the event:</p>
 </h3>
 <p>The reports contributing to a particular drug-drug-event combination
 can also be identified directly from the underlying tables.</p>
-<p>For example, restricting drug exposure to primary suspect
-(<code>PS</code>), secondary suspect (<code>SS</code>), and interacting
-(<code>I</code>) drug roles:</p>
+<p>By default only the primary suspect (<code>PS</code>), secondary
+suspect (<code>SS</code>), and interacting (<code>I</code>) drugs are
+considered. Use <code>drug_role</code> to choose others, for example to
+include the concomitants (<code>C</code>):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/omega_analysis.html">omega_analysis</a></span><span class="op">(</span></span>
 <span>  drug1_selected <span class="op">=</span> <span class="st">"gemfibrozil"</span>,</span>
 <span>  drug2_selected <span class="op">=</span> <span class="st">"cerivastatin"</span>,</span>
 <span>  reac_selected <span class="op">=</span> <span class="st">"rhabdomyolysis"</span>,</span>
-<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span><span class="op">[</span><span class="va">role_cod</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span>, <span class="st">"C"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

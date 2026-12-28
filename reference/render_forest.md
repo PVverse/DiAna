@@ -126,7 +126,7 @@ disproportionality_df <- disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "overdose",
   temp_drug = sample_Drug,
-  temp_reac = sample_Reac
+  temp_reac = sample_Reac, temp_demo = sample_Demo
 )
 
 render_forest(disproportionality_df)
