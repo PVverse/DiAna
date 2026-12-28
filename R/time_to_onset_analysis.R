@@ -3,7 +3,7 @@
 #' This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
-#' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (`role_cod` in `PS`, `SS` and `I`); to use only these drugs for the cases and the other reports of the drug too, set it to Drug\[role_cod %in% c("PS","SS","I")\].
+#' @param temp_drug Data table containing drug data (default is Drug).
 #' @param temp_reac Data table containing reaction data (default is Reac).
 #' @param temp_ther Data table containing therapy and temporal data (default is Ther).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
@@ -12,6 +12,7 @@
 #' @param minimum_cases The minimum number of cases required for the analysis (default is 3).
 #' @param max_TTO The maximum time to onset considered in the analysis, in days (default is 365).
 #' @param test The two-sample goodness of fit test to apply for TTO analysis. Choices are AD (Anderson-Darling test - default) and KS (Kolmogorov-Smirnov test).
+#' @param drug_role Roles of the drugs to consider, for the cases and the other reports of the drug: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`, always used for the other reports of the event.
 #'
 #' @return A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'   `D_event` and `p_event` compare the cases with the other reports of the event, `D_drug` and `p_drug` with the other reports of the drug.
@@ -70,18 +71,21 @@ time_to_onset_analysis <- function(
   restriction = "none",
   minimum_cases = 3,
   max_TTO = 365,
-  test = "AD"
+  test = "AD",
+  drug_role = c("PS", "SS", "I")
 ) {
   check_option(test, c("AD", "KS"), "test")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_ther"))
   restricted <- is_restricted(restriction)
+  all_drugs <- temp_drug
+  temp_drug <- select_drug_role(temp_drug, drug_role)
 
   # reformat drug and reac input
   drug_selected <- format_input_disproportionality(drug_selected)
   reac_selected <- format_input_disproportionality(reac_selected)
 
   # print warning if any drug or reaction selected was not found
-  check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), "drugs")
+  check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
   check_terms_found(reac_selected, unique(temp_reac[[meddra_level]]), "events")
   if (restricted) {
     temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
@@ -96,7 +100,7 @@ time_to_onset_analysis <- function(
   # interacting drug takes its longest TTO (from first exposure), and the
   # report takes the shortest of these (the drug started last)
   tto_report <- temp_ther[
-    temp_drug[role_cod %in% c("PS", "SS", "I"), c("primaryid", "drug_seq", drug_level), with = FALSE],
+    all_drugs[role_cod %in% c("PS", "SS", "I"), c("primaryid", "drug_seq", drug_level), with = FALSE],
     on = c("primaryid", "drug_seq"), nomatch = NULL
   ][
     , .(time_to_onset = max(time_to_onset)),
@@ -139,7 +143,8 @@ time_to_onset_analysis <- function(
     temp_reac[, c("primaryid", "custom"), with = FALSE],
     on = "primaryid"
   ][
-    !is.na(time_to_onset)
+    # the cases do not need a suspected or interacting drug
+    !is.na(time_to_onset) | primaryid %in% temp_drug$primaryid
   ]
 
   #
@@ -163,7 +168,7 @@ time_to_onset_analysis <- function(
   results <- results[, D_nE := map2(primaryid_substance, primaryid_event, \(x, y) !x %in% y)]
   results <- results[, D_nE := map2(ttos_drug, D_nE, \(x, y) x[y])]
   results <- results[, nD_E := map2(primaryid_event, primaryid_substance, \(x, y) !x %in% y)]
-  results <- results[, nD_E := map2(ttos_event, nD_E, \(x, y) x[y])]
+  results <- results[, nD_E := map2(ttos_event, nD_E, \(x, y) x[y & !is.na(x)])]
 
   #### Perform test
   if (test == "AD") {

@@ -58,6 +58,31 @@ test_that("Time to onset analysis works when changing the max tto", {
 })
 
 
+test_that("drug_role applies to the cases and the other reports of the drug", {
+  # reports 1-4: cases (4 only as concomitant); 5-6: other reports of the drug
+  # (6 only as concomitant); 7: other report of the event, with a concomitant
+  drug <- data.table::data.table(
+    primaryid = c(1:7, 7), drug_seq = c(rep(1, 7), 2),
+    substance = c(rep("drug a", 6), "drug b", "drug c"),
+    role_cod = c("PS", "SS", "I", "C", "PS", "C", "PS", "C")
+  )
+  reac <- data.table::data.table(primaryid = 1:7, pt = rep(c("event a", "event b", "event a"), c(4, 2, 1)))
+  ther <- data.table::data.table(primaryid = c(1:7, 7), drug_seq = c(rep(1, 7), 2), time_to_onset = c(1:7, 2) * 10)
+  run <- function(...) {
+    time_to_onset_analysis("drug a", "event a", temp_drug = drug, temp_reac = reac, temp_ther = ther, ...)
+  }
+  res <- run()
+  expect_equal(res$D_E[[1]], c(10, 20, 30))
+  expect_equal(res$D_nE[[1]], 50)
+  expect_equal(res$nD_E[[1]], 70)
+  res <- run(drug_role = c("PS", "SS", "I", "C"))
+  expect_equal(res$D_E[[1]], c(10, 20, 30, 40))
+  expect_equal(res$D_nE[[1]], c(50, 60))
+  # always from the suspected and interacting drugs
+  expect_equal(res$nD_E[[1]], 70)
+  expect_error(run(drug_role = "suspect"), "`drug_role` must be one of")
+})
+
 test_that("Plot KS works", {
   expect_snapshot(t <- plot_KS(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin")),
