@@ -6,6 +6,8 @@
   Subproject](https://pvverse.github.io/DiAna/articles/Start_Subproject.md):
 - [Where the DiAna data comes
   from](https://pvverse.github.io/DiAna/articles/DiAna_data.md):
+- [Data
+  quality](https://pvverse.github.io/DiAna/articles/Data_quality.md):
 
 ### Disproportionality Analysis
 
