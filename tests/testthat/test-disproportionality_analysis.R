@@ -560,10 +560,11 @@ test_that("disproportionality_trend() has an argument for the minimum number of 
   expect_equal(default, run(minimum_cases = 3))
   one <- run(minimum_cases = 1)
   expect_gt(sum(one$D_E >= 1), sum(one$D_E >= 3))
-  expect_equal(one$Bonferroni, pmin(1, one$p_value * sum(one$D_E >= 1)))
+  expect_equal(one$p_value_bonferroni, pmin(1, one$p_value * sum(one$D_E >= 1)))
+  expect_equal(one$Bonferroni, one$ROR_lower > 1 & one$p_value_bonferroni < 0.05)
   # no period with enough cases: no correction
   none <- run(minimum_cases = 1000)
-  expect_equal(none$Bonferroni, none$p_value)
+  expect_equal(none$p_value_bonferroni, none$p_value)
 })
 
 test_that("Misspelled options give a clear error", {

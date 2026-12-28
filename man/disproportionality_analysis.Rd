@@ -60,7 +60,7 @@ disproportionality_analysis(
 \item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
 }
 \value{
-A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events).
+A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events). \code{Bonferroni} is \code{TRUE} if the ROR is still significant after the correction for multiple testing (\code{ROR_lower} above 1 and \code{p_value_bonferroni} below 0.05).
 }
 \description{
 performs disproportionality analysis and returns the results, which can be plotted using \code{render_forest()}.

@@ -67,7 +67,8 @@ A data frame containing the disproportionality results over time, including:
 \item{ROR_lower}{ROR lower bound (2.5\%)}
 \item{ROR_upper}{ROR upper bound (97.5\%)}
 \item{p_value}{p-value of the ROR, from the method chosen in \code{ror_method}}
-\item{Bonferroni}{Bonferroni-corrected p-value}
+\item{p_value_bonferroni}{p-value after the Bonferroni correction}
+\item{Bonferroni}{Logical: is the ROR still significant after the Bonferroni correction, i.e. ROR_lower above 1 and p_value_bonferroni below 0.05?}
 \item{IC_median}{Information component (IC) median}
 \item{IC_lower}{IC lower bound}
 \item{IC_upper}{IC upper bound}

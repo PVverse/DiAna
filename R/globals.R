@@ -12,7 +12,7 @@ utils::globalVariables(c(
   "event_dt", "init_fda_dt", "fda_dt", "..vars", "Group",
   "Drug", "Reac", "MedDRA", "D_E", "primaryid_substance",
   "primaryid_event", "D_nE", "ROR_median", "ROR_lower",
-  "ROR_upper", "p_value", "Bonferroni", "IC_median",
+  "ROR_upper", "p_value", "p_value_bonferroni", "Bonferroni", "IC_median",
   "IC_lower", "IC_upper", "label_IC", "ROR_color",
   "IC_color", "pids_drug", "pids_event", "Demo", "Demo_supp",
   "period", "TOT", "pids", "pids_reac", "D", "E", "nD_E",

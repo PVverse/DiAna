@@ -26,7 +26,7 @@
 #' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
 #' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #' @param drug_role Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`. Reports with the drug in another role still count in the total, as reports without the drug.
-#' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events).
+#' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events). `Bonferroni` is `TRUE` if the ROR is still significant after the correction for multiple testing (`ROR_lower` above 1 and `p_value_bonferroni` below 0.05).
 #'
 #' @section Reporting odds ratio (ROR):
 #' By default (`ror_method = "woolf"`) the ROR is `(a * d) / (b * c)`, with
@@ -185,7 +185,8 @@ disproportionality_analysis <- function(
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
   # correct for multiple comparisons
-  results <- results[, Bonferroni := ROR_lower > 1 & (p_value < (0.05 / nrow(results[D_E >= minimum_cases])))]
+  results <- results[, p_value_bonferroni := pmin(1, p_value * max(1, sum(D_E >= minimum_cases)))]
+  results <- results[, Bonferroni := ROR_lower > 1 & p_value_bonferroni < 0.05]
   results <- results %>% select(-p_value)
   results <- results %>% droplevels()
   results <- tailor_disproportionality_threshold(results, minimum_cases, log2_threshold, frequentist_threshold, multiple_comparison)
@@ -531,7 +532,8 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' \item{ROR_lower}{ROR lower bound (2.5%)}
 #' \item{ROR_upper}{ROR upper bound (97.5%)}
 #' \item{p_value}{p-value of the ROR, from the method chosen in `ror_method`}
-#' \item{Bonferroni}{Bonferroni-corrected p-value}
+#' \item{p_value_bonferroni}{p-value after the Bonferroni correction}
+#' \item{Bonferroni}{Logical: is the ROR still significant after the Bonferroni correction, i.e. ROR_lower above 1 and p_value_bonferroni below 0.05?}
 #' \item{IC_median}{Information component (IC) median}
 #' \item{IC_lower}{IC lower bound}
 #' \item{IC_upper}{IC upper bound}
@@ -637,7 +639,8 @@ disproportionality_trend <- function(
     results <- results[, .(period, TOT = cum_TOT, D_E = cum_D_E, D_nE = cum_D_nE, D = cum_D, nD_E = cum_nD_E, E = cum_E, nD_nE = cum_nD_nE)]
   }
   results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value") := ror_estimate(D_E, D_nE, nD_E, nD_nE, ror_method)]
-  results <- results[, Bonferroni := pmin(1, p_value * max(1, sum(D_E >= minimum_cases)))]
+  results <- results[, p_value_bonferroni := pmin(1, p_value * max(1, sum(D_E >= minimum_cases)))]
+  results <- results[, Bonferroni := ROR_lower > 1 & p_value_bonferroni < 0.05]
   results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_estimate(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
   results <- results[, label_IC := paste0(format_estimate(IC_median, IC_lower, IC_upper), " [", D_E, "]")]
