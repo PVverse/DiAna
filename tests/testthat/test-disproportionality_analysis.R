@@ -20,7 +20,7 @@ test_that("Disproportionality on databases works on lists", {
 })
 test_that("Disproportionality on databases works on lists of lists", {
   expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("nausea", "injection site pain"), sample_Drug, sample_Reac)$label_ROR, c("1.33 (0.25-4.53) [3]", "12.85 (3.19-54.44) [6]"))
-  expect_equal(disproportionality_analysis(list("infliximab", "etanercept", "adalimumab"), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac)$label_ROR, c("2.8 (0.3-13.29) [2]", "1.97 (0.58-5.26) [5]", "1.31 (0.25-4.36) [3]"))
+  expect_equal(disproportionality_analysis(list("infliximab", "etanercept", "adalimumab"), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac)$label_ROR, c("2.8 (0.3-13.29) [2]", "1.31 (0.25-4.36) [3]", "1.97 (0.58-5.26) [5]"))
   expect_equal(disproportionality_analysis(list("TNF-alpha inhibitors" = list("infliximab", "etanercept", "adalimumab")), list("malaise" = list("nausea", "vomiting", "abdominal discomfort", "malaise")), sample_Drug, sample_Reac)$label_ROR, c("1.55 (0.61-3.42) [8]"))
 })
 

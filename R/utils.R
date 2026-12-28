@@ -272,15 +272,16 @@ ad_test_or_na <- function(x, y) {
 
 #' Convert a column to the type of another
 #'
-#' If `like` is a factor, `x` gets its levels (and is ordered if `like` is),
-#' plus the values that are not among them; otherwise `x` becomes character.
+#' If `like` is a factor, `x` becomes a factor too (ordered if `like` is), with
+#' its values as levels in the order they appear; otherwise `x` becomes
+#' character.
 #' @noRd
 as_type_of <- function(x, like) {
   x <- as.character(x)
   if (!is.factor(like)) {
     return(x)
   }
-  factor(x, levels = union(levels(like), unique(x)), ordered = is.ordered(like))
+  factor(x, levels = unique(x), ordered = is.ordered(like))
 }
 
 #' Text of an estimate with its interval, rounded to two decimals
