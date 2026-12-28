@@ -9,8 +9,10 @@ fixed, and updates the dictionary accordingly.
 ``` r
 Fix_DiAna_dictionary_locally(
   changes_xlsx_name,
-  temp_drug = NULL,
-  temp_drug_name = NULL
+  drug_data = NULL,
+  drug_name_data = NULL,
+  temp_drug,
+  temp_drug_name
 )
 ```
 
@@ -22,15 +24,19 @@ Fix_DiAna_dictionary_locally(
   `drugname` (raw drug name) and `substance` (the active ingredient it
   should be translated to).
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Defaults to `Drug` if it is in your workspace; otherwise
   it is imported for the quarter in `FAERS_version`.
 
-- temp_drug_name:
+- drug_name_data:
 
   Drug_name dataset. Defaults to `Drug_name` if it is in your workspace;
   otherwise it is imported for the quarter in `FAERS_version`.
+
+- temp_drug, temp_drug_name:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 
 ## Value
 
@@ -56,7 +62,7 @@ The function performs the following steps:
 changes <- tempfile(fileext = ".xlsx")
 writexl::write_xlsx(data.frame(drugname = "humira", substance = "adalimumab"), changes)
 Drug <- Fix_DiAna_dictionary_locally(changes,
-  temp_drug = sample_Drug, temp_drug_name = sample_Drug_Name
+  drug_data = sample_Drug, drug_name_data = sample_Drug_Name
 )
 unlink(changes)
 ```

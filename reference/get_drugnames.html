@@ -54,7 +54,13 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_drugnames</span><span class="op">(</span><span class="va">drug</span>, temp_d <span class="op">=</span> <span class="va">Drug</span>, temp_d_name <span class="op">=</span> <span class="va">Drug_name</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_drugnames</span><span class="op">(</span></span>
+<span>  <span class="va">drug</span>,</span>
+<span>  drug_data <span class="op">=</span> <span class="va">Drug</span>,</span>
+<span>  drug_name_data <span class="op">=</span> <span class="va">Drug_name</span>,</span>
+<span>  <span class="va">temp_d</span>,</span>
+<span>  <span class="va">temp_d_name</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,12 +71,16 @@
 <dd><p>The drug substance, or a vector of substances, for which drug names are to be retrieved. Substances that are not in the database are reported with a warning.</p></dd>
 
 
-<dt id="arg-temp-d">temp_d<a class="anchor" aria-label="anchor" href="#arg-temp-d"></a></dt>
+<dt id="arg-drug-data">drug_data<a class="anchor" aria-label="anchor" href="#arg-drug-data"></a></dt>
 <dd><p>Drug database. Can be set to sample_Drug for testing.</p></dd>
 
 
-<dt id="arg-temp-d-name">temp_d_name<a class="anchor" aria-label="anchor" href="#arg-temp-d-name"></a></dt>
+<dt id="arg-drug-name-data">drug_name_data<a class="anchor" aria-label="anchor" href="#arg-drug-name-data"></a></dt>
 <dd><p>Drug_name database. Can be set to sample_Drug_Name for testing.</p></dd>
+
+
+<dt id="arg-temp-d-temp-d-name">temp_d, temp_d_name<a class="anchor" aria-label="anchor" href="#arg-temp-d-temp-d-name"></a></dt>
+<dd><p>Deprecated: use the arguments ending in <code>_data</code>, e.g. <code>drug_data</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -89,13 +99,15 @@ With more than one drug, the first column is the <code>substance</code>, and the
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">get_drugnames</span><span class="op">(</span><span class="st">"adalimumab"</span>, temp_d <span class="op">=</span> <span class="va">sample_Drug</span>, temp_d_name <span class="op">=</span> <span class="va">sample_Drug_Name</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">get_drugnames</span><span class="op">(</span><span class="st">"adalimumab"</span>, drug_data <span class="op">=</span> <span class="va">sample_Drug</span>, drug_name_data <span class="op">=</span> <span class="va">sample_Drug_Name</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      drugname     N       perc</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;fctr&gt; &lt;int&gt;      &lt;num&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:     humira    49 0.94230769</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2:    imraldi     2 0.03846154</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3: adalimumab     1 0.01923077</span>
-<span class="r-in"><span><span class="fu">get_drugnames</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"adalimumab"</span>, <span class="st">"infliximab"</span><span class="op">)</span>, temp_d <span class="op">=</span> <span class="va">sample_Drug</span>, temp_d_name <span class="op">=</span> <span class="va">sample_Drug_Name</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">get_drugnames</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"adalimumab"</span>, <span class="st">"infliximab"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  drug_data <span class="op">=</span> <span class="va">sample_Drug</span>, drug_name_data <span class="op">=</span> <span class="va">sample_Drug_Name</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     substance   drugname     N       perc</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;fctr&gt;     &lt;fctr&gt; &lt;int&gt;      &lt;num&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1: adalimumab     humira    49 0.94230769</span>

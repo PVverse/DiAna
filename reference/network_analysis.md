@@ -19,10 +19,14 @@ network_analysis(
   labs_size = 1,
   min_frequency_term = 0.01,
   restriction = "none",
-  temp_reac = Reac,
-  temp_indi = Indi,
-  temp_drug = Drug,
-  save_plot = !missing(file_name)
+  reac_data = Reac,
+  indi_data = Indi,
+  drug_data = Drug,
+  save_plot = !missing(file_name),
+  drug_role = c("PS", "SS", "I", "C"),
+  temp_reac,
+  temp_indi,
+  temp_drug
 )
 ```
 
@@ -76,19 +80,18 @@ network_analysis(
 
 - restriction:
 
-  Restriction performed in the analysis. Default is none. It could be
-  set to 'suspects' if entity is 'substance' to restrict the analysis to
-  primary and secondary suspects
+  Deprecated: use `drug_role = c("PS", "SS")` instead of
+  `restriction = "suspects"`.
 
-- temp_reac:
+- reac_data:
 
   Reac dataset. Can be set to sample_Reac for testing
 
-- temp_indi:
+- indi_data:
 
   Indi dataset. Can be set to sample_Indi for testing
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Can be set to sample_Drug for testing
 
@@ -96,6 +99,16 @@ network_analysis(
 
   Whether the plot should also be saved as a TIFF file, `file_name`.
   Defaults to `TRUE` only if `file_name` is supplied.
+
+- drug_role:
+
+  Only used for substances. Roles of the drugs to consider: primary
+  suspect ("PS"), secondary suspect ("SS"), interacting ("I") and
+  concomitant ("C"). By default, all of them.
+
+- temp_reac, temp_indi, temp_drug:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `reac_data`.
 
 ## Value
 
@@ -127,7 +140,7 @@ https://doi.org/10.1007/s40264-024-01471-z
 if (requireNamespace("IsingFit", quietly = TRUE)) {
   net_plot <- network_analysis(
     pids = sample_Demo$primaryid,
-    entity = "reaction", temp_reac = sample_Reac,
+    entity = "reaction", reac_data = sample_Reac,
     save_plot = FALSE
   )
   plot(net_plot)

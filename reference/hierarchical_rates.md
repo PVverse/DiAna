@@ -13,9 +13,11 @@ hierarchical_rates(
   file_name = paste0(project_path, "reporting_rates.xlsx"),
   drug_role = c("PS", "SS", "I", "C"),
   save_in_excel = !missing(file_name),
-  temp_meddra = NULL,
-  temp_atc = NULL,
-  ...
+  meddra_data = NULL,
+  atc_data = NULL,
+  ...,
+  temp_meddra,
+  temp_atc
 )
 ```
 
@@ -51,14 +53,14 @@ hierarchical_rates(
   Whether to also save the hierarchy in an Excel file, `file_name`.
   Defaults to `TRUE` only if `file_name` is supplied.
 
-- temp_meddra:
+- meddra_data:
 
   MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc". By
   default, `MedDRA` from your workspace if it is loaded, otherwise it is
   read with
   [`import_MedDRA()`](https://pvverse.github.io/DiAna/reference/import_MedDRA.md).
 
-- temp_atc:
+- atc_data:
 
   ATC classification, used for the levels "Class1" to "Class4". By
   default, `ATC` from your workspace if it is loaded, otherwise it is
@@ -70,8 +72,12 @@ hierarchical_rates(
 
   Case tables passed on to
   [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md):
-  `temp_reac`, `temp_indi` and `temp_drug`. By default, `Reac`, `Indi`
+  `reac_data`, `indi_data` and `drug_data`. By default, `Reac`, `Indi`
   and `Drug` from your workspace.
+
+- temp_meddra, temp_atc:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `meddra_data`.
 
 ## Value
 
@@ -86,11 +92,11 @@ PTs. For substances, the ATC hierarchy is followed.
 pids <- sample_Demo$primaryid
 if (file.exists(file.path(here::here(), "external_sources", "meddra.csv"))) {
   MedDRA <- import_MedDRA()
-  hierarchical_rates(pids, "reaction", temp_meddra = MedDRA, temp_reac = sample_Reac)
-  hierarchical_rates(pids, "indication", temp_meddra = MedDRA, temp_indi = sample_Indi)
+  hierarchical_rates(pids, "reaction", meddra_data = MedDRA, reac_data = sample_Reac)
+  hierarchical_rates(pids, "indication", meddra_data = MedDRA, indi_data = sample_Indi)
 }
 if (file.exists(file.path(here::here(), "external_sources", "ATC_DiAna.csv"))) {
   ATC <- import_ATC()
-  hierarchical_rates(pids, "substance", temp_atc = ATC, temp_drug = sample_Drug)
+  hierarchical_rates(pids, "substance", atc_data = ATC, drug_data = sample_Drug)
 }
 ```

@@ -12,10 +12,10 @@ for more options to address biases. Its results can be visualized using
 disproportionality_trend(
   drug_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
-  temp_demo = Demo,
-  temp_demo_supp = Demo_supp[, .(primaryid, quarter)],
+  drug_data = Drug,
+  reac_data = Reac,
+  demo_data = Demo,
+  demo_supp_data = Demo_supp[, .(primaryid, quarter)],
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -24,7 +24,11 @@ disproportionality_trend(
   min_2004 = TRUE,
   minimum_cases = 3,
   ror_method = "woolf",
-  drug_role = c("PS", "SS", "I")
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_demo,
+  temp_demo_supp
 )
 ```
 
@@ -38,21 +42,21 @@ disproportionality_trend(
 
   Event selected
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Can be set to sample_Drug for testing
 
-- temp_reac:
+- reac_data:
 
   Reac dataset. Can be set to sample_Reac for testing
 
-- temp_demo:
+- demo_data:
 
   Demo dataset. Its reports, within `restriction`, make up the total.
   Defaults to `Demo`. Can be set to `sample_Demo` for testing. It also
   gives the period, except for quarters.
 
-- temp_demo_supp:
+- demo_supp_data:
 
   Data frame containing supplementary demographic data, and in
   particular the quarter. Defaults to
@@ -111,6 +115,10 @@ disproportionality_trend(
   suspect ("SS"), interacting ("I") and concomitant ("C"). Default to
   `c("PS", "SS", "I")`. Reports with the drug in another role still
   count in the total, as reports without the drug.
+
+- temp_drug, temp_reac, temp_demo, temp_demo_supp:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 
 ## Value
 
@@ -257,7 +265,7 @@ Other disproportionality functions:
 drug_selected <- "paracetamol"
 reac_selected <- "overdose"
 result <- disproportionality_trend(drug_selected, reac_selected,
-  temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo,
-  temp_demo_supp = sample_Demo_supp[, .(primaryid, quarter)]
+  drug_data = sample_Drug, reac_data = sample_Reac, demo_data = sample_Demo,
+  demo_supp_data = sample_Demo_supp[, .(primaryid, quarter)]
 )
 ```

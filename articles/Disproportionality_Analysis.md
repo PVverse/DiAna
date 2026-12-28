@@ -866,7 +866,7 @@ for (n in 1:length(restrictions)) {
   df <- disproportionality_analysis(
     drug_selected = drug_selected,
     reac_selected = reac_selected,
-    temp_drug = Drug[role_cod %in% c("PS", "SS")],
+    drug_data = Drug[role_cod %in% c("PS", "SS")],
     restriction = t_pids
   )[, nested := t_name]
   disproportionality_df <- rbindlist(list(disproportionality_df, df), fill = TRUE)
@@ -991,7 +991,7 @@ for (n in 1:length(restrictions)) {
   df <- disproportionality_analysis(
     drug_selected = drug_selected,
     reac_selected = reac_selected,
-    temp_drug = Drug[role_cod %in% c("PS", "SS")],
+    drug_data = Drug[role_cod %in% c("PS", "SS")],
     restriction = t_pids
   )[, nested := t_name]
   disproportionality_df <- rbindlist(list(disproportionality_df, df), fill = TRUE)
@@ -1142,7 +1142,7 @@ for (n in 1:length(restrictions)) {
   df <- disproportionality_analysis(
     drug_selected = drug_selected,
     reac_selected = reac_selected,
-    temp_drug = Drug[role_cod %in% c("PS", "SS")],
+    drug_data = Drug[role_cod %in% c("PS", "SS")],
     restriction = t_pids
   )[, nested := t_name]
   disproportionality_df <- rbindlist(list(disproportionality_df, df), fill = TRUE)
@@ -1223,7 +1223,7 @@ for (n in 1:length(restrictions)) {
   df <- disproportionality_analysis(
     drug_selected = drug_selected,
     reac_selected = reac_selected,
-    temp_drug = Drug[role_cod %in% c("PS", "SS")],
+    drug_data = Drug[role_cod %in% c("PS", "SS")],
     restriction = t_pids
   )[, nested := t_name]
   disproportionality_df <- rbindlist(list(disproportionality_df, df), fill = TRUE)
@@ -1336,7 +1336,7 @@ import("DEMO_SUPP")
 disproportionality_trend_df <- disproportionality_trend(
   drug_selected = "brexpiprazole",
   reac_selected = unlist(reac_selected),
-  temp_drug = Drug[role_cod %in% c("PS", "SS")],
+  drug_data = Drug[role_cod %in% c("PS", "SS")],
   time_granularity = "year"
 )
 ```

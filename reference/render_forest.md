@@ -153,8 +153,8 @@ Other visualization functions:
 disproportionality_df <- disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "overdose",
-  temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_demo = sample_Demo
+  drug_data = sample_Drug,
+  reac_data = sample_Reac, demo_data = sample_Demo
 )
 
 render_forest(disproportionality_df)

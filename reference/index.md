@@ -128,18 +128,6 @@ and network analysis.
 - [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
   : Perform Network Analysis and Visualization
 
-## Deprecated
-
-Functions that still work but will be removed in a future release.
-retrieve_pregnancy_pids() is replaced by the PVgravID package.
-
-- [`retrieve_pregnancy_pids()`](https://pvverse.github.io/DiAna/reference/retrieve_pregnancy_pids.md)
-  : Retrieve Pregnancy-Related Report Identifiers from FAERS
-  (deprecated)
-- [`hierarchycal_rates()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
-  [`new_descriptive()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
-  : Deprecated functions in DiAna
-
 ## DiAna specifics
 
 Functions to retrieve DiAna reference and information about the used

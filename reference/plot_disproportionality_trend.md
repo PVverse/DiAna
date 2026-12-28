@@ -56,10 +56,10 @@ Other visualization functions:
 drug_selected <- "paracetamol"
 reac_selected <- "overdose"
 trend_results <- disproportionality_trend(drug_selected, reac_selected,
-  temp_drug = sample_Drug,
-  temp_reac = sample_Reac,
-  temp_demo = sample_Demo,
-  temp_demo_supp = sample_Demo_supp[
+  drug_data = sample_Drug,
+  reac_data = sample_Reac,
+  demo_data = sample_Demo,
+  demo_supp_data = sample_Demo_supp[
     , .(primaryid, quarter)
   ]
 )

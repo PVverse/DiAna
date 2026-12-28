@@ -29,15 +29,15 @@ omega_analysis(
   drug1_selected = "paracetamol",
   drug2_selected = "ibuprofen",
   reac_selected = "overdose",
-  temp_drug = DiAna::sample_Drug,
-  temp_reac = DiAna::sample_Reac, temp_demo = DiAna::sample_Demo
+  drug_data = DiAna::sample_Drug,
+  reac_data = DiAna::sample_Reac, demo_data = DiAna::sample_Demo
 )
 ```
 
 Here, paracetamol and ibuprofen define the drug pair and overdose is the
-event of interest. The `temp_drug` and `temp_reac` arguments specify the
+event of interest. The `drug_data` and `reac_data` arguments specify the
 drug and reaction tables used to construct the counts required for the
-Omega calculation, and `temp_demo` the reports that make up the total.
+Omega calculation, and `demo_data` the reports that make up the total.
 
 ## Using FAERS data
 

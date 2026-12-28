@@ -19,12 +19,18 @@ descriptive(
   list_pids = list(),
   method = "independence_test",
   outcome = c("each", "most_severe"),
-  temp_demo = Demo,
-  temp_drug = Drug,
-  temp_reac = Reac,
-  temp_indi = Indi,
-  temp_outc = Outc,
-  temp_ther = Ther
+  demo_data = Demo,
+  drug_data = Drug,
+  reac_data = Reac,
+  indi_data = Indi,
+  outc_data = Outc,
+  ther_data = Ther,
+  temp_demo,
+  temp_drug,
+  temp_reac,
+  temp_indi,
+  temp_outc,
+  temp_ther
 )
 ```
 
@@ -55,7 +61,7 @@ descriptive(
 - vars:
 
   A character vector of variable names to include in the analysis.
-  Besides the default ones, it can include other columns of `temp_demo`,
+  Besides the default ones, it can include other columns of `demo_data`,
   including ones created by the user.
 
 - list_pids:
@@ -87,29 +93,33 @@ descriptive(
 
   See the section "Outcomes" for the denominator.
 
-- temp_demo:
+- demo_data:
 
   Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Can be set to sample_Drug for testing
 
-- temp_reac:
+- reac_data:
 
   Reac dataset. Can be set to sample_Reac for testing
 
-- temp_indi:
+- indi_data:
 
   Indi dataset. Can be set to sample_Indi for testing
 
-- temp_outc:
+- outc_data:
 
   Outc dataset. Can be set to sample_Outc for testing
 
-- temp_ther:
+- ther_data:
 
   Ther dataset. Can be set to sample_Ther for testing
+
+- temp_demo, temp_drug, temp_reac, temp_indi, temp_outc, temp_ther:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `demo_data`.
 
 ## Value
 
@@ -123,15 +133,18 @@ p-values. If `save_in_excel = TRUE`, the table is also saved to
 A FAERS report records seriousness outcomes only when the reporter
 provides them. A report without any recorded outcome is **not** known to
 be non-serious: the information is simply missing, and nothing can be
-said about the seriousness of that report. For this reason:
+said about the seriousness of that report. For this reason, the
+percentages of the outcomes use as denominator only the reports with at
+least one recorded outcome. The others are given in the rows "Unknown".
 
-- the row "Seriousness recorded" gives the number and percentage of
-  reports, among all reports, that record at least one outcome;
+## Reporters
 
-- the percentages of the outcome rows use as denominator only the
-  reports with at least one recorded outcome. Reports without any
-  recorded outcome are excluded from that denominator, not counted as
-  non-serious.
+If `demo_data` has several rows per report, one for each reporter (e.g.
+in VigiBase), each type of reporter counts once per report. The
+percentages of `Reporter`, given at the end of the table, are out of the
+reports with a known reporter, so they can add up to more than 100%. Its
+p-value compares the reporters. The other variables count each report
+once, from its first row.
 
 ## Tests
 
@@ -158,48 +171,49 @@ RG <- unique(sample_Demo[sex == "F"]$primaryid)
 # Generate descriptive statistics for cases
 descriptive(
   pids_cases = pids_cases,
-  temp_demo = sample_Demo, temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_indi = sample_Indi,
-  temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug,
+  reac_data = sample_Reac, indi_data = sample_Indi,
+  outc_data = sample_Outc, ther_data = sample_Ther
 )
+#> A report can have several outcomes: each percentage is out of the reports with at least one outcome, and together they can exceed 100%.
 #> Warning: Variables role_cod and time_to_onset not considered. If you want to include them please provide the drug investigated
-#> # A tibble: 117 × 3
-#>    `**Characteristic**`    N_cases `%_cases`
-#>    <chr>                   <chr>   <chr>    
-#>  1 N                       355     ""       
-#>  2 sex                     NA       NA      
-#>  3 Male                    355     "100.00" 
-#>  4 Submission              NA       NA      
-#>  5 Direct                  24      "6.76"   
-#>  6 Expedited               181     "50.99"  
-#>  7 Periodic                150     "42.25"  
-#>  8 Reporter                NA       NA      
-#>  9 Consumer                163     "48.22"  
-#> 10 Healthcare practitioner 20      "5.92"   
-#> # ℹ 107 more rows
+#> # A tibble: 118 × 3
+#>    `**Characteristic**` N_cases `%_cases`
+#>    <chr>                <chr>   <chr>    
+#>  1 N                    355     ""       
+#>  2 sex                  NA       NA      
+#>  3 Male                 355     "100.00" 
+#>  4 Submission           NA       NA      
+#>  5 Direct               24      "6.76"   
+#>  6 Expedited            181     "50.99"  
+#>  7 Periodic             150     "42.25"  
+#>  8 age_range            NA       NA      
+#>  9 Neonate (<28d)       0       "0.00"   
+#> 10 Infant (28d-23m)     2       "0.95"   
+#> # ℹ 108 more rows
 
 # Generate descriptive statistics for cases and non-cases,
 # describing only the most severe outcome of each report
 descriptive(
   pids_cases = pids_cases, RG = RG, outcome = "most_severe",
-  temp_demo = sample_Demo, temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_indi = sample_Indi,
-  temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug,
+  reac_data = sample_Reac, indi_data = sample_Indi,
+  outc_data = sample_Outc, ther_data = sample_Ther
 )
 #> Warning: Variables role_cod and time_to_onset not considered. If you want to include them please provide the drug investigated
-#> # A tibble: 135 × 7
+#> # A tibble: 131 × 7
 #>    `**Characteristic**` N_cases `%_cases` N_controls `%_controls` `**p-value**`
 #>    <chr>                <chr>   <chr>     <chr>      <chr>        <chr>        
 #>  1 N                    355     ""        538        ""           ""           
-#>  2 __sex__              NA       NA       NA          NA          NA           
-#>  3 Female               0       "0.00"    538        "100.00"     NA           
-#>  4 Male                 355     "100.00"  0          "0.00"       NA           
-#>  5 __Submission__       NA       NA       NA          NA          NA           
-#>  6 Direct               24      "6.76"    39         "7.25"       NA           
-#>  7 Expedited            181     "50.99"   244        "45.35"      NA           
-#>  8 Periodic             150     "42.25"   255        "47.40"      NA           
-#>  9 __Reporter__         NA       NA       NA          NA          NA           
-#> 10 Consumer             163     "48.22"   254        "50.20"      NA           
-#> # ℹ 125 more rows
+#>  2 __sex__              NA       NA       NA          NA          "<0.001"     
+#>  3 Female               0       "0.00"    538        "100.00"      NA          
+#>  4 Male                 355     "100.00"  0          "0.00"        NA          
+#>  5 __Submission__       NA       NA       NA          NA          "0.251"      
+#>  6 Direct               24      "6.76"    39         "7.25"        NA          
+#>  7 Expedited            181     "50.99"   244        "45.35"       NA          
+#>  8 Periodic             150     "42.25"   255        "47.40"       NA          
+#>  9 __age_range__        NA       NA       NA          NA          "0.031"      
+#> 10 Neonate (<28d)       0       "0.00"    1          "0.28"        NA          
+#> # ℹ 121 more rows
 #> # ℹ 1 more variable: `**q-value**` <chr>
 ```

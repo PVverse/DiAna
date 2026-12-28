@@ -14,11 +14,16 @@ reporting_rates(
   level = if (entity == "substance") "substance" else "pt",
   drug_role = c("PS", "SS", "I", "C"),
   drug_indi = NA,
-  temp_reac = Reac,
-  temp_drug = Drug,
-  temp_indi = Indi,
-  temp_meddra = NULL,
-  temp_atc = NULL
+  reac_data = Reac,
+  drug_data = Drug,
+  indi_data = Indi,
+  meddra_data = NULL,
+  atc_data = NULL,
+  temp_reac,
+  temp_drug,
+  temp_indi,
+  temp_meddra,
+  temp_atc
 )
 ```
 
@@ -56,32 +61,36 @@ reporting_rates(
   drugs of the selected primaryids are considered, but you can specify a
   vector of drugs.
 
-- temp_reac:
+- reac_data:
 
   Reac dataset. Can be set to sample_Reac for testing
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Can be set to sample_Drug for testing
 
-- temp_indi:
+- indi_data:
 
   Indi dataset. Can be set to sample_Indi for testing
 
-- temp_meddra:
+- meddra_data:
 
   MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc". By
   default, `MedDRA` from your workspace if it is loaded, otherwise it is
   read with
   [`import_MedDRA()`](https://pvverse.github.io/DiAna/reference/import_MedDRA.md).
 
-- temp_atc:
+- atc_data:
 
   ATC classification, used for the levels "Class1" to "Class4". By
   default, `ATC` from your workspace if it is loaded, otherwise it is
   read with
   [`import_ATC()`](https://pvverse.github.io/DiAna/reference/import_ATC.md).
   Only primary ATC codes are used.
+
+- temp_reac, temp_drug, temp_indi, temp_meddra, temp_atc:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `reac_data`.
 
 ## Value
 
@@ -99,13 +108,13 @@ indication (for the drugs in `drug_indi`, if given), if any.
 pids_cases <-
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
  "reaction", "pt",
-  temp_reac = sample_Reac,
-  temp_drug = sample_Drug, temp_indi = sample_Indi
+  reac_data = sample_Reac,
+  drug_data = sample_Drug, indi_data = sample_Indi
 )
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
   "indication", "pt",
-  temp_reac = sample_Reac,
-  temp_drug = sample_Drug, temp_indi = sample_Indi
+  reac_data = sample_Reac,
+  drug_data = sample_Drug, indi_data = sample_Indi
 )
 #>                                    pt
 #>                                 <ord>
@@ -253,8 +262,8 @@ reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
 #>                                            <char> <int>
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
   entity = "substance",
-  temp_reac = sample_Reac, temp_drug = sample_Drug,
-  temp_indi = sample_Indi
+  reac_data = sample_Reac, drug_data = sample_Drug,
+  indi_data = sample_Indi
 )
 #>                 substance                    label_substance N_substance
 #>                    <fctr>                             <char>       <int>

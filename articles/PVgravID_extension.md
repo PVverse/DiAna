@@ -186,7 +186,7 @@ for (n in seq_along(restrictions)) {
   result <- disproportionality_analysis(
     drug_selected = drug,
     reac_selected = event,
-    temp_drug = Drug[
+    drug_data = Drug[
       role_cod %in% c("PS", "SS", "I")
     ],
     restriction = restriction_pids

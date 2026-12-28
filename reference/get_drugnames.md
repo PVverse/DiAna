@@ -7,7 +7,13 @@ drug substances.
 ## Usage
 
 ``` r
-get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
+get_drugnames(
+  drug,
+  drug_data = Drug,
+  drug_name_data = Drug_name,
+  temp_d,
+  temp_d_name
+)
 ```
 
 ## Arguments
@@ -18,13 +24,17 @@ get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
   are to be retrieved. Substances that are not in the database are
   reported with a warning.
 
-- temp_d:
+- drug_data:
 
   Drug database. Can be set to sample_Drug for testing.
 
-- temp_d_name:
+- drug_name_data:
 
   Drug_name database. Can be set to sample_Drug_Name for testing.
+
+- temp_d, temp_d_name:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 
 ## Value
 
@@ -48,13 +58,15 @@ includes drug names and their occurrence percentages.
 ## Examples
 
 ``` r
-get_drugnames("adalimumab", temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+get_drugnames("adalimumab", drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
 #>      drugname     N       perc
 #>        <fctr> <int>      <num>
 #> 1:     humira    49 0.94230769
 #> 2:    imraldi     2 0.03846154
 #> 3: adalimumab     1 0.01923077
-get_drugnames(c("adalimumab", "infliximab"), temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+get_drugnames(c("adalimumab", "infliximab"),
+  drug_data = sample_Drug, drug_name_data = sample_Drug_Name
+)
 #>     substance   drugname     N       perc
 #>        <fctr>     <fctr> <int>      <num>
 #> 1: adalimumab     humira    49 0.94230769

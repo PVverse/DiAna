@@ -4,22 +4,31 @@
 
 First release on CRAN.
 
-### Deprecated
+### Removed
 
-- [`retrieve_pregnancy_pids()`](https://pvverse.github.io/DiAna/reference/retrieve_pregnancy_pids.md)
-  is deprecated and will be removed in the next release: use the
-  PVgravID package
+- `new_descriptive()` is merged into
+  [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md).
+  Pass the tables with the `*_data` arguments instead of `database`,
+  e.g. `demo_data = import("DEMO", quarter = "25Q4")`.
+- `retrieve_pregnancy_pids()` is removed: use the PVgravID package
   (`remotes::install_github("Uppsala-Monitoring-Centre/PVgravID")`), as
   shown in the article “Pregnancy analyses with PVgravID”.
-- [`hierarchycal_rates()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
-  is renamed
-  [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md);
-  the old name still works, with a warning.
-- [`new_descriptive()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
-  is merged into
-  [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md);
-  the old name still works, with a warning. Pass the tables with the
-  `temp_*` arguments instead of `database`.
+- `hierarchycal_rates()` is removed: use
+  [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md),
+  the same function with the name corrected.
+
+### Deprecated
+
+- [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
+  has the new argument `drug_role`, as the other functions.
+  `restriction = "suspects"` still works, with a warning: use
+  `drug_role = c("PS", "SS")`.
+- The arguments for the tables have clearer names: `drug_data`,
+  `reac_data`, `demo_data`, and so on, instead of `temp_drug`,
+  `temp_reac`, `temp_demo`. In
+  [`get_drugnames()`](https://pvverse.github.io/DiAna/reference/get_drugnames.md),
+  `drug_data` and `drug_name_data` instead of `temp_d` and
+  `temp_d_name`. The old names still work, with a warning.
 
 ### Changes that may affect your scripts
 
@@ -72,25 +81,30 @@ First release on CRAN.
 - [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
   describes seriousness outcomes differently. A report without any
   recorded outcome is not known to be non-serious, so it is no longer
-  counted as “Non Serious”. A new row, “Seriousness recorded”, gives the
-  reports that record at least one outcome, and the outcome percentages
-  use only those reports as denominator. By default (`outcome = "each"`)
-  there is one row per outcome type, and a report with several outcomes
-  counts in each; `outcome = "most_severe"` gives one row per report
-  with its most severe outcome. Reporter codes outside the standard list
-  now appear as their own category instead of Unknown, and
-  `num_Substances` (1, 2, 3-5, \>5 substances) is included by default.
+  counted as “Non Serious”. Each outcome has its own row (a report with
+  several outcomes counts in each), with the reports without any outcome
+  as “Unknown” and out of the percentages. A message explains that the
+  percentages can add up to more than 100%. `outcome = "most_severe"`
+  gives one row per report with its most severe outcome.
+- [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
+  has the age groups of the PVgravID package, with adults split at 45
+  years and a single group for the elderly. It takes a weight of 0 as
+  missing, counts all the reporters of a report when `demo_data` has one
+  row for each (e.g. VigiBase), with the percentages out of the reports,
+  and gives outcomes and reporters at the end of the table. Reporter
+  codes outside the standard list now appear as their own category
+  instead of Unknown, and `num_Substances` (1, 2, 3-5, \>5 substances)
+  is included by default.
 - Functions no longer write files unless asked:
   [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md),
-  [`new_descriptive()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md),
   [`retrieve()`](https://pvverse.github.io/DiAna/reference/retrieve.md),
-  [`hierarchycal_rates()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
+  [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md)
   (`save_in_excel`) and
   [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
   (`save_plot`) save only when you pass a `file_name` or set the
   argument to `TRUE`. Calls that relied on the default file name now
   only return the results.
-  [`hierarchycal_rates()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md)
+  [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md)
   now also returns the hierarchy as a data.table.
 - [`import()`](https://pvverse.github.io/DiAna/reference/import.md),
   [`import_MedDRA()`](https://pvverse.github.io/DiAna/reference/import_MedDRA.md)
@@ -100,7 +114,7 @@ First release on CRAN.
   (`env = parent.frame()`), instead of always in the global environment.
   From the console or a script nothing changes. Inside your own
   functions, the table is now created in the function: pass it on
-  explicitly (e.g. `temp_drug = Drug`).
+  explicitly (e.g. `drug_data = Drug`).
 - [`import_MedDRA()`](https://pvverse.github.io/DiAna/reference/import_MedDRA.md)
   now reads `external_sources/meddra.csv`, which has every SOC of each
   PT and marks the primary one. By default it keeps only the primary
@@ -113,16 +127,18 @@ First release on CRAN.
   plots, e.g. `render_forest(...) + theme(...)`. data.table is still
   attached.
 - [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
-  takes the time to onset of the other reports of the event (`nD_E`)
-  only from the suspected and interacting drugs (`role_cod` in `PS`,
-  `SS` and `I`): for each of these drugs the longest time to onset (from
-  first exposure), and then the shortest among them. Previously it took
-  the shortest time to onset of any drug of the report, concomitants
-  included. **Earlier results for `nD_E`, `D_event` and `p_event`, and
-  the colors of
-  [`render_tto()`](https://pvverse.github.io/DiAna/reference/render_tto.md),
-  may differ.** The cases and the other reports of the drug still use
-  the longest time to onset of the drug.
+  considers only suspect and interacting drugs by default: **earlier
+  results may differ**, because the concomitants were included. The new
+  argument `drug_role` chooses the roles for the cases and the other
+  reports of the drug. Cases with the drug only as concomitant were
+  counted among the other reports of the drug; with
+  `drug_role = c("PS", "SS", "I", "C")` they are now cases. For the
+  other reports of the event (`nD_E`), it always uses the suspect and
+  interacting drugs: it takes the longest time to onset of each drug
+  (from first exposure), and then the shortest among the drugs;
+  previously it took directly the shortest of the report. The cases and
+  the other reports of the drug still use the longest time to onset of
+  the drug.
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   and
   [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
@@ -143,6 +159,8 @@ First release on CRAN.
 - [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
   has the argument `minimum_cases`, for the Bonferroni correction. It
   was fixed to 3, which is still the default.
+- `file_name` can be given with or without `.xlsx` in all the functions
+  that save an Excel file.
 - Misspelled options now give an error with the accepted values.
 - [`render_forest()`](https://pvverse.github.io/DiAna/reference/render_forest.md)
   plots any estimate with its limits, e.g. the results of
@@ -244,7 +262,7 @@ First release on CRAN.
   `Demo_supp` has several rows for it. Previously the totals were too
   high: **earlier quarterly trends may differ, mostly those with a
   `restriction`**. It also no longer adds a `period` column to the table
-  passed as `temp_demo_supp`. Yearly and monthly trends were not
+  passed as `demo_supp_data`. Yearly and monthly trends were not
   affected.
 - [`descriptive()`](https://pvverse.github.io/DiAna/reference/descriptive.md)
   now always shows the number of reports in the row “N”. It was missing
@@ -277,41 +295,32 @@ First release on CRAN.
   and columns it expects, instead of pointing to instructions that did
   not exist, and it checks the columns of the file.
 - [`hierarchical_rates()`](https://pvverse.github.io/DiAna/reference/hierarchical_rates.md)
-  (formerly
-  [`hierarchycal_rates()`](https://pvverse.github.io/DiAna/reference/DiAna-deprecated.md))
-  works again without first running
+  (formerly `hierarchycal_rates()`) works again without first running
   [`import_MedDRA()`](https://pvverse.github.io/DiAna/reference/import_MedDRA.md)
   or
   [`import_ATC()`](https://pvverse.github.io/DiAna/reference/import_ATC.md),
-  and reads each dictionary at most once. It also accepts `temp_meddra`,
-  `temp_atc`, and the case tables `temp_reac`, `temp_indi` and
-  `temp_drug`.
+  and reads each dictionary at most once. It also accepts `meddra_data`,
+  `atc_data`, and the case tables `reac_data`, `indi_data` and
+  `drug_data`.
 - [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md)
   no longer fails when there are only one or two terms to count and they
   are stored as text, not as factors.
 - [`reporting_rates()`](https://pvverse.github.io/DiAna/reference/reporting_rates.md)
   reuses the MedDRA and ATC already loaded in your workspace instead of
-  reading the files on every call, and gains `temp_meddra` and
-  `temp_atc` arguments.
+  reading the files on every call, and gains `meddra_data` and
+  `atc_data` arguments.
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   accepts factors as `drug_selected` and `reac_selected` (e.g. a column
   of `Drug`), instead of failing with a join error.
-- `new_descriptive(database = <quarter>)` no longer replaces `Demo`,
-  `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the
-  subset of analyzed cases.
-- [`retrieve_pregnancy_pids()`](https://pvverse.github.io/DiAna/reference/retrieve_pregnancy_pids.md)
-  now uses its `quarter` argument (it always imported the quarter in
-  `FAERS_version`), and no longer overwrites seven tables in your
-  workspace.
 - [`disproportionality_trend()`](https://pvverse.github.io/DiAna/reference/disproportionality_trend.md)
   no longer adds a `period` column to your `Demo` table.
 - [`Fix_DiAna_dictionary_locally()`](https://pvverse.github.io/DiAna/reference/Fix_DiAna_dictionary_locally.md)
   now works: it no longer needs an undocumented `path` variable, and it
   replaces the records of the corrected drugs instead of adding the
-  corrected records next to the old ones. It gains `temp_drug` and
-  `temp_drug_name` arguments.
+  corrected records next to the old ones. It gains `drug_data` and
+  `drug_name_data` arguments.
 - When an argument defaults to a table that is not in your workspace
-  (e.g. `temp_drug = Drug` without `Drug`), the error now says which
+  (e.g. `drug_data = Drug` without `Drug`), the error now says which
   table is missing and how to import it, instead of “object ‘Drug’ not
   found”.
 - [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
@@ -323,8 +332,8 @@ First release on CRAN.
 - [`network_analysis()`](https://pvverse.github.io/DiAna/reference/network_analysis.md)
   no longer draws an extra IsingFit plot or prints a progress bar.
 - [`retrieve()`](https://pvverse.github.io/DiAna/reference/retrieve.md)
-  no longer fails when a MedDRA table is passed as `temp_meddra`, and
-  uses only the primary ATC code when `temp_atc` is given.
+  no longer fails when a MedDRA table is passed as `meddra_data`, and
+  uses only the primary ATC code when `atc_data` is given.
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   and
   [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md):

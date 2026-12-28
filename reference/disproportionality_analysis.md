@@ -22,8 +22,8 @@ for investigating how disproportionality changed through time.
 disproportionality_analysis(
   drug_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
+  drug_data = Drug,
+  reac_data = Reac,
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -35,8 +35,11 @@ disproportionality_analysis(
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
   ror_method = "woolf",
-  temp_demo = Demo,
-  drug_role = c("PS", "SS", "I")
+  demo_data = Demo,
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_demo
 )
 ```
 
@@ -52,11 +55,11 @@ disproportionality_analysis(
   A list of adverse events for analysis. Can be a list of lists (to
   collapse terms together).
 
-- temp_drug:
+- drug_data:
 
   Drug dataset. Can be set to sample_Drug for testing
 
-- temp_reac:
+- reac_data:
 
   Reac dataset. Can be set to sample_Reac for testing
 
@@ -121,7 +124,7 @@ disproportionality_analysis(
   "fisher", more precise with few cases but slower. See the section
   below.
 
-- temp_demo:
+- demo_data:
 
   Demo dataset. Its reports, within `restriction`, make up the total.
   Defaults to `Demo`. Can be set to `sample_Demo` for testing.
@@ -132,6 +135,10 @@ disproportionality_analysis(
   suspect ("SS"), interacting ("I") and concomitant ("C"). Default to
   `c("PS", "SS", "I")`. Reports with the drug in another role still
   count in the total, as reports without the drug.
+
+- temp_drug, temp_reac, temp_demo:
+
+  Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 
 ## Value
 
@@ -197,8 +204,8 @@ Other disproportionality functions:
 disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "overdose",
-  temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_demo = sample_Demo
+  drug_data = sample_Drug,
+  reac_data = sample_Reac, demo_data = sample_Demo
 )
 #>      substance    event   D_E  D_nE     D  nD_E     E nD_nE ROR_median
 #>         <fctr>    <ord> <num> <num> <num> <num> <num> <num>      <num>

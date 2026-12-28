@@ -69,11 +69,16 @@ without a valid term (e.g. without a specified indication).</p>
 <span>  level <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">entity</span> <span class="op">==</span> <span class="st">"substance"</span><span class="op">)</span> <span class="st">"substance"</span> <span class="kw">else</span> <span class="st">"pt"</span>,</span>
 <span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
 <span>  drug_indi <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  temp_reac <span class="op">=</span> <span class="va">Reac</span>,</span>
-<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span>,</span>
-<span>  temp_indi <span class="op">=</span> <span class="va">Indi</span>,</span>
-<span>  temp_meddra <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  temp_atc <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  reac_data <span class="op">=</span> <span class="va">Reac</span>,</span>
+<span>  drug_data <span class="op">=</span> <span class="va">Drug</span>,</span>
+<span>  indi_data <span class="op">=</span> <span class="va">Indi</span>,</span>
+<span>  meddra_data <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  atc_data <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">temp_reac</span>,</span>
+<span>  <span class="va">temp_drug</span>,</span>
+<span>  <span class="va">temp_indi</span>,</span>
+<span>  <span class="va">temp_meddra</span>,</span>
+<span>  <span class="va">temp_atc</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -104,28 +109,32 @@ without a valid term (e.g. without a specified indication).</p>
 <dd><p>is only used for indications. By default the indications of all the drugs of the selected primaryids are considered, but you can specify a vector of drugs.</p></dd>
 
 
-<dt id="arg-temp-reac">temp_reac<a class="anchor" aria-label="anchor" href="#arg-temp-reac"></a></dt>
+<dt id="arg-reac-data">reac_data<a class="anchor" aria-label="anchor" href="#arg-reac-data"></a></dt>
 <dd><p>Reac dataset. Can be set to sample_Reac for testing</p></dd>
 
 
-<dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
+<dt id="arg-drug-data">drug_data<a class="anchor" aria-label="anchor" href="#arg-drug-data"></a></dt>
 <dd><p>Drug dataset. Can be set to sample_Drug for testing</p></dd>
 
 
-<dt id="arg-temp-indi">temp_indi<a class="anchor" aria-label="anchor" href="#arg-temp-indi"></a></dt>
+<dt id="arg-indi-data">indi_data<a class="anchor" aria-label="anchor" href="#arg-indi-data"></a></dt>
 <dd><p>Indi dataset. Can be set to sample_Indi for testing</p></dd>
 
 
-<dt id="arg-temp-meddra">temp_meddra<a class="anchor" aria-label="anchor" href="#arg-temp-meddra"></a></dt>
+<dt id="arg-meddra-data">meddra_data<a class="anchor" aria-label="anchor" href="#arg-meddra-data"></a></dt>
 <dd><p>MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc".
 By default, <code>MedDRA</code> from your workspace if it is loaded, otherwise it is
 read with <code><a href="import_MedDRA.html">import_MedDRA()</a></code>.</p></dd>
 
 
-<dt id="arg-temp-atc">temp_atc<a class="anchor" aria-label="anchor" href="#arg-temp-atc"></a></dt>
+<dt id="arg-atc-data">atc_data<a class="anchor" aria-label="anchor" href="#arg-atc-data"></a></dt>
 <dd><p>ATC classification, used for the levels "Class1" to "Class4".
 By default, <code>ATC</code> from your workspace if it is loaded, otherwise it is
 read with <code><a href="import_ATC.html">import_ATC()</a></code>. Only primary ATC codes are used.</p></dd>
+
+
+<dt id="arg-temp-reac-temp-drug-temp-indi-temp-meddra-temp-atc">temp_reac, temp_drug, temp_indi, temp_meddra, temp_atc<a class="anchor" aria-label="anchor" href="#arg-temp-reac-temp-drug-temp-indi-temp-meddra-temp-atc"></a></dt>
+<dd><p>Deprecated: use the arguments ending in <code>_data</code>, e.g. <code>reac_data</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -144,13 +153,13 @@ a valid indication (for the drugs in <code>drug_indi</code>, if given), if any.<
 <span class="r-in"><span><span class="va">pids_cases</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span><span class="fu">reporting_rates</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sample_Drug</span><span class="op">[</span><span class="va">substance</span> <span class="op">==</span> <span class="st">"paracetamol"</span><span class="op">]</span><span class="op">$</span><span class="va">primaryid</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span> <span class="st">"reaction"</span>, <span class="st">"pt"</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
-<span class="r-in"><span>  temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>, temp_indi <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
+<span class="r-in"><span>  drug_data <span class="op">=</span> <span class="va">sample_Drug</span>, indi_data <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">reporting_rates</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sample_Drug</span><span class="op">[</span><span class="va">substance</span> <span class="op">==</span> <span class="st">"paracetamol"</span><span class="op">]</span><span class="op">$</span><span class="va">primaryid</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="st">"indication"</span>, <span class="st">"pt"</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
-<span class="r-in"><span>  temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>, temp_indi <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
+<span class="r-in"><span>  drug_data <span class="op">=</span> <span class="va">sample_Drug</span>, indi_data <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                    pt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                 &lt;ord&gt;</span>
@@ -298,8 +307,8 @@ a valid indication (for the drugs in <code>drug_indi</code>, if given), if any.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                            &lt;char&gt; &lt;int&gt;</span>
 <span class="r-in"><span><span class="fu">reporting_rates</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sample_Drug</span><span class="op">[</span><span class="va">substance</span> <span class="op">==</span> <span class="st">"paracetamol"</span><span class="op">]</span><span class="op">$</span><span class="va">primaryid</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  entity <span class="op">=</span> <span class="st">"substance"</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>, temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
-<span class="r-in"><span>  temp_indi <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>, drug_data <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
+<span class="r-in"><span>  indi_data <span class="op">=</span> <span class="va">sample_Indi</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 substance                    label_substance N_substance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    &lt;fctr&gt;                             &lt;char&gt;       &lt;int&gt;</span>

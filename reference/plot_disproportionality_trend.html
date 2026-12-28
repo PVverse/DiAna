@@ -99,10 +99,10 @@ Visualizes the results of<code><a href="disproportionality_trend.html">dispropor
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">drug_selected</span> <span class="op">&lt;-</span> <span class="st">"paracetamol"</span></span></span>
 <span class="r-in"><span><span class="va">reac_selected</span> <span class="op">&lt;-</span> <span class="st">"overdose"</span></span></span>
 <span class="r-in"><span><span class="va">trend_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="disproportionality_trend.html">disproportionality_trend</a></span><span class="op">(</span><span class="va">drug_selected</span>, <span class="va">reac_selected</span>,</span></span>
-<span class="r-in"><span>  temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
-<span class="r-in"><span>  temp_demo <span class="op">=</span> <span class="va">sample_Demo</span>,</span></span>
-<span class="r-in"><span>  temp_demo_supp <span class="op">=</span> <span class="va">sample_Demo_supp</span><span class="op">[</span></span></span>
+<span class="r-in"><span>  drug_data <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>,</span></span>
+<span class="r-in"><span>  demo_data <span class="op">=</span> <span class="va">sample_Demo</span>,</span></span>
+<span class="r-in"><span>  demo_supp_data <span class="op">=</span> <span class="va">sample_Demo_supp</span><span class="op">[</span></span></span>
 <span class="r-in"><span>    , <span class="fu">.</span><span class="op">(</span><span class="va">primaryid</span>, <span class="va">quarter</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>

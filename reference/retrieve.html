@@ -63,19 +63,31 @@ If MedDRA is available PTs are clustered by HLGT.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">retrieve</span><span class="op">(</span></span>
 <span>  <span class="va">pids</span>,</span>
 <span>  file_name <span class="op">=</span> <span class="st">"individual_cases"</span>,</span>
-<span>  temp_reac <span class="op">=</span> <span class="va">Reac</span>,</span>
-<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span>,</span>
-<span>  temp_demo <span class="op">=</span> <span class="va">Demo</span>,</span>
-<span>  temp_demo_supp <span class="op">=</span> <span class="va">Demo_supp</span>,</span>
-<span>  temp_outc <span class="op">=</span> <span class="va">Outc</span>,</span>
-<span>  temp_ther <span class="op">=</span> <span class="va">Ther</span>,</span>
-<span>  temp_doses <span class="op">=</span> <span class="va">Doses</span>,</span>
-<span>  temp_drug_supp <span class="op">=</span> <span class="va">Drug_supp</span>,</span>
-<span>  temp_indi <span class="op">=</span> <span class="va">Indi</span>,</span>
-<span>  temp_drug_name <span class="op">=</span> <span class="va">Drug_name</span>,</span>
-<span>  temp_meddra <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  temp_atc <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  save_in_excel <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/missing.html" class="external-link">missing</a></span><span class="op">(</span><span class="va">file_name</span><span class="op">)</span></span>
+<span>  reac_data <span class="op">=</span> <span class="va">Reac</span>,</span>
+<span>  drug_data <span class="op">=</span> <span class="va">Drug</span>,</span>
+<span>  demo_data <span class="op">=</span> <span class="va">Demo</span>,</span>
+<span>  demo_supp_data <span class="op">=</span> <span class="va">Demo_supp</span>,</span>
+<span>  outc_data <span class="op">=</span> <span class="va">Outc</span>,</span>
+<span>  ther_data <span class="op">=</span> <span class="va">Ther</span>,</span>
+<span>  doses_data <span class="op">=</span> <span class="va">Doses</span>,</span>
+<span>  drug_supp_data <span class="op">=</span> <span class="va">Drug_supp</span>,</span>
+<span>  indi_data <span class="op">=</span> <span class="va">Indi</span>,</span>
+<span>  drug_name_data <span class="op">=</span> <span class="va">Drug_name</span>,</span>
+<span>  meddra_data <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  atc_data <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  save_in_excel <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/missing.html" class="external-link">missing</a></span><span class="op">(</span><span class="va">file_name</span><span class="op">)</span>,</span>
+<span>  <span class="va">temp_reac</span>,</span>
+<span>  <span class="va">temp_drug</span>,</span>
+<span>  <span class="va">temp_demo</span>,</span>
+<span>  <span class="va">temp_demo_supp</span>,</span>
+<span>  <span class="va">temp_outc</span>,</span>
+<span>  <span class="va">temp_ther</span>,</span>
+<span>  <span class="va">temp_doses</span>,</span>
+<span>  <span class="va">temp_drug_supp</span>,</span>
+<span>  <span class="va">temp_indi</span>,</span>
+<span>  <span class="va">temp_drug_name</span>,</span>
+<span>  <span class="va">temp_meddra</span>,</span>
+<span>  <span class="va">temp_atc</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -91,56 +103,60 @@ If MedDRA is available PTs are clustered by HLGT.</p>
 <dd><p>The name of the output xlsx file (default is "individual cases").</p></dd>
 
 
-<dt id="arg-temp-reac">temp_reac<a class="anchor" aria-label="anchor" href="#arg-temp-reac"></a></dt>
+<dt id="arg-reac-data">reac_data<a class="anchor" aria-label="anchor" href="#arg-reac-data"></a></dt>
 <dd><p>Reac dataset. Can be set to sample_Reac for testing</p></dd>
 
 
-<dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
+<dt id="arg-drug-data">drug_data<a class="anchor" aria-label="anchor" href="#arg-drug-data"></a></dt>
 <dd><p>Drug dataset. Can be set to sample_Drug for testing</p></dd>
 
 
-<dt id="arg-temp-demo">temp_demo<a class="anchor" aria-label="anchor" href="#arg-temp-demo"></a></dt>
+<dt id="arg-demo-data">demo_data<a class="anchor" aria-label="anchor" href="#arg-demo-data"></a></dt>
 <dd><p>Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing</p></dd>
 
 
-<dt id="arg-temp-demo-supp">temp_demo_supp<a class="anchor" aria-label="anchor" href="#arg-temp-demo-supp"></a></dt>
+<dt id="arg-demo-supp-data">demo_supp_data<a class="anchor" aria-label="anchor" href="#arg-demo-supp-data"></a></dt>
 <dd><p>the Demo_supp databases. Can be set to sample_Demo_Supp for testing</p></dd>
 
 
-<dt id="arg-temp-outc">temp_outc<a class="anchor" aria-label="anchor" href="#arg-temp-outc"></a></dt>
+<dt id="arg-outc-data">outc_data<a class="anchor" aria-label="anchor" href="#arg-outc-data"></a></dt>
 <dd><p>Outc dataset. Can be set to sample_Outc for testing</p></dd>
 
 
-<dt id="arg-temp-ther">temp_ther<a class="anchor" aria-label="anchor" href="#arg-temp-ther"></a></dt>
+<dt id="arg-ther-data">ther_data<a class="anchor" aria-label="anchor" href="#arg-ther-data"></a></dt>
 <dd><p>Ther dataset. Can be set to sample_Ther for testing</p></dd>
 
 
-<dt id="arg-temp-doses">temp_doses<a class="anchor" aria-label="anchor" href="#arg-temp-doses"></a></dt>
+<dt id="arg-doses-data">doses_data<a class="anchor" aria-label="anchor" href="#arg-doses-data"></a></dt>
 <dd><p>the Doses databases. Can be set to sample_Doses for testing</p></dd>
 
 
-<dt id="arg-temp-drug-supp">temp_drug_supp<a class="anchor" aria-label="anchor" href="#arg-temp-drug-supp"></a></dt>
+<dt id="arg-drug-supp-data">drug_supp_data<a class="anchor" aria-label="anchor" href="#arg-drug-supp-data"></a></dt>
 <dd><p>the Drug_supp databases. Can be set to sample_Drug_Supp for testing</p></dd>
 
 
-<dt id="arg-temp-indi">temp_indi<a class="anchor" aria-label="anchor" href="#arg-temp-indi"></a></dt>
+<dt id="arg-indi-data">indi_data<a class="anchor" aria-label="anchor" href="#arg-indi-data"></a></dt>
 <dd><p>Indi dataset. Can be set to sample_Indi for testing</p></dd>
 
 
-<dt id="arg-temp-drug-name">temp_drug_name<a class="anchor" aria-label="anchor" href="#arg-temp-drug-name"></a></dt>
+<dt id="arg-drug-name-data">drug_name_data<a class="anchor" aria-label="anchor" href="#arg-drug-name-data"></a></dt>
 <dd><p>the Drug_name databases. Can be set to sample_Drug_Name for testing</p></dd>
 
 
-<dt id="arg-temp-meddra">temp_meddra<a class="anchor" aria-label="anchor" href="#arg-temp-meddra"></a></dt>
+<dt id="arg-meddra-data">meddra_data<a class="anchor" aria-label="anchor" href="#arg-meddra-data"></a></dt>
 <dd><p>the MedDRA dictionary (a data.table with columns soc, hlgt and pt), if available. Defaults to NA because MedDRA requires a subscription.</p></dd>
 
 
-<dt id="arg-temp-atc">temp_atc<a class="anchor" aria-label="anchor" href="#arg-temp-atc"></a></dt>
+<dt id="arg-atc-data">atc_data<a class="anchor" aria-label="anchor" href="#arg-atc-data"></a></dt>
 <dd><p>the ATC classification, as returned by import_ATC(), if available. Defaults to NA. Only the primary ATC code of each substance is used.</p></dd>
 
 
 <dt id="arg-save-in-excel">save_in_excel<a class="anchor" aria-label="anchor" href="#arg-save-in-excel"></a></dt>
 <dd><p>Whether to also save the results in an Excel file, <code>file_name</code>. Defaults to <code>TRUE</code> only if <code>file_name</code> is supplied.</p></dd>
+
+
+<dt id="arg-temp-reac-temp-drug-temp-demo-temp-demo-supp-temp-outc-temp-ther-temp-doses-temp-drug-supp-temp-indi-temp-drug-name-temp-meddra-temp-atc">temp_reac, temp_drug, temp_demo, temp_demo_supp, temp_outc, temp_ther, temp_doses, temp_drug_supp, temp_indi, temp_drug_name, temp_meddra, temp_atc<a class="anchor" aria-label="anchor" href="#arg-temp-reac-temp-drug-temp-demo-temp-demo-supp-temp-outc-temp-ther-temp-doses-temp-drug-supp-temp-indi-temp-drug-name-temp-meddra-temp-atc"></a></dt>
+<dd><p>Deprecated: use the arguments ending in <code>_data</code>, e.g. <code>reac_data</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -156,11 +172,11 @@ and <code>file_name_drug.xlsx</code>.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">pids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sample_Demo</span><span class="op">[</span><span class="va">sex</span> <span class="op">==</span> <span class="st">"M"</span><span class="op">]</span><span class="op">$</span><span class="va">primaryid</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu">retrieve</span><span class="op">(</span><span class="va">pids</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>, temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>, temp_demo <span class="op">=</span> <span class="va">sample_Demo</span>,</span></span>
-<span class="r-in"><span>  temp_demo_supp <span class="op">=</span> <span class="va">sample_Demo_Supp</span>, temp_outc <span class="op">=</span> <span class="va">sample_Outc</span>,</span></span>
-<span class="r-in"><span>  temp_ther <span class="op">=</span> <span class="va">sample_Ther</span>, temp_doses <span class="op">=</span> <span class="va">sample_Doses</span>,</span></span>
-<span class="r-in"><span>  temp_drug_supp <span class="op">=</span> <span class="va">sample_Drug_Supp</span>, temp_indi <span class="op">=</span> <span class="va">sample_Indi</span>,</span></span>
-<span class="r-in"><span>  temp_drug_name <span class="op">=</span> <span class="va">sample_Drug_Name</span></span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>, drug_data <span class="op">=</span> <span class="va">sample_Drug</span>, demo_data <span class="op">=</span> <span class="va">sample_Demo</span>,</span></span>
+<span class="r-in"><span>  demo_supp_data <span class="op">=</span> <span class="va">sample_Demo_Supp</span>, outc_data <span class="op">=</span> <span class="va">sample_Outc</span>,</span></span>
+<span class="r-in"><span>  ther_data <span class="op">=</span> <span class="va">sample_Ther</span>, doses_data <span class="op">=</span> <span class="va">sample_Doses</span>,</span></span>
+<span class="r-in"><span>  drug_supp_data <span class="op">=</span> <span class="va">sample_Drug_Supp</span>, indi_data <span class="op">=</span> <span class="va">sample_Indi</span>,</span></span>
+<span class="r-in"><span>  drug_name_data <span class="op">=</span> <span class="va">sample_Drug_Name</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cases</span><span class="op">$</span><span class="va">general_info</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    primaryid outc_cod rpsr_cod    sex age_in_days wt_in_kgs occr_country</span>

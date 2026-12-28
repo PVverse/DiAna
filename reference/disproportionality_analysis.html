@@ -78,8 +78,8 @@ See <code><a href="disproportionality_trend.html">disproportionality_trend()</a>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">disproportionality_analysis</span><span class="op">(</span></span>
 <span>  <span class="va">drug_selected</span>,</span>
 <span>  <span class="va">reac_selected</span>,</span>
-<span>  temp_drug <span class="op">=</span> <span class="va">Drug</span>,</span>
-<span>  temp_reac <span class="op">=</span> <span class="va">Reac</span>,</span>
+<span>  drug_data <span class="op">=</span> <span class="va">Drug</span>,</span>
+<span>  reac_data <span class="op">=</span> <span class="va">Reac</span>,</span>
 <span>  meddra_level <span class="op">=</span> <span class="st">"pt"</span>,</span>
 <span>  drug_level <span class="op">=</span> <span class="st">"substance"</span>,</span>
 <span>  restriction <span class="op">=</span> <span class="st">"none"</span>,</span>
@@ -91,8 +91,11 @@ See <code><a href="disproportionality_trend.html">disproportionality_trend()</a>
 <span>  save_in_excel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  file_name <span class="op">=</span> <span class="st">"disproportionality_results"</span>,</span>
 <span>  ror_method <span class="op">=</span> <span class="st">"woolf"</span>,</span>
-<span>  temp_demo <span class="op">=</span> <span class="va">Demo</span>,</span>
-<span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span></span>
+<span>  demo_data <span class="op">=</span> <span class="va">Demo</span>,</span>
+<span>  drug_role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PS"</span>, <span class="st">"SS"</span>, <span class="st">"I"</span><span class="op">)</span>,</span>
+<span>  <span class="va">temp_drug</span>,</span>
+<span>  <span class="va">temp_reac</span>,</span>
+<span>  <span class="va">temp_demo</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,11 +111,11 @@ See <code><a href="disproportionality_trend.html">disproportionality_trend()</a>
 <dd><p>A list of adverse events for analysis. Can be a list of lists (to collapse terms together).</p></dd>
 
 
-<dt id="arg-temp-drug">temp_drug<a class="anchor" aria-label="anchor" href="#arg-temp-drug"></a></dt>
+<dt id="arg-drug-data">drug_data<a class="anchor" aria-label="anchor" href="#arg-drug-data"></a></dt>
 <dd><p>Drug dataset. Can be set to sample_Drug for testing</p></dd>
 
 
-<dt id="arg-temp-reac">temp_reac<a class="anchor" aria-label="anchor" href="#arg-temp-reac"></a></dt>
+<dt id="arg-reac-data">reac_data<a class="anchor" aria-label="anchor" href="#arg-reac-data"></a></dt>
 <dd><p>Reac dataset. Can be set to sample_Reac for testing</p></dd>
 
 
@@ -160,12 +163,16 @@ See <code><a href="disproportionality_trend.html">disproportionality_trend()</a>
 <dd><p>How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.</p></dd>
 
 
-<dt id="arg-temp-demo">temp_demo<a class="anchor" aria-label="anchor" href="#arg-temp-demo"></a></dt>
+<dt id="arg-demo-data">demo_data<a class="anchor" aria-label="anchor" href="#arg-demo-data"></a></dt>
 <dd><p>Demo dataset. Its reports, within <code>restriction</code>, make up the total. Defaults to <code>Demo</code>. Can be set to <code>sample_Demo</code> for testing.</p></dd>
 
 
 <dt id="arg-drug-role">drug_role<a class="anchor" aria-label="anchor" href="#arg-drug-role"></a></dt>
 <dd><p>Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to <code>c("PS", "SS", "I")</code>. Reports with the drug in another role still count in the total, as reports without the drug.</p></dd>
+
+
+<dt id="arg-temp-drug-temp-reac-temp-demo">temp_drug, temp_reac, temp_demo<a class="anchor" aria-label="anchor" href="#arg-temp-drug-temp-reac-temp-demo"></a></dt>
+<dd><p>Deprecated: use the arguments ending in <code>_data</code>, e.g. <code>drug_data</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -219,8 +226,8 @@ distribution, are calculated by <code><a href="https://rdrr.io/pkg/pvda/man/ic.h
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">disproportionality_analysis</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  drug_selected <span class="op">=</span> <span class="st">"paracetamol"</span>,</span></span>
 <span class="r-in"><span>  reac_selected <span class="op">=</span> <span class="st">"overdose"</span>,</span></span>
-<span class="r-in"><span>  temp_drug <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
-<span class="r-in"><span>  temp_reac <span class="op">=</span> <span class="va">sample_Reac</span>, temp_demo <span class="op">=</span> <span class="va">sample_Demo</span></span></span>
+<span class="r-in"><span>  drug_data <span class="op">=</span> <span class="va">sample_Drug</span>,</span></span>
+<span class="r-in"><span>  reac_data <span class="op">=</span> <span class="va">sample_Reac</span>, demo_data <span class="op">=</span> <span class="va">sample_Demo</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      substance    event   D_E  D_nE     D  nD_E     E nD_nE ROR_median</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;fctr&gt;    &lt;ord&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;      &lt;num&gt;</span>
