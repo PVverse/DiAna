@@ -116,8 +116,8 @@ disproportionality_analysis <- function(
   # restrict to specific subpopulation
   reports <- total_reports(temp_demo, temp_reac, restriction)
   if (restricted) {
-    temp_drug <- temp_drug[primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[primaryid %in% restriction] %>% droplevels()
+    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
+    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
   }
 
   # change MedDRA level if requested and possible
@@ -159,7 +159,6 @@ disproportionality_analysis <- function(
 
   # calculate disproportionality
   TOT <- length(reports)
-  # `$primaryid`, because data.table would first sort the reports: slow with millions
   temp_d1 <- temp_drug[custom %in% unlist(drug_selected)]
   temp_d1 <- temp_d1[temp_d1$primaryid %in% reports, .(primaryid_substance = list(primaryid)), by = custom]
   temp_r1 <- temp_reac[custom %in% unlist(reac_selected)]
@@ -578,9 +577,9 @@ disproportionality_trend <- function(
   temp_demo <- temp_demo[, .(primaryid, init_fda_dt, fda_dt)]
   total_reports(temp_demo, temp_reac, restriction)
   if (restricted) {
-    temp_drug <- temp_drug[primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[primaryid %in% restriction] %>% droplevels()
-    temp_demo <- temp_demo[primaryid %in% restriction] %>% droplevels()
+    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
+    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
+    temp_demo <- temp_demo[temp_demo$primaryid %in% restriction] %>% droplevels()
   }
   if (time_granularity == "year") {
     temp_demo <- temp_demo[, period := as.numeric(substr(

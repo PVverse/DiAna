@@ -84,8 +84,8 @@ time_to_onset_analysis <- function(
   check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), "drugs")
   check_terms_found(reac_selected, unique(temp_reac[[meddra_level]]), "events")
   if (restricted) {
-    temp_drug <- temp_drug[primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[primaryid %in% restriction] %>% droplevels()
+    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
+    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
   }
   ##
   temp_ther <- temp_ther[, .(primaryid, drug_seq, time_to_onset)][
