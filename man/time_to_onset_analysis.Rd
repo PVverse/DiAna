@@ -23,7 +23,7 @@ time_to_onset_analysis(
 
 \item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together).}
 
-\item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects.}
+\item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (\code{role_cod} in \code{PS}, \code{SS} and \code{I}); to use only these drugs for the cases and the other reports of the drug too, set it to Drug[role_cod \%in\% c("PS","SS","I")].}
 
 \item{temp_reac}{Data table containing reaction data (default is Reac).}
 
@@ -48,6 +48,17 @@ With the AD test they are \code{NA} if there are no other reports to compare wit
 }
 \description{
 This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
+}
+\details{
+A report can have more than one time to onset (TTO): one for each drug, and
+sometimes several for the same drug. Each report gets a single TTO:
+\itemize{
+\item for the cases and the other reports of the drug, the longest TTO of the
+drug, i.e., from its first exposure;
+\item for the other reports of the event, the shortest among the TTOs of the
+suspected and interacting drugs (\code{role_cod} in \code{PS}, \code{SS} and \code{I}), each of
+which is its longest TTO. Concomitant drugs are not considered.
+}
 }
 \section{Random permutations}{
 

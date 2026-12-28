@@ -16,6 +16,7 @@ First release on CRAN.
 * `import()`, `import_MedDRA()` and `import_ATC()` assign the table in the environment they are called from (`env = parent.frame()`), instead of always in the global environment. From the console or a script nothing changes. Inside your own functions, the table is now created in the function: pass it on explicitly (e.g. `temp_drug = Drug`).
 * `import_MedDRA()` now reads `external_sources/meddra.csv`, which has every SOC of each PT and marks the primary one. By default it keeps only the primary SOCs, as before; the new `primary = FALSE` returns all of them. The column `def` (short SOC name) is no longer returned from this file. An existing `meddra_primary.csv` still works.
 * ggplot2 is no longer attached by `library(DiAna)`. Call `library(ggplot2)` to customize plots, e.g. `render_forest(...) + theme(...)`. data.table is still attached.
+* `time_to_onset_analysis()` takes the time to onset of the other reports of the event (`nD_E`) only from the suspected and interacting drugs (`role_cod` in `PS`, `SS` and `I`): for each of these drugs the longest time to onset (from first exposure), and then the shortest among them. Previously it took the shortest time to onset of any drug of the report, concomitants included. **Earlier results for `nD_E`, `D_event` and `p_event`, and the colors of `render_tto()`, may differ.** The cases and the other reports of the drug still use the longest time to onset of the drug.
 * DiAna now requires R 4.1.0 or later (it already used the `\(x)` syntax).
 
 ## New features

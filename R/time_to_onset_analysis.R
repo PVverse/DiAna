@@ -3,7 +3,7 @@
 #' This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
-#' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects.
+#' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (`role_cod` in `PS`, `SS` and `I`); to use only these drugs for the cases and the other reports of the drug too, set it to Drug\[role_cod %in% c("PS","SS","I")\].
 #' @param temp_reac Data table containing reaction data (default is Reac).
 #' @param temp_ther Data table containing therapy and temporal data (default is Ther).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
@@ -21,6 +21,16 @@
 #' The p-values of the AD test come from random permutations, so they change
 #' slightly at each run. Use [set.seed()] before the analysis to always obtain
 #' the same values. The KS test does not use random permutations.
+#'
+#' @details
+#' A report can have more than one time to onset (TTO): one for each drug, and
+#' sometimes several for the same drug. Each report gets a single TTO:
+#' * for the cases and the other reports of the drug, the longest TTO of the
+#'   drug, i.e., from its first exposure;
+#' * for the other reports of the event, the shortest among the TTOs of the
+#'   suspected and interacting drugs (`role_cod` in `PS`, `SS` and `I`), each of
+#'   which is its longest TTO. Concomitant drugs are not considered.
+#'
 #' @importFrom dplyr distinct
 #' @importFrom stats ks.test
 #' @importFrom twosamples ad_test
@@ -82,6 +92,20 @@ time_to_onset_analysis <- function(
     !is.na(time_to_onset) & time_to_onset >= 0 & time_to_onset <= max_TTO
   ]
 
+  # TTO of each report for the other reports of the event: each suspected or
+  # interacting drug takes its longest TTO (from first exposure), and the
+  # report takes the shortest of these (the drug started last)
+  tto_report <- temp_ther[
+    temp_drug[role_cod %in% c("PS", "SS", "I"), c("primaryid", "drug_seq", drug_level), with = FALSE],
+    on = c("primaryid", "drug_seq"), nomatch = NULL
+  ][
+    , .(time_to_onset = max(time_to_onset)),
+    by = c("primaryid", drug_level)
+  ][
+    , .(time_to_onset = min(time_to_onset)),
+    by = "primaryid"
+  ]
+
   if (meddra_level != "pt") {
     check_workspace_object("MedDRA")
     temp_reac <- MedDRA[, c(meddra_level, "pt"), with = FALSE][temp_reac, on = "pt"]
@@ -111,10 +135,7 @@ time_to_onset_analysis <- function(
   ][
     !is.na(time_to_onset)
   ]
-  temp_reac <- temp_ther[ # mean
-    , .(time_to_onset = min(time_to_onset)),
-    by = "primaryid"
-  ][
+  temp_reac <- tto_report[
     temp_reac[, c("primaryid", "custom"), with = FALSE],
     on = "primaryid"
   ][

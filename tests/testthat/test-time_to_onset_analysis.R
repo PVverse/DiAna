@@ -97,7 +97,7 @@ test_that("render_tto() nested and faceted plots build without errors", {
 
 test_that("The AD test is missing when there are no other reports to compare with", {
   # drug a: only with event a; event b: only with drug b
-  drug <- data.table::data.table(primaryid = 1:8, drug_seq = 1, substance = rep(c("drug a", "drug b"), each = 4))
+  drug <- data.table::data.table(primaryid = 1:8, drug_seq = 1, substance = rep(c("drug a", "drug b"), each = 4), role_cod = "PS")
   reac <- data.table::data.table(primaryid = 1:8, pt = rep(c("event a", "event b"), c(6, 2)))
   ther <- data.table::data.table(primaryid = 1:8, drug_seq = 1, time_to_onset = c(1, 2, 3, 4, 50, 60, 70, 80))
   run <- function(d, r) {
