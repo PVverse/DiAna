@@ -28,6 +28,7 @@ export(snippets_install)
 export(tailor_disproportionality_threshold)
 export(time_to_onset_analysis)
 import(data.table)
+importFrom(broom,tidy)
 importFrom(dplyr,
   distinct,
   left_join,

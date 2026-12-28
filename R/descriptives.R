@@ -63,6 +63,7 @@
 #' @importFrom dplyr distinct left_join
 #' @importFrom writexl write_xlsx
 #' @importFrom tibble as_tibble
+#' @importFrom broom tidy
 #' @importFrom gtsummary add_p add_q all_categorical all_continuous all_continuous2 bold_labels style_pvalue tbl_summary
 #' @importFrom here here
 #' @importFrom tidyr separate
