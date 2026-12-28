@@ -35,7 +35,6 @@ Depends:
 Imports: 
     dplyr,
     forestplot,
-    ggflowchart,
     ggplot2,
     grDevices,
     gtsummary,

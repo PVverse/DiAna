@@ -2,12 +2,14 @@
 
 First release on CRAN.
 
+## Removed
+* `new_descriptive()` is merged into `descriptive()`. Pass the tables with the `*_data` arguments instead of `database`, e.g. `demo_data = import("DEMO", quarter = "25Q4")`.
+* `retrieve_pregnancy_pids()` is removed: use the PVgravID package (`remotes::install_github("Uppsala-Monitoring-Centre/PVgravID")`), as shown in the article "Pregnancy analyses with PVgravID".
+* `hierarchycal_rates()` is removed: use `hierarchical_rates()`, the same function with the name corrected.
+
 ## Deprecated
-* `retrieve_pregnancy_pids()` is deprecated and will be removed in the next release: use the PVgravID package (`remotes::install_github("Uppsala-Monitoring-Centre/PVgravID")`), as shown in the article "Pregnancy analyses with PVgravID".
-* `hierarchycal_rates()` is renamed `hierarchical_rates()`; the old name still works, with a warning.
 * `network_analysis()` has the new argument `drug_role`, as the other functions. `restriction = "suspects"` still works, with a warning: use `drug_role = c("PS", "SS")`.
 * The arguments for the tables have clearer names: `drug_data`, `reac_data`, `demo_data`, and so on, instead of `temp_drug`, `temp_reac`, `temp_demo`. In `get_drugnames()`, `drug_data` and `drug_name_data` instead of `temp_d` and `temp_d_name`. The old names still work, with a warning.
-* `new_descriptive()` is merged into `descriptive()`; the old name still works, with a warning. Pass the tables with the `*_data` arguments instead of `database`.
 
 ## Changes that may affect your scripts
 * The ROR, PRR and IC are calculated with the pvda package, in `disproportionality_analysis()`, `disproportionality_trend()` and `disproportionality_comparison()`. **Results with few cases may differ:**
@@ -19,8 +21,9 @@ First release on CRAN.
 * `snippets_install_github()` is removed: use the new `snippets_install()`, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.
 * `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
 * `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
-* `descriptive()` describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as "Non Serious". A new row, "Seriousness recorded", gives the reports that record at least one outcome, and the outcome percentages use only those reports as denominator. By default (`outcome = "each"`) there is one row per outcome type, and a report with several outcomes counts in each; `outcome = "most_severe"` gives one row per report with its most severe outcome. Reporter codes outside the standard list now appear as their own category instead of Unknown, and `num_Substances` (1, 2, 3-5, >5 substances) is included by default.
-* Functions no longer write files unless asked: `descriptive()`, `new_descriptive()`, `retrieve()`, `hierarchycal_rates()` (`save_in_excel`) and `network_analysis()` (`save_plot`) save only when you pass a `file_name` or set the argument to `TRUE`. Calls that relied on the default file name now only return the results. `hierarchycal_rates()` now also returns the hierarchy as a data.table.
+* `descriptive()` describes seriousness outcomes differently. A report without any recorded outcome is not known to be non-serious, so it is no longer counted as "Non Serious". Each outcome has its own row (a report with several outcomes counts in each), with the reports without any outcome as "Unknown" and out of the percentages. A message explains that the percentages can add up to more than 100%. `outcome = "most_severe"` gives one row per report with its most severe outcome.
+* `descriptive()` has the age groups of the PVgravID package, with adults split at 45 years and a single group for the elderly. It takes a weight of 0 as missing, counts all the reporters of a report when `demo_data` has one row for each (e.g. VigiBase), with the percentages out of the reports, and gives outcomes and reporters at the end of the table. Reporter codes outside the standard list now appear as their own category instead of Unknown, and `num_Substances` (1, 2, 3-5, >5 substances) is included by default.
+* Functions no longer write files unless asked: `descriptive()`, `retrieve()`, `hierarchical_rates()` (`save_in_excel`) and `network_analysis()` (`save_plot`) save only when you pass a `file_name` or set the argument to `TRUE`. Calls that relied on the default file name now only return the results. `hierarchical_rates()` now also returns the hierarchy as a data.table.
 * `import()`, `import_MedDRA()` and `import_ATC()` assign the table in the environment they are called from (`env = parent.frame()`), instead of always in the global environment. From the console or a script nothing changes. Inside your own functions, the table is now created in the function: pass it on explicitly (e.g. `drug_data = Drug`).
 * `import_MedDRA()` now reads `external_sources/meddra.csv`, which has every SOC of each PT and marks the primary one. By default it keeps only the primary SOCs, as before; the new `primary = FALSE` returns all of them. The column `def` (short SOC name) is no longer returned from this file. An existing `meddra_primary.csv` still works.
 * ggplot2 is no longer attached by `library(DiAna)`. Call `library(ggplot2)` to customize plots, e.g. `render_forest(...) + theme(...)`. data.table is still attached.
@@ -64,8 +67,6 @@ First release on CRAN.
 * `reporting_rates()` no longer fails when there are only one or two terms to count and they are stored as text, not as factors.
 * `reporting_rates()` reuses the MedDRA and ATC already loaded in your workspace instead of reading the files on every call, and gains `meddra_data` and `atc_data` arguments.
 * `disproportionality_analysis()` accepts factors as `drug_selected` and `reac_selected` (e.g. a column of `Drug`), instead of failing with a join error.
-* `new_descriptive(database = <quarter>)` no longer replaces `Demo`, `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the subset of analyzed cases.
-* `retrieve_pregnancy_pids()` now uses its `quarter` argument (it always imported the quarter in `FAERS_version`), and no longer overwrites seven tables in your workspace.
 * `disproportionality_trend()` no longer adds a `period` column to your `Demo` table.
 * `Fix_DiAna_dictionary_locally()` now works: it no longer needs an undocumented `path` variable, and it replaces the records of the corrected drugs instead of adding the corrected records next to the old ones. It gains `drug_data` and `drug_name_data` arguments.
 * When an argument defaults to a table that is not in your workspace (e.g. `drug_data = Drug` without `Drug`), the error now says which table is missing and how to import it, instead of "object 'Drug' not found".

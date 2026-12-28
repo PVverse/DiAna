@@ -34,15 +34,16 @@
 #' A FAERS report records seriousness outcomes only when the reporter
 #' provides them. A report without any recorded outcome is **not** known to be
 #' non-serious: the information is simply missing, and nothing can be said
-#' about the seriousness of that report. For this reason:
-#' \itemize{
-#'   \item the row "Seriousness recorded" gives the number and percentage of
-#'     reports, among all reports, that record at least one outcome;
-#'   \item the percentages of the outcome rows use as denominator only the
-#'     reports with at least one recorded outcome. Reports without any
-#'     recorded outcome are excluded from that denominator, not counted as
-#'     non-serious.
-#' }
+#' about the seriousness of that report. For this reason, the percentages of
+#' the outcomes use as denominator only the reports with at least one recorded
+#' outcome. The others are given in the rows "Unknown".
+#'
+#' @section Reporters:
+#' If `demo_data` has several rows per report, one for each reporter (e.g. in
+#' VigiBase), each type of reporter counts once per report. The percentages of
+#' `Reporter`, given at the end of the table, are out of the reports with a
+#' known reporter, so they can add up to more than 100%. Its p-value compares
+#' the reporters. The other variables count each report once, from its first row.
 #'
 #' @section Tests:
 #' If `RG` is given, categorical variables are compared with Fisher's exact test
@@ -167,23 +168,36 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
 
   temp$Reporter <- as_factor_or_na(temp$Reporter)
   temp[, age_in_years := age_in_days / 365]
-  temp[, age_range := cut(age_in_days, c(0, 28, 730, 4380, 6570, 10950, 18250, 23725, 27375, 31025, 36500, 73000),
+  temp[, age_range := cut(age_in_days, c(0, 28, 730, 4380, 6570, 16425, 23725, 73000),
     include.lowest = TRUE, right = FALSE,
     labels = c(
-      "Neonate (<28d)", "Infant (28d-1y)", "Child (2y-11y)", "Teenager (12y-17y)", "Adult (18y-29y)", "Adult (30y-49y)",
-      "Adult (50y-64y)", "Elderly (65y-74y)", "Elderly (75y-84y)", "Elderly (85y-99y)", "Elderly (>99y)"
+      "Neonate (<28d)", "Infant (28d-23m)", "Child (2y-11y)", "Teenager (12y-17y)", "Adult (18y-44y)", "Adult (45y-64y)",
+      "Elderly (\u226565y)"
     )
   )]
 
+  if ("wt_in_kgs" %in% vars) temp[wt_in_kgs == 0, wt_in_kgs := NA]
+
+  # a report can have several reporters, one per row (e.g. in VigiBase): they
+  # are described apart, and the other variables once per report
+  reporters <- unique(temp[, .(primaryid, Reporter)])
+  known <- reporters[!is.na(Reporter)]$primaryid
+  reporters <- reporters[!is.na(Reporter) | !primaryid %in% known]
+  several_reporters <- "Reporter" %in% vars && anyDuplicated(known) > 0
+  temp <- unique(temp, by = "primaryid")
+  if (several_reporters) {
+    message("Some reports have several reporters: each percentage of `Reporter` is out of the reports with a known reporter, and together they can exceed 100%.")
+  }
+
   # outcomes: reports without any recorded outcome are unknown, not non-serious
-  outcome_vars <- character(0)
   if ("Outcome" %in% vars) {
     outcome_temp <- describe_outcomes(outc_data, outcome)
     outcome_vars <- setdiff(names(outcome_temp), "primaryid")
     temp <- outcome_temp[temp, on = "primaryid"]
-    temp[, Seriousness_recorded := primaryid %in% outcome_temp$primaryid]
-    position <- match("Outcome", vars)
-    vars <- append(vars[-position], c("Seriousness_recorded", outcome_vars), after = position - 1)
+    vars <- c(setdiff(vars, "Outcome"), outcome_vars)
+    if (outcome == "each") {
+      message("A report can have several outcomes: each percentage is out of the reports with at least one outcome, and together they can exceed 100%.")
+    }
   }
 
   temp[, country := ifelse(is.na(as.character(occr_country)), as.character(reporter_country), as.character(occr_country))]
@@ -231,10 +245,6 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     vars <- setdiff(vars, c("role_cod", "time_to_onset"))
     warning("Variables role_cod and time_to_onset not considered. If you want to include them please provide the drug investigated")
   }
-  labels <- if ("Seriousness_recorded" %in% vars) list(Seriousness_recorded = "Seriousness recorded") else NULL
-  # the outcome rows have no "Unknown" row: the count of reports without
-  # outcomes is given by "Seriousness recorded"
-  drop_outcome_unknown <- function(x) x[!(x$variable %in% outcome_vars & x$row_type == "missing"), ]
 
   # custom groups
   for (group in names(list_pids)) {
@@ -242,19 +252,23 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
   }
   vars <- c(vars, names(list_pids))
 
+  # the tables to describe: one row per report, and one row per reporter
+  tables <- list(temp, reporters)
+  table_vars <- list(setdiff(vars, "Reporter"), intersect(vars, "Reporter"))
+  tables <- tables[lengths(table_vars) > 0]
+  table_vars <- table_vars[lengths(table_vars) > 0]
+
   # descriptive only cases
   if (is.null(RG)) {
-    # select the vars
-    temp <- temp[, ..vars]
-    t <- temp %>%
-      gtsummary::tbl_summary(
+    t <- purrr::map2(tables, table_vars, \(data, cols) {
+      gtsummary::tbl_summary(data[, ..cols],
         statistic = list(
           gtsummary::all_continuous() ~ "{median} ({p25}-{p75}) [{min}-{max}]",
           gtsummary::all_categorical() ~ "{n};{p}"
-        ), digits = colnames(temp) ~ c(0, 2),
-        label = labels
-      ) %>%
-      gtsummary::modify_table_body(drop_outcome_unknown)
+        ), digits = everything() ~ c(0, 2)
+      )
+    }) %>%
+      gtsummary::tbl_stack(quiet = TRUE)
     # format the table
     gt_table <- t %>% tibble::as_tibble()
     suppressWarnings(gt_table <- gt_table %>% tidyr::separate(get(colnames(gt_table)[[2]]),
@@ -262,40 +276,41 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
       into = c("N_cases", "%_cases")
     ))
     gt_table <- rbind(c("N", nrow(temp), ""), gt_table)
-    # save it to the excel
-    if (save_in_excel) {
-      writexl::write_xlsx(gt_table, xlsx_path(file_name))
-    }
+    if (several_reporters) gt_table <- percent_of_reports(gt_table, "%_cases", reporters)
   } else {
     # descriptives cases and non-cases
-    vars <- c(vars, "Group")
-    suppressWarnings(temp[, Group := ifelse(primaryid %in% pids_cases, "Cases", "Non-Cases")])
-    if (method == "goodness_of_fit") {
-      temp <- rbindlist(list(temp, temp[Group == "Cases"][, Group := "Non-Cases"]))
-    }
-    temp <- temp[, ..vars]
+    tables <- lapply(tables, \(data) {
+      suppressWarnings(data[, Group := ifelse(primaryid %in% pids_cases, "Cases", "Non-Cases")])
+      if (method == "goodness_of_fit") {
+        data <- rbindlist(list(data, data[Group == "Cases"][, Group := "Non-Cases"]))
+      }
+      data
+    })
+    n_reports <- lapply(c("Cases", "Non-Cases"), \(group) length(unique(tables[[1]][Group == group]$primaryid)))
     # perform the descriptive analysis
-    suppressMessages(t <- temp %>%
-      gtsummary::tbl_summary(
-        by = Group, statistic = list(
-          gtsummary::all_continuous() ~ "{median} ({p25}-{p75}) [{min}-{max}] {p_nonmiss}",
-          gtsummary::all_continuous2() ~ "{median} ({p25}-{p75}) [{min}-{max}] {p_nonmiss}%",
-          gtsummary::all_categorical() ~ "{n};{p}"
-        ),
-        digits = everything() ~ c(0, 2),
-        label = labels
-      ) %>%
-      gtsummary::add_p(
-        test = list(gtsummary::all_categorical() ~ "fisher.test"),
-        test.args = list(
-          gtsummary::all_categorical() ~ list(simulate.p.value = TRUE),
-          gtsummary::all_continuous() ~ list(exact = FALSE)
-        ),
-        pvalue_fun = function(x) gtsummary::style_pvalue(x, digits = 3)
-      ) %>%
+    suppressMessages(t <- purrr::map2(tables, table_vars, \(data, cols) {
+      cols <- c(cols, "Group")
+      data[, ..cols] %>%
+        gtsummary::tbl_summary(
+          by = Group, statistic = list(
+            gtsummary::all_continuous() ~ "{median} ({p25}-{p75}) [{min}-{max}] {p_nonmiss}",
+            gtsummary::all_continuous2() ~ "{median} ({p25}-{p75}) [{min}-{max}] {p_nonmiss}%",
+            gtsummary::all_categorical() ~ "{n};{p}"
+          ),
+          digits = everything() ~ c(0, 2)
+        ) %>%
+        gtsummary::add_p(
+          test = list(gtsummary::all_categorical() ~ "fisher.test"),
+          test.args = list(
+            gtsummary::all_categorical() ~ list(simulate.p.value = TRUE),
+            gtsummary::all_continuous() ~ list(exact = FALSE)
+          ),
+          pvalue_fun = function(x) gtsummary::style_pvalue(x, digits = 3)
+        )
+    }) %>%
+      gtsummary::tbl_stack(quiet = TRUE) %>%
       gtsummary::add_q("holm") %>%
-      gtsummary::bold_labels() %>%
-      gtsummary::modify_table_body(drop_outcome_unknown))
+      gtsummary::bold_labels())
     # format the table
     gt_table <- t %>% tibble::as_tibble()
     suppressWarnings(gt_table <- gt_table %>% tidyr::separate(get(colnames(gt_table)[[2]]),
@@ -306,61 +321,33 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
       sep = ";",
       into = c("N_controls", "%_controls")
     ))
-    gt_table <- rbind(c("N", sum(temp$Group == "Cases"), "", sum(temp$Group == "Non-Cases"), "", "", ""), gt_table)
-    # save it to the excel
-    if (save_in_excel) {
-      writexl::write_xlsx(gt_table, xlsx_path(file_name))
+    gt_table <- rbind(c("N", n_reports[[1]], "", n_reports[[2]], "", "", ""), gt_table)
+    if (several_reporters) {
+      reporters <- tables[[length(tables)]]
+      gt_table <- percent_of_reports(gt_table, "%_cases", reporters[Group == "Cases"])
+      gt_table <- percent_of_reports(gt_table, "%_controls", reporters[Group == "Non-Cases"])
     }
+  }
+  # save it to the excel
+  if (save_in_excel) {
+    writexl::write_xlsx(gt_table, xlsx_path(file_name))
   }
   return(gt_table)
 }
 
-#' @rdname DiAna-deprecated
-#' @inheritParams descriptive
-#' @param database For `new_descriptive()`: `"sample"` for the sample data
-#'   shipped with DiAna, or the name of a folder in `data/` (a FAERS quarter
-#'   such as `"25Q4"`, or `"VigiBase"`) from which the tables are imported.
-#' @export
-new_descriptive <- function(pids_cases, RG = NULL, drug = NULL,
-                            save_in_excel = !missing(file_name), file_name = "Descriptives.xlsx",
-                            vars = c(
-                              "sex", "Submission", "Reporter",
-                              "age_range", "Outcome", "country",
-                              "continent", "age_in_years",
-                              "wt_in_kgs", "Reactions",
-                              "Indications", "Substances", "num_Substances",
-                              "year", "role_cod", "time_to_onset"
-                            ),
-                            list_pids = list(), method = "independence_test",
-                            database = "sample") {
-  .Deprecated("descriptive", package = "DiAna")
-  if (database == "sample") {
-    tables <- list(
-      demo_data = DiAna::sample_Demo, drug_data = DiAna::sample_Drug,
-      reac_data = DiAna::sample_Reac, indi_data = DiAna::sample_Indi,
-      outc_data = DiAna::sample_Outc, ther_data = DiAna::sample_Ther
-    )
-  } else {
-    pids_tot <- base::union(pids_cases, RG)
-    files <- c(
-      demo_data = "DEMO", drug_data = "DRUG", reac_data = "REAC",
-      indi_data = "INDI", outc_data = "OUTC"
-    )
-    if ("time_to_onset" %in% vars && !is.null(drug)) files <- c(files, ther_data = "THER")
-    tables <- lapply(files, function(df_name) {
-      import(df_name, quarter = database, pids = pids_tot, save_in_environment = FALSE)
-    })
-  }
-  # VigiBase country codes are not in the DiAna country dictionary
-  if (database == "VigiBase") vars <- setdiff(vars, "continent")
-  do.call(descriptive, c(
-    list(
-      pids_cases = pids_cases, RG = RG, drug = drug,
-      save_in_excel = save_in_excel, file_name = file_name, vars = vars,
-      list_pids = list_pids, method = method
-    ),
-    tables
-  ))
+#' Percentages of the reporters out of the reports, for descriptive()
+#'
+#' gtsummary calculates them out of the reporters, which are more than the
+#' reports if some reports have several. Reporter is the last variable.
+#' @param reporters One row per report and reporter, for the group in `column`.
+#' @noRd
+percent_of_reports <- function(gt_table, column, reporters) {
+  known <- reporters[!is.na(Reporter)]
+  header <- max(which(gt_table[[1]] %in% c("Reporter", "__Reporter__")))
+  rows <- seq_len(nrow(gt_table)) > header & gt_table[[1]] %in% levels(known$Reporter)
+  n <- as.vector(table(known$Reporter)[gt_table[[1]][rows]])
+  gt_table[[column]][rows] <- sprintf("%.2f", 100 * n / length(unique(known$primaryid)))
+  gt_table
 }
 
 #' Convert to factor, unless all values are missing

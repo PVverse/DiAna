@@ -88,15 +88,18 @@ save the results to an Excel file.
 A FAERS report records seriousness outcomes only when the reporter
 provides them. A report without any recorded outcome is \strong{not} known to be
 non-serious: the information is simply missing, and nothing can be said
-about the seriousness of that report. For this reason:
-\itemize{
-\item the row "Seriousness recorded" gives the number and percentage of
-reports, among all reports, that record at least one outcome;
-\item the percentages of the outcome rows use as denominator only the
-reports with at least one recorded outcome. Reports without any
-recorded outcome are excluded from that denominator, not counted as
-non-serious.
+about the seriousness of that report. For this reason, the percentages of
+the outcomes use as denominator only the reports with at least one recorded
+outcome. The others are given in the rows "Unknown".
 }
+
+\section{Reporters}{
+
+If \code{demo_data} has several rows per report, one for each reporter (e.g. in
+VigiBase), each type of reporter counts once per report. The percentages of
+\code{Reporter}, given at the end of the table, are out of the reports with a
+known reporter, so they can add up to more than 100\%. Its p-value compares
+the reporters. The other variables count each report once, from its first row.
 }
 
 \section{Tests}{

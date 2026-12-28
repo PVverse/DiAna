@@ -95,11 +95,6 @@ disproportionality_analysis <- function(
 ) {
   use_renamed_arguments()
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
-  # custom is deprecated
-  if (drug_level == "custom" | meddra_level == "custom") {
-    warning("the parameter custom is not needed and was deprecated for drug and reac selected to improve the accessibility of the function.")
-  }
-
   check_workspace_defaults(c("drug_data", "reac_data", "demo_data"))
   restricted <- is_restricted(restriction)
   drug_data <- select_drug_role(drug_data, drug_role)
