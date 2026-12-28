@@ -105,10 +105,10 @@ information.</p>
 <dd><p>Logical indicator if the case is from literature (<code>logical</code>).</p></dd>
 
 <dt>RB_duplicates</dt>
-<dd><p>Logical indicator if the case is a duplicate based on the Rule Based algorithm (<code>logical</code>).</p></dd>
+<dd><p>Logical indicator if the case is a probable duplicate based on the Rule Based algorithm (<code>logical</code>). See Details.</p></dd>
 
 <dt>RB_duplicates_only_susp</dt>
-<dd><p>Logical indicator if the case is a duplicate based on the Rule Based algorithm considering only suspected drugs (<code>logical</code>).</p></dd>
+<dd><p>Logical indicator if the case is a probable duplicate based on the Rule Based algorithm considering only suspected drugs (<code>logical</code>). See Details.</p></dd>
 
 
 </dl></div>
@@ -120,6 +120,10 @@ information.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This dataset is a subset of the actual Demo data (that can be downloaded using setup_DiAna()),
 providing a glimpse into the structure of the database and allowing tests and documentation.</p>
+<p>The duplicate flags mark reports with identical fields. They are not probabilistic, and are
+less reliable than a probabilistic model such as vigiMatch: some duplicates are missed, and
+some flagged reports are different cases. See
+<a href="https://pvverse.github.io/DiAna/articles/DiAna_data.html">https://pvverse.github.io/DiAna/articles/DiAna_data.html</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="sampling">Sampling<a class="anchor" aria-label="anchor" href="#sampling"></a></h2>

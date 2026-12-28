@@ -58,8 +58,10 @@ omega_analysis(
 - restriction:
 
   Primary IDs to consider (default `"none"`, the entire population). For
-  example `Demo[!RB_duplicates_only_susp]$primaryid` excludes duplicates
-  according to one of DiAna's deduplication algorithms.
+  example `Demo[!RB_duplicates_only_susp]$primaryid` excludes probable
+  duplicates according to one of DiAna's deduplication algorithms
+  (rule-based, less reliable than probabilistic models: see
+  [sample_Demo](https://pvverse.github.io/DiAna/reference/sample_Demo.md)).
 
 - minimum_cases:
 

@@ -73,7 +73,9 @@ disproportionality_analysis(
   Primary IDs to consider for analysis (default is "none", which
   includes the entire population). If set to
   Demo\[!RB_duplicates_only_susp\]\$primaryid, for example, allows to
-  exclude duplicates according to one of the deduplication algorithms.
+  exclude probable duplicates according to one of the deduplication
+  algorithms (rule-based, less reliable than probabilistic models: see
+  [sample_Demo](https://pvverse.github.io/DiAna/reference/sample_Demo.md)).
   An empty vector (e.g. from a filter that matched no reports) gives an
   error.
 

@@ -82,13 +82,14 @@ A data frame with 15 variables:
 
 - RB_duplicates:
 
-  Logical indicator if the case is a duplicate based on the Rule Based
-  algorithm (`logical`).
+  Logical indicator if the case is a probable duplicate based on the
+  Rule Based algorithm (`logical`). See Details.
 
 - RB_duplicates_only_susp:
 
-  Logical indicator if the case is a duplicate based on the Rule Based
-  algorithm considering only suspected drugs (`logical`).
+  Logical indicator if the case is a probable duplicate based on the
+  Rule Based algorithm considering only suspected drugs (`logical`). See
+  Details.
 
 ## Source
 
@@ -99,6 +100,12 @@ https://github.com/PVverse/DiAna/tree/main/data-raw/cleaning
 This dataset is a subset of the actual Demo data (that can be downloaded
 using setup_DiAna()), providing a glimpse into the structure of the
 database and allowing tests and documentation.
+
+The duplicate flags mark reports with identical fields. They are not
+probabilistic, and are less reliable than a probabilistic model such as
+vigiMatch: some duplicates are missed, and some flagged reports are
+different cases. See
+<https://pvverse.github.io/DiAna/articles/DiAna_data.html>.
 
 ## Sampling
 

@@ -425,6 +425,17 @@ and flags more (21%). Drugs that are not translated or are “unspecified”
 are not compared, because they do not say which drug was taken: reports
 are matched on the rest. Both flags need identical values, so duplicates
 with a typing error or a missing field in one copy are not found.</li>
+<li>
+<strong>The duplicate flags are not probabilistic</strong>, and are
+less reliable than a probabilistic model such as vigiMatch (<a href="https://doi.org/10.1007/s10618-006-0052-8" class="external-link">Norén et al. 2007</a>).
+vigiMatch gives a score to each pair of reports: matches on rare values
+weigh more, small differences are tolerated, and missing fields count
+neither for nor against. It has found duplicates missed by rule-based
+methods (<a href="https://doi.org/10.1007/s40264-014-0146-y" class="external-link">Tregunno et
+al. 2014</a>). DiAna’s flags only say whether the compared fields are
+identical, and two missing values count as identical. Use them for
+sensitivity analyses, next to the results on all the reports, and not as
+proof that a report is a duplicate.</li>
 </ul>
 </div>
 </div>
