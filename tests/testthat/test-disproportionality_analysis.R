@@ -572,7 +572,7 @@ test_that("Misspelled options give a clear error", {
   expect_error(trend(time_granularity = "years"), "`time_granularity` must be one of")
   expect_error(plot_disproportionality_trend(trend(), metric = "ic"), "`metric` must be one of")
   df <- disproportionality_analysis("paracetamol", "overdose", sample_Drug, sample_Reac, temp_demo = sample_Demo)
-  expect_error(render_forest(df, index = "ror"), "`index` must be one of")
+  expect_error(render_forest(df, index = "ror"), "no estimate \"ror\" with its limits")
   tto <- function(...) time_to_onset_analysis("skin care", "acne", sample_Drug, sample_Reac, sample_Ther, ...)
   expect_error(tto(test = "ad"), "`test` must be one of")
   expect_error(plot_KS(tto(), RG = "drugs"), "`RG` must be one of")
