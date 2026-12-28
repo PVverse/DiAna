@@ -36,7 +36,8 @@ whose elements are character vectors of terms to collapse into one group.}
 
 \item{restriction}{Primary IDs to consider (default \code{"none"}, the entire
 population). For example \code{Demo[!RB_duplicates_only_susp]$primaryid}
-excludes duplicates according to one of DiAna's deduplication algorithms.}
+excludes probable duplicates according to one of DiAna's deduplication
+algorithms (rule-based, less reliable than probabilistic models: see \link{sample_Demo}).}
 
 \item{minimum_cases}{Minimum number of cases (\code{n111}) to flag a signal
 (default 3). With alpha = 0.5, credibility interval 0.95 and the Gamma interval, fewer than 3

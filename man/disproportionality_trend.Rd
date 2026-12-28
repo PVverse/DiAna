@@ -39,7 +39,7 @@ disproportionality_trend(
 
 \item{drug_level}{The desired drug level for analysis (default is "substance").}
 
-\item{restriction}{Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo[!RB_duplicates_only_susp]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.}
+\item{restriction}{Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo[!RB_duplicates_only_susp]$primaryid, for example, allows to exclude probable duplicates according to one of the deduplication algorithms (rule-based, less reliable than probabilistic models: see \link{sample_Demo}). An empty vector (e.g. from a filter that matched no reports) gives an error.}
 
 \item{time_granularity}{Character string specifying the time granularity. Options are "year", "quarter", or "month". Defaults to "year".}
 

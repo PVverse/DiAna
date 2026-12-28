@@ -20,12 +20,17 @@
 #'   \item{fda_dt}{Date of reception of the last update by the FDA (\code{integer}), in the format YYYYMMDD.}
 #'   \item{premarketing}{Logical indicator if the case is premarketing (i.e., from clinical trials) (\code{logical}).}
 #'   \item{literature}{Logical indicator if the case is from literature (\code{logical}).}
-#'   \item{RB_duplicates}{Logical indicator if the case is a duplicate based on the Rule Based algorithm (\code{logical}).}
-#'   \item{RB_duplicates_only_susp}{Logical indicator if the case is a duplicate based on the Rule Based algorithm considering only suspected drugs (\code{logical}).}
+#'   \item{RB_duplicates}{Logical indicator if the case is a probable duplicate based on the Rule Based algorithm (\code{logical}). See Details.}
+#'   \item{RB_duplicates_only_susp}{Logical indicator if the case is a probable duplicate based on the Rule Based algorithm considering only suspected drugs (\code{logical}). See Details.}
 #' }
 #' @details
 #' This dataset is a subset of the actual Demo data (that can be downloaded using setup_DiAna()),
 #' providing a glimpse into the structure of the database and allowing tests and documentation.
+#'
+#' The duplicate flags mark reports with identical fields. They are not probabilistic, and are
+#' less reliable than a probabilistic model such as vigiMatch: some duplicates are missed, and
+#' some flagged reports are different cases. See
+#' <https://pvverse.github.io/DiAna/articles/DiAna_data.html>.
 #' @docType data
 #' @keywords datasets
 #' @section Sampling:
