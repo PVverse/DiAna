@@ -50,11 +50,14 @@ read with \code{\link[=import_ATC]{import_ATC()}}. Only primary ATC codes are us
 \value{
 A data.table containing counts and percentages of the investigated entity
 at the specified level and in descending order.
+For indications, the last row, "not specified", gives the reports without
+a valid indication (for the drugs in \code{drug_indi}, if given), if any.
 }
 \description{
 counts the occurrences of reactions/indications/substance
 for a given set of primary IDs.
-Calculates \% as the proportion of individuals recording the event.
+Calculates \% as the proportion of all the reports in \code{pids_cases}, including those
+without a valid term (e.g. without a specified indication).
 }
 \examples{
 # select only reports recording paracetamol from the sample dataset,

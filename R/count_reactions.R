@@ -2,7 +2,8 @@
 #'
 #' counts the occurrences of reactions/indications/substance
 #' for a given set of primary IDs.
-#' Calculates % as the proportion of individuals recording the event.
+#' Calculates % as the proportion of all the reports in `pids_cases`, including those
+#' without a valid term (e.g. without a specified indication).
 #'
 #' @inheritParams descriptive
 #' @param pids_cases Vector of primary IDs to consider for counting reactions.
@@ -26,6 +27,8 @@
 #'
 #' @return A data.table containing counts and percentages of the investigated entity
 #'         at the specified level and in descending order.
+#'         For indications, the last row, "not specified", gives the reports without
+#'         a valid indication (for the drugs in `drug_indi`, if given), if any.
 #'
 #' @importFrom dplyr distinct
 #'
@@ -79,6 +82,7 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity 
         "product used for unknown indication", "therapeutic procedures nec",
         "therapeutic procedures and supportive care nec"
       )]
+    N_unspecified <- length(setdiff(pids_cases, temp$primaryid))
   } else if (entity == "substance") {
     check_workspace_defaults("temp_drug")
     temp <- dplyr::distinct(temp_drug[temp_drug$primaryid %in% pids_cases])[role_cod %in% drug_role][
@@ -111,9 +115,9 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity 
       ])
     }
   }
-  temp <- dplyr::distinct(temp)[, .N, by = get(level)][order(-N)][
+  temp <- dplyr::distinct(temp)[, .N, by = c(level)][order(-N)][
     ,
-    `:=`(perc, N / length(unique(temp$primaryid)))
+    `:=`(perc, N / length(unique(pids_cases)))
   ]
   colnames(temp) <- c(level, "N", "perc")
   temp <- temp[, `:=`(label, paste0(get(level), " (", round(perc *
@@ -126,6 +130,10 @@ reporting_rates <- function(pids_cases, entity = "reaction", level = if (entity 
     "N_",
     level
   ))
+  if (entity == "indication" && N_unspecified > 0) {
+    perc <- round(N_unspecified / length(unique(pids_cases)) * 100, 2)
+    temp <- rbind(temp, list("not specified", paste0("not specified (", perc, "%) [", N_unspecified, "]"), N_unspecified))
+  }
   return(temp)
 }
 
