@@ -92,6 +92,28 @@ pids_by_group <- function(ids, terms, groups) {
 #' @noRd
 fast_intersect <- function(a, b) a[a %in% b]
 
+#' Counts of the 2x2 table for many pairs of drug and event at once
+#' @param drug,event Groups of each pair (vectors of the same length).
+#' @param drug_reports,event_reports Data tables with the columns `group` and
+#'   `primaryid`, one row per report of each group. Only reports in the total.
+#' @param total Total number of reports, one for all the pairs or one for each.
+#' @return A data.table with one row per pair, in the order given.
+#' @noRd
+count_pairs <- function(drug, event, drug_reports, event_reports, total) {
+  drugs <- unique(as.character(drug))
+  events <- unique(as.character(event))
+  d <- drug_reports[, .(primaryid, drug = match(as.character(group), drugs))]
+  e <- event_reports[, .(primaryid, event = match(as.character(group), events))]
+  both <- e[d, on = "primaryid", nomatch = NULL, allow.cartesian = TRUE][, .N, by = c("drug", "event")]
+
+  pairs <- data.table(drug = match(as.character(drug), drugs), event = match(as.character(event), events))
+  D <- as.numeric(tabulate(d$drug, length(drugs)))[pairs$drug]
+  E <- as.numeric(tabulate(e$event, length(events)))[pairs$event]
+  D_E <- as.numeric(both[pairs, on = c("drug", "event")]$N)
+  D_E[is.na(D_E)] <- 0
+  data.table(D_E, D_nE = D - D_E, D, nD_E = E - D_E, E, nD_nE = total - (D + E - D_E))
+}
+
 #' Workspace objects that DiAna functions use as defaults, and how to create them
 #' @noRd
 workspace_objects <- c(

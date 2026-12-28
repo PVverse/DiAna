@@ -160,9 +160,11 @@ disproportionality_analysis <- function(
   # calculate disproportionality
   TOT <- length(reports)
   temp_d1 <- temp_drug[custom %in% unlist(drug_selected)]
-  temp_d1 <- temp_d1[temp_d1$primaryid %in% reports, .(primaryid_substance = list(primaryid)), by = custom]
+  drug_reports <- temp_d1[temp_d1$primaryid %in% reports, .(group = custom, primaryid)]
+  temp_d1 <- drug_reports[, .(primaryid_substance = list(primaryid)), by = group]
   temp_r1 <- temp_reac[custom %in% unlist(reac_selected)]
-  temp_r1 <- temp_r1[temp_r1$primaryid %in% reports, .(primaryid_event = list(primaryid)), by = custom]
+  event_reports <- temp_r1[temp_r1$primaryid %in% reports, .(group = custom, primaryid)]
+  temp_r1 <- event_reports[, .(primaryid_event = list(primaryid)), by = group]
   colnames(temp_r1) <- c("event", "primaryid_event")
   colnames(temp_d1) <- c("substance", "primaryid_substance")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
@@ -174,12 +176,7 @@ disproportionality_analysis <- function(
   # keep the type of the columns of Drug and Reac (e.g. ordered factors)
   results[, substance := as_type_of(substance, temp_d1$substance)]
   results[, event := as_type_of(event, temp_r1$event)]
-  results <- results[, D_E := as.numeric(purrr::map2(primaryid_substance, primaryid_event, \(x, y)length(intersect(x, y))))]
-  results <- results[, D_nE := as.numeric(purrr::map2(primaryid_substance, primaryid_event, \(x, y)length(setdiff(x, y))))]
-  results <- results[, D := D_E + D_nE]
-  results <- results[, nD_E := as.numeric(purrr::map2(primaryid_event, primaryid_substance, \(x, y)length(setdiff(x, y))))]
-  results <- results[, E := D_E + nD_E]
-  results <- results[, nD_nE := TOT - (D_E + D_nE + nD_E)]
+  results <- results[, c("D_E", "D_nE", "D", "nD_E", "E", "nD_nE") := count_pairs(substance, event, drug_reports, event_reports, TOT)]
   results <- results[, c("ROR_median", "ROR_lower", "ROR_upper", "p_value") := ror_estimate(D_E, D_nE, nD_E, nD_nE, ror_method)]
   results <- results[, c("IC_median", "IC_lower", "IC_upper") := ic_estimate(D_E, D, E, TOT)]
   results <- results[, label_ROR := paste0(format_estimate(ROR_median, ROR_lower, ROR_upper), " [", D_E, "]")]
@@ -648,7 +645,8 @@ disproportionality_trend <- function(
       temp_demo <- temp_demo[, `:=`(period, ifelse(period < 200401, 200401, period))]
     }
   }
-  temp_demo <- temp_demo[, .(primaryid, period)][, .(pids = list(primaryid)), by = "period"]
+  periods <- temp_demo[, .(primaryid, period)]
+  temp_demo <- periods[, .(pids = list(primaryid)), by = "period"]
   # change MedDRA level if requested and possible
   if (meddra_level != "pt") {
     check_workspace_object("MedDRA")
@@ -662,12 +660,9 @@ disproportionality_trend <- function(
   results <- temp_demo
   results <- results[, pids_drug := purrr::map(pids, \(x) intersect(pids_d, x))]
   results <- results[, pids_reac := purrr::map(pids, \(x) intersect(pids_r, x))]
-  results <- results[, D_E := as.numeric(purrr::map2(pids_drug, pids_reac, \(x, y)length(intersect(x, y))))]
-  results <- results[, D_nE := as.numeric(purrr::map2(pids_drug, pids_reac, \(x, y)length(setdiff(x, y))))]
-  results <- results[, D := D_E + D_nE]
-  results <- results[, nD_E := as.numeric(purrr::map2(pids_reac, pids_drug, \(x, y)length(setdiff(x, y))))]
-  results <- results[, E := D_E + nD_E]
-  results <- results[, nD_nE := TOT - (D_E + D_nE + nD_E)]
+  drug_reports <- unique(periods[periods$primaryid %in% pids_d, .(group = period, primaryid)])
+  event_reports <- unique(periods[periods$primaryid %in% pids_r, .(group = period, primaryid)])
+  results <- results[, c("D_E", "D_nE", "D", "nD_E", "E", "nD_nE") := count_pairs(period, period, drug_reports, event_reports, TOT)]
   results <- results[order(period)]
   if (cumulative == TRUE) {
     results <- results[, cum_D_E := Reduce(function(x, y) sum(x[[1]], y), D_E, accumulate = TRUE)]

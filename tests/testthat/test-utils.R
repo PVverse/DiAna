@@ -55,6 +55,16 @@ test_that("as_term_groups() accepts vectors, unnamed and named lists", {
   expect_error(as_term_groups(list(g = "a", g = "b"), "x"), "duplicated group names")
 })
 
+test_that("count_pairs() counts the reports of each pair, in the order given", {
+  drug_reports <- data.table::data.table(group = c("a", "a", "a", "b"), primaryid = c(1, 2, 3, 3))
+  event_reports <- data.table::data.table(group = c("x", "x", "y"), primaryid = c(2, 3, 4))
+  res <- count_pairs(c("b", "a", "a", "none"), c("x", "x", "y", "x"), drug_reports, event_reports, 10)
+  expect_equal(res, data.table::data.table(
+    D_E = c(1, 2, 0, 0), D_nE = c(0, 1, 3, 0), D = c(1, 3, 3, 0),
+    nD_E = c(1, 0, 1, 2), E = c(2, 2, 1, 2), nD_nE = c(8, 7, 6, 8)
+  ))
+})
+
 test_that("warn_empty() names the groups without reports", {
   expect_warning(warn_empty(list(a = 1:2, b = integer(0)), "drug1_selected"), "drug1_selected` for: b")
   expect_silent(warn_empty(list(a = 1:2), "drug1_selected"))
