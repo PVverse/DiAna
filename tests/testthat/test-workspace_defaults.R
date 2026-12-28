@@ -11,6 +11,7 @@ test_that("Missing workspace tables give a clear error naming the fix", {
 })
 
 test_that("Only the tables a call actually uses are required", {
+  skip_if_not_installed("IsingFit")
   skip_if(exists("Indi") || exists("Drug"))
   # entity = "reaction" uses reac_data only: no Indi or Drug needed
   expect_no_error(network_analysis(
