@@ -126,6 +126,7 @@ Each script also runs on its own, e.g.
 | `R/06_merge_quarters.R` | Merges the quarters into one file per table | `data_rds/` |
 | `R/06b_legacy_tables.R` | Reshapes them into the tables DiAna reads | `data_legacy/<quarter>/` |
 | `R/07_compare_productions.R` | Compares the new production with the previous one | `comparison_productions/` |
+| `R/08_quality_summary.R` | Summarizes completeness, volume and codes over all quarters, for the "Data quality" page of the website | `vignettes/articles/data_quality/`, in the repository |
 
 ## Add a new quarter
 

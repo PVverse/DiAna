@@ -1,0 +1,11 @@
+quarter,column,value,n_before,n_after,change,pct_lost
+26Q3,occp_cod,LW,10747,3209,falls,0
+20Q1,occp_cod,HP,0,99483,rises,0
+20Q1,occp_cod,OT,97773,0,falls,
+16Q3,dechal,U,3,279227,rises,
+15Q4,rechal,D,981906,7378,falls,
+14Q3,sex,NS,38090,0,falls,
+13Q1,sex,NS,0,13608,rises,100
+12Q4,rechal,Y,414,2806,falls,
+11Q3,sex,UNK,2010,153,falls,100
+11Q2,sex,UNK,24,2010,rises,100
