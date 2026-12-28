@@ -144,8 +144,15 @@ disproportionality_analysis <- function(
   colnames(temp_r1) <- c("event", "primaryid_event")
   colnames(temp_d1) <- c("substance", "primaryid_substance")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
-  results <- results[temp_d1, on = "substance"]
-  results <- results[temp_r1, on = "event"]
+  # keep the pairs whose drug or event has no reports, with 0 cases
+  results <- temp_d1[results, on = "substance"]
+  results <- temp_r1[results, on = "event"]
+  setcolorder(results, c("substance", "event", "primaryid_substance", "primaryid_event"))
+  # same order as before, with the pairs without reports at the end
+  results <- results[order(match(event, temp_r1$event), match(substance, temp_d1$substance))]
+  # keep the type of the columns of Drug and Reac (e.g. ordered factors)
+  results[, substance := as_type_of(substance, temp_d1$substance)]
+  results[, event := as_type_of(event, temp_r1$event)]
   results <- results[, D_E := as.numeric(purrr::map2(primaryid_substance, primaryid_event, \(x, y)length(intersect(x, y))))]
   results <- results[, D_nE := as.numeric(purrr::map2(primaryid_substance, primaryid_event, \(x, y)length(setdiff(x, y))))]
   results <- results[, D := D_E + D_nE]
