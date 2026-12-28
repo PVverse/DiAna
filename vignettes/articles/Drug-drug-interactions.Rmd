@@ -77,8 +77,9 @@ omega_analysis(
 
 The reports contributing to a particular drug-drug-event combination can also be identified directly from the underlying tables.
 
-For example, restricting drug exposure to primary suspect (`PS`),
-secondary suspect (`SS`), and interacting (`I`) drug roles:
+By default only the primary suspect (`PS`), secondary suspect (`SS`), and interacting (`I`)
+drugs are considered. Use `drug_role` to choose others, for example to include the
+concomitants (`C`):
 
 
 ```{r explicit-drug-data, eval=FALSE}
@@ -86,7 +87,7 @@ omega_analysis(
   drug1_selected = "gemfibrozil",
   drug2_selected = "cerivastatin",
   reac_selected = "rhabdomyolysis",
-  temp_drug = Drug[role_cod %in% c("PS", "SS", "I")]
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 

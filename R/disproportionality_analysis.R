@@ -25,6 +25,7 @@
 #' @param file_name Name of the Excel file, used if `save_in_excel = TRUE`. The extension `.xlsx` is added if missing. The lists of primaryids (`store_pids = TRUE`) are not saved.
 #' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
 #' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
+#' @param drug_role Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`. Reports with the drug in another role still count in the total, as reports without the drug.
 #' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'
 #' @section Reporting odds ratio (ROR):
@@ -87,7 +88,8 @@ disproportionality_analysis <- function(
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
   ror_method = "woolf",
-  temp_demo = Demo
+  temp_demo = Demo,
+  drug_role = c("PS", "SS", "I")
 ) {
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
   # custom is deprecated
@@ -97,6 +99,7 @@ disproportionality_analysis <- function(
 
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
+  temp_drug <- select_drug_role(temp_drug, drug_role)
 
   # reformat drug and reac input
   drug_selected <- format_input_disproportionality(drug_selected)
@@ -107,7 +110,7 @@ disproportionality_analysis <- function(
     check_terms_found(reac_selected, unique(temp_reac[[meddra_level]]), "events")
   }
   if (drug_level == "substance") {
-    check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), "drugs")
+    check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
   }
 
   # restrict to specific subpopulation
@@ -562,12 +565,14 @@ disproportionality_trend <- function(
   cumulative = TRUE,
   min_2004 = TRUE,
   minimum_cases = 3,
-  ror_method = "woolf"
+  ror_method = "woolf",
+  drug_role = c("PS", "SS", "I")
 ) {
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
   check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
   check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
+  temp_drug <- select_drug_role(temp_drug, drug_role)
   # keep only the needed columns: this also makes a copy, so adding `period`
   # below does not modify the caller's Demo by reference
   temp_demo <- temp_demo[, .(primaryid, init_fda_dt, fda_dt)]

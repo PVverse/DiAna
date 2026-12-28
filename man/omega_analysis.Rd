@@ -8,7 +8,7 @@ omega_analysis(
   drug1_selected,
   drug2_selected,
   reac_selected,
-  temp_drug = Drug[role_cod \%in\% c("PS", "SS", "I")],
+  temp_drug = Drug,
   temp_reac = Reac,
   restriction = "none",
   minimum_cases = 3,
@@ -16,7 +16,8 @@ omega_analysis(
   store_pids = FALSE,
   save_in_excel = FALSE,
   file_name = "omega_results",
-  temp_demo = Demo
+  temp_demo = Demo,
+  drug_role = c("PS", "SS", "I")
 )
 }
 \arguments{
@@ -27,7 +28,7 @@ whose elements are character vectors of terms to collapse into one group.}
 
 \item{reac_selected}{Adverse event(s), same format as \code{drug1_selected}.}
 
-\item{temp_drug}{Drug dataset (default \code{Drug[role_cod\%in\%c("PS","SS","I")]}, as created by
+\item{temp_drug}{Drug dataset (default \code{Drug}, as created by
 \code{DiAna::import("DRUG")}). Can be set to \code{DiAna::sample_Drug} for testing.}
 
 \item{temp_reac}{Reac dataset (default \code{Reac}). Can be set to
@@ -55,6 +56,8 @@ file (requires the 'writexl' package). Default \code{FALSE}.}
 \code{save_in_excel = TRUE}.}
 
 \item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
+
+\item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
 }
 \value{
 A \code{data.table} with one row per drug1-drug2-event combination:
@@ -87,8 +90,7 @@ By default only drugs recorded as primary suspect, secondary suspect or
 interacting (\code{role_cod} in \code{PS}, \code{SS}, \code{I}) count as exposure, following
 the approach used at Uppsala Monitoring Centre (Hult et al. 2020). The
 universe is not filtered by role: a report where a drug is only concomitant
-contributes to the background stratum. Set \code{temp_drug = Drug} to count all
-roles.
+contributes to the background stratum. Use \code{drug_role} to choose other roles.
 }
 
 \subsection{Interpretation}{

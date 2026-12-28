@@ -18,7 +18,8 @@ disproportionality_trend(
   cumulative = TRUE,
   min_2004 = TRUE,
   minimum_cases = 3,
-  ror_method = "woolf"
+  ror_method = "woolf",
+  drug_role = c("PS", "SS", "I")
 )
 }
 \arguments{
@@ -49,6 +50,8 @@ disproportionality_trend(
 \item{minimum_cases}{Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.}
 
 \item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
+
+\item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
 }
 \value{
 A data frame containing the disproportionality results over time, including:

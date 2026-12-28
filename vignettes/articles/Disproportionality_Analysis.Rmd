@@ -169,7 +169,8 @@ Already using these simple definitions, we can ran the simplest disproportionali
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -203,7 +204,8 @@ reac_selected <- "impulse-control disorder"
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -257,7 +259,8 @@ reac_selected <- list("impulse-control disorder" = list(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -351,7 +354,8 @@ reac_selected <- rlist::list.append(ICDs, "ICD" = as.list(unlist(purrr::flatten(
 ## Disproportionality analysis ----------------------------------------------------------
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -468,7 +472,8 @@ reac_selected <- rlist::list.append(ICDs,
 # Positive and negative controls
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
-  reac_selected = reac_selected
+  reac_selected = reac_selected,
+  drug_role = c("PS", "SS", "I", "C")
 )
 ```
 
@@ -576,7 +581,7 @@ Here we see an extensive association of impulsive manifestations with aripiprazo
 
 #### Focusing on suspected drugs
 
-In fact, paracetamol is used so much that it could be in many cases just recorded as a concomitant. For this reason the next step is performing the same analysis only considering suspected drugs. We are not going to change anymore the definition section. Let's work only on the disproportionality one, specifying in the temp_drug (the drug database we want to use, which is the entire drug by default) only drugs which are recorded as primary or secondary suspect (rol_cod %in% c("PS","SS")). Remember to respond "no" in the console when the function asks you if you want to refine the query.
+In fact, paracetamol is used so much that it could be in many cases just recorded as a concomitant. For this reason the next step is performing the same analysis only considering suspected drugs. We are not going to change anymore the definition section. Let's work only on the disproportionality one, specifying in drug_role only drugs which are recorded as primary or secondary suspect (by default the interacting drugs are also included; until now we also asked for the concomitants, "C"). Remember to respond "no" in the console when the function asks you if you want to refine the query.
 
 
 ``` r
@@ -585,7 +590,7 @@ In fact, paracetamol is used so much that it could be in many cases just recorde
 disproportionality_df <- disproportionality_analysis(
   drug_selected = drug_selected,
   reac_selected = reac_selected,
-  temp_drug = Drug[role_cod %in% c("PS", "SS")]
+  drug_role = c("PS", "SS")
 )
 ```
 

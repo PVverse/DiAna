@@ -453,3 +453,15 @@ total_reports <- function(temp_demo, temp_reac, restriction) {
   }
   reports
 }
+
+#' Keep the drugs recorded with the chosen roles
+#' @noRd
+select_drug_role <- function(temp_drug, drug_role) {
+  for (role in drug_role) check_option(role, c("PS", "SS", "I", "C"), "drug_role")
+  check_columns(temp_drug, "role_cod", "temp_drug")
+  selected <- temp_drug[temp_drug$role_cod %in% drug_role]
+  if (nrow(selected) == 0L) {
+    stop("`temp_drug` has no drugs with the roles in `drug_role`: ", paste(drug_role, collapse = ", "), ".", call. = FALSE)
+  }
+  selected
+}

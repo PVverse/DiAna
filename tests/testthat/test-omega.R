@@ -6,6 +6,7 @@ test_that("omega works starting from input combination and DiAna data model", {
       drug2_selected = "ibuprofen",
       reac_selected = "overdose",
       temp_drug = DiAna::sample_Drug,
+      drug_role = c("PS", "SS", "I", "C"),
       temp_reac = DiAna::sample_Reac, temp_demo = DiAna::sample_Demo
     ),
     data.table::data.table(

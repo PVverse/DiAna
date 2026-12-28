@@ -20,7 +20,8 @@ disproportionality_analysis(
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
   ror_method = "woolf",
-  temp_demo = Demo
+  temp_demo = Demo,
+  drug_role = c("PS", "SS", "I")
 )
 }
 \arguments{
@@ -55,6 +56,8 @@ disproportionality_analysis(
 \item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
 
 \item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
+
+\item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
 }
 \value{
 A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events).
