@@ -10,7 +10,7 @@
 #'
 #' ## Report universe
 #' The total number of reports (`n...`) is the number of distinct
-#' `primaryid` in `temp_demo`, intersected with `restriction` when supplied.
+#' `primaryid` in `demo_data`, intersected with `restriction` when supplied.
 #' All drug and event report sets are intersected with this universe, so every
 #' count refers to the same population.
 #' When both orderings of a drug pair occur (e.g. A-B and B-A), only the first is kept.
@@ -37,9 +37,9 @@
 #'   whose elements are character vectors of terms to collapse into one group.
 #' @param drug2_selected Second drug(s), same format as `drug1_selected`.
 #' @param reac_selected Adverse event(s), same format as `drug1_selected`.
-#' @param temp_drug Drug dataset (default `Drug`, as created by
+#' @param drug_data Drug dataset (default `Drug`, as created by
 #'   `DiAna::import("DRUG")`). Can be set to `DiAna::sample_Drug` for testing.
-#' @param temp_reac Reac dataset (default `Reac`). Can be set to
+#' @param reac_data Reac dataset (default `Reac`). Can be set to
 #'   `DiAna::sample_Reac` for testing.
 #' @param restriction Primary IDs to consider (default `"none"`, the entire
 #'   population). For example `Demo[!RB_duplicates_only_susp]$primaryid`
@@ -57,8 +57,9 @@
 #'   file (requires the 'writexl' package). Default `FALSE`.
 #' @param file_name Name of the Excel file. Only used if
 #'   `save_in_excel = TRUE`.
-#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
+#' @param demo_data Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #' @param drug_role Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`. Reports with the drug in another role still count in the total, as reports without the drug.
+#' @param temp_drug,temp_reac,temp_demo Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 #'
 #' @return A `data.table` with one row per drug1-drug2-event combination:
 #'   the labels `drug1`, `drug2`, `event`, all columns returned by
@@ -80,24 +81,26 @@
 #'     drug1_selected = "paracetamol",
 #'     drug2_selected = "ibuprofen",
 #'     reac_selected = "overdose",
-#'     temp_drug = sample_Drug,
-#'     temp_reac = sample_Reac, temp_demo = sample_Demo
+#'     drug_data = sample_Drug,
+#'     reac_data = sample_Reac, demo_data = sample_Demo
 #'   )
 #' }
 #' @export
 omega_analysis <- function(drug1_selected,
                            drug2_selected,
                            reac_selected,
-                           temp_drug = Drug,
-                           temp_reac = Reac,
+                           drug_data = Drug,
+                           reac_data = Reac,
                            restriction = "none",
                            minimum_cases = 3,
                            log2_threshold = 0,
                            store_pids = FALSE,
                            save_in_excel = FALSE,
                            file_name = "omega_results",
-                           temp_demo = Demo,
-                           drug_role = c("PS", "SS", "I")) {
+                           demo_data = Demo,
+                           drug_role = c("PS", "SS", "I"),
+                           temp_drug, temp_reac, temp_demo) {
+  use_renamed_arguments()
   # ---- checks ----------------------------------------------------------------
   if (!requireNamespace("PVomega", quietly = TRUE)) {
     stop("omega_analysis() requires the 'PVomega' package. Install it with ",
@@ -105,26 +108,26 @@ omega_analysis <- function(drug1_selected,
       call. = FALSE
     )
   }
-  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
-  check_columns(temp_drug, c("primaryid", "substance"), "temp_drug")
-  check_columns(temp_reac, c("primaryid", "pt"), "temp_reac")
-  temp_drug <- select_drug_role(temp_drug, drug_role)
+  check_workspace_defaults(c("drug_data", "reac_data", "demo_data"))
+  check_columns(drug_data, c("primaryid", "substance"), "drug_data")
+  check_columns(reac_data, c("primaryid", "pt"), "reac_data")
+  drug_data <- select_drug_role(drug_data, drug_role)
 
   drug1_groups <- as_term_groups(drug1_selected, "drug1_selected")
   drug2_groups <- as_term_groups(drug2_selected, "drug2_selected")
   reac_groups <- as_term_groups(reac_selected, "reac_selected")
 
   # ---- report universe ---------------------------------------------------------
-  universe <- total_reports(temp_demo, temp_reac, restriction)
+  universe <- total_reports(demo_data, reac_data, restriction)
 
   # ---- drug and event report sets ------------------------------------------------
-  drug_keep <- temp_drug[["primaryid"]] %in% universe
-  drug_ids <- temp_drug[["primaryid"]][drug_keep]
-  drug_terms <- temp_drug[["substance"]][drug_keep]
+  drug_keep <- drug_data[["primaryid"]] %in% universe
+  drug_ids <- drug_data[["primaryid"]][drug_keep]
+  drug_terms <- drug_data[["substance"]][drug_keep]
 
-  reac_keep <- temp_reac[["primaryid"]] %in% universe
-  reac_ids <- temp_reac[["primaryid"]][reac_keep]
-  reac_terms <- temp_reac[["pt"]][reac_keep]
+  reac_keep <- reac_data[["primaryid"]] %in% universe
+  reac_ids <- reac_data[["primaryid"]][reac_keep]
+  reac_terms <- reac_data[["pt"]][reac_keep]
 
   pids_d1 <- pids_by_group(drug_ids, drug_terms, drug1_groups)
   pids_d2 <- pids_by_group(drug_ids, drug_terms, drug2_groups)

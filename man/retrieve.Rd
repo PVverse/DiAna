@@ -7,19 +7,31 @@
 retrieve(
   pids,
   file_name = "individual_cases",
-  temp_reac = Reac,
-  temp_drug = Drug,
-  temp_demo = Demo,
-  temp_demo_supp = Demo_supp,
-  temp_outc = Outc,
-  temp_ther = Ther,
-  temp_doses = Doses,
-  temp_drug_supp = Drug_supp,
-  temp_indi = Indi,
-  temp_drug_name = Drug_name,
-  temp_meddra = NA,
-  temp_atc = NA,
-  save_in_excel = !missing(file_name)
+  reac_data = Reac,
+  drug_data = Drug,
+  demo_data = Demo,
+  demo_supp_data = Demo_supp,
+  outc_data = Outc,
+  ther_data = Ther,
+  doses_data = Doses,
+  drug_supp_data = Drug_supp,
+  indi_data = Indi,
+  drug_name_data = Drug_name,
+  meddra_data = NA,
+  atc_data = NA,
+  save_in_excel = !missing(file_name),
+  temp_reac,
+  temp_drug,
+  temp_demo,
+  temp_demo_supp,
+  temp_outc,
+  temp_ther,
+  temp_doses,
+  temp_drug_supp,
+  temp_indi,
+  temp_drug_name,
+  temp_meddra,
+  temp_atc
 )
 }
 \arguments{
@@ -27,31 +39,33 @@ retrieve(
 
 \item{file_name}{The name of the output xlsx file (default is "individual cases").}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
-\item{temp_demo}{Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing}
+\item{demo_data}{Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing}
 
-\item{temp_demo_supp}{the Demo_supp databases. Can be set to sample_Demo_Supp for testing}
+\item{demo_supp_data}{the Demo_supp databases. Can be set to sample_Demo_Supp for testing}
 
-\item{temp_outc}{Outc dataset. Can be set to sample_Outc for testing}
+\item{outc_data}{Outc dataset. Can be set to sample_Outc for testing}
 
-\item{temp_ther}{Ther dataset. Can be set to sample_Ther for testing}
+\item{ther_data}{Ther dataset. Can be set to sample_Ther for testing}
 
-\item{temp_doses}{the Doses databases. Can be set to sample_Doses for testing}
+\item{doses_data}{the Doses databases. Can be set to sample_Doses for testing}
 
-\item{temp_drug_supp}{the Drug_supp databases. Can be set to sample_Drug_Supp for testing}
+\item{drug_supp_data}{the Drug_supp databases. Can be set to sample_Drug_Supp for testing}
 
-\item{temp_indi}{Indi dataset. Can be set to sample_Indi for testing}
+\item{indi_data}{Indi dataset. Can be set to sample_Indi for testing}
 
-\item{temp_drug_name}{the Drug_name databases. Can be set to sample_Drug_Name for testing}
+\item{drug_name_data}{the Drug_name databases. Can be set to sample_Drug_Name for testing}
 
-\item{temp_meddra}{the MedDRA dictionary (a data.table with columns soc, hlgt and pt), if available. Defaults to NA because MedDRA requires a subscription.}
+\item{meddra_data}{the MedDRA dictionary (a data.table with columns soc, hlgt and pt), if available. Defaults to NA because MedDRA requires a subscription.}
 
-\item{temp_atc}{the ATC classification, as returned by import_ATC(), if available. Defaults to NA. Only the primary ATC code of each substance is used.}
+\item{atc_data}{the ATC classification, as returned by import_ATC(), if available. Defaults to NA. Only the primary ATC code of each substance is used.}
 
 \item{save_in_excel}{Whether to also save the results in an Excel file, \code{file_name}. Defaults to \code{TRUE} only if \code{file_name} is supplied.}
+
+\item{temp_reac, temp_drug, temp_demo, temp_demo_supp, temp_outc, temp_ther, temp_doses, temp_drug_supp, temp_indi, temp_drug_name, temp_meddra, temp_atc}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{reac_data}.}
 }
 \value{
 A list of two data.tables with individual cases information:
@@ -68,11 +82,11 @@ If MedDRA is available PTs are clustered by HLGT.
 \examples{
 pids <- unique(sample_Demo[sex == "M"]$primaryid)
 cases <- retrieve(pids,
-  temp_reac = sample_Reac, temp_drug = sample_Drug, temp_demo = sample_Demo,
-  temp_demo_supp = sample_Demo_Supp, temp_outc = sample_Outc,
-  temp_ther = sample_Ther, temp_doses = sample_Doses,
-  temp_drug_supp = sample_Drug_Supp, temp_indi = sample_Indi,
-  temp_drug_name = sample_Drug_Name
+  reac_data = sample_Reac, drug_data = sample_Drug, demo_data = sample_Demo,
+  demo_supp_data = sample_Demo_Supp, outc_data = sample_Outc,
+  ther_data = sample_Ther, doses_data = sample_Doses,
+  drug_supp_data = sample_Drug_Supp, indi_data = sample_Indi,
+  drug_name_data = sample_Drug_Name
 )
 head(cases$general_info)
 

@@ -1,6 +1,6 @@
 sample_tables <- list(
-  temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-  temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+  indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther
 )
 outcome_labels <- c(
   "Death", "Life threatening", "Disability", "Required intervention",
@@ -12,8 +12,8 @@ row_of <- function(tab, label) as.data.frame(tab)[as.data.frame(tab)[[1]] == lab
 test_that("Descriptive function warns", {
   expect_warning(descriptive(
     pids_cases = sample_Drug[substance == "adalimumab"]$primaryid,
-    temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+    demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+    indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
     save_in_excel = FALSE
   ))
 })
@@ -21,8 +21,8 @@ test_that("Descriptive function works with cases", {
   expect_equal(
     descriptive(
       pids_cases = sample_Drug[substance == "adalimumab"]$primaryid,
-      temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+      demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+      indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
       save_in_excel = FALSE, drug = "adalimumab"
     )$N_cases,
     c(
@@ -44,8 +44,8 @@ test_that("Descriptive function works with cases and RG", {
     descriptive(
       pids_cases = sample_Demo[sex == "M"]$primaryid,
       RG = sample_Demo[sex == "F"]$primaryid,
-      temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+      demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+      indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
       save_in_excel = FALSE, drug = "adalimumab"
     )$N_controls[1:10],
     c("538", NA, "538", "0", NA, "39", "244", "255", NA, "254")
@@ -82,7 +82,7 @@ test_that("Outcomes: 'each' counts every outcome, 'most_severe' only the worst",
     primaryid = pids[c(1, 1, 2)],
     outc_cod = factor(c("DE", "HO", "HO"), levels = levels(sample_Outc$outc_cod), ordered = TRUE)
   )
-  tables <- modifyList(sample_tables, list(temp_outc = outc))
+  tables <- modifyList(sample_tables, list(outc_data = outc))
   args <- list(pids_cases = pids, vars = "Outcome")
 
   each <- suppressWarnings(do.call(descriptive, c(args, tables)))
@@ -101,7 +101,7 @@ test_that("Outcomes: 'each' counts every outcome, 'most_severe' only the worst",
 test_that("descriptive() does not modify the tables it receives", {
   demo <- data.table::copy(sample_Demo)
   outc <- data.table::copy(sample_Outc)
-  tables <- modifyList(sample_tables, list(temp_demo = demo, temp_outc = outc))
+  tables <- modifyList(sample_tables, list(demo_data = demo, outc_data = outc))
   suppressWarnings(do.call(descriptive, c(list(pids_cases = sample_Demo$primaryid), tables)))
   expect_identical(demo, sample_Demo)
   expect_identical(outc, sample_Outc)
@@ -147,7 +147,7 @@ test_that("descriptive() works if no report has a country or a reporter", {
   demo <- data.table::copy(sample_Demo)[1:60]
   demo[, `:=`(occr_country = NA, reporter_country = NA, occp_cod = NA)]
   tables <- sample_tables
-  tables$temp_demo <- demo
+  tables$demo_data <- demo
   alone <- suppressWarnings(do.call(descriptive, c(list(pids_cases = demo$primaryid), tables)))
   expect_equal(alone$N_cases[1], "60")
   expect_equal(row_of(alone, "country")$N_cases, "0")

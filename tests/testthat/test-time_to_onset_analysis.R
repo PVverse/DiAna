@@ -1,19 +1,19 @@
 test_that("Time to onset analysis works", {
   expect_equal(time_to_onset_analysis("skin care", "acne",
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther
   )$Q2, 13)
   expect_equal(time_to_onset_analysis("skin care",
     list("skin affection" = list("erythema", "skin irritation", "dry skin")),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1
   )$Q1, 8)
 })
 
 test_that("The AD test compares the cases with both reference groups", {
   res <- time_to_onset_analysis("adalimumab", "drug ineffective",
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1
   )
   # only the statistic is compared: the p-value comes from random permutations
   statistic <- function(x, y) twosamples::ad_test(x, y)[[1]]
@@ -25,16 +25,16 @@ test_that("The AD test compares the cases with both reference groups", {
 test_that("Time to onset analysis accepts complex queries", {
   expect_equal(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin"), "acne" = "acne"),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1
   )$Q2, c(15, 13))
 })
 
 test_that("Time to onset analysis works when the restriction parameter is specified", {
   expect_equal(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin"), "acne" = "acne"),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1,
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1,
     restriction = sample_Demo[sex == "F"]$primaryid
   )$Q2, c(15, 13))
 })
@@ -42,8 +42,8 @@ test_that("Time to onset analysis works when the restriction parameter is specif
 test_that("Time to onset analysis works when using the KS test", {
   expect_equal(suppressWarnings(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin"), "acne" = "acne"),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1, test = "KS",
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1, test = "KS",
     restriction = sample_Demo[sex == "F"]$primaryid
   )$Q2), c(15, 13))
 })
@@ -51,8 +51,8 @@ test_that("Time to onset analysis works when using the KS test", {
 test_that("Time to onset analysis works when changing the max tto", {
   expect_equal(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin"), "acne" = "acne"),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1, max_TTO = 20,
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1, max_TTO = 20,
     restriction = sample_Demo[sex == "F"]$primaryid
   )$Q2, c(15, 13))
 })
@@ -69,7 +69,7 @@ test_that("drug_role applies to the cases and the other reports of the drug", {
   reac <- data.table::data.table(primaryid = 1:7, pt = rep(c("event a", "event b", "event a"), c(4, 2, 1)))
   ther <- data.table::data.table(primaryid = c(1:7, 7), drug_seq = c(rep(1, 7), 2), time_to_onset = c(1:7, 2) * 10)
   run <- function(...) {
-    time_to_onset_analysis("drug a", "event a", temp_drug = drug, temp_reac = reac, temp_ther = ther, ...)
+    time_to_onset_analysis("drug a", "event a", drug_data = drug, reac_data = reac, ther_data = ther, ...)
   }
   res <- run()
   expect_equal(res$D_E[[1]], c(10, 20, 30))
@@ -86,8 +86,8 @@ test_that("drug_role applies to the cases and the other reports of the drug", {
 test_that("Plot KS works", {
   expect_snapshot(t <- plot_KS(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin")),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1, max_TTO = 20,
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1, max_TTO = 20,
     restriction = sample_Demo[sex == "F"]$primaryid
   )))
 })
@@ -95,8 +95,8 @@ test_that("Plot KS works", {
 test_that("Render TTO works", {
   expect_snapshot(t <- render_tto(time_to_onset_analysis(list("potential anti-acneic" = list("skin care", "adapalene")),
     list("skin irritated" = list("erythema", "skin irritation", "dry skin")),
-    temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_ther = sample_Ther, minimum_cases = 1,
+    drug_data = sample_Drug, reac_data = sample_Reac,
+    ther_data = sample_Ther, minimum_cases = 1,
     restriction = sample_Demo[sex == "F"]$primaryid
   )))
 })
@@ -106,7 +106,7 @@ test_that("render_tto() nested and faceted plots build without errors", {
   on.exit(dev.off(), add = TRUE)
   tto <- time_to_onset_analysis(list("skin care", "adapalene"),
     list("erythema", "dry skin", "skin irritation"),
-    temp_drug = sample_Drug, temp_reac = sample_Reac, temp_ther = sample_Ther
+    drug_data = sample_Drug, reac_data = sample_Reac, ther_data = sample_Ther
   )
   tto2 <- rbind(data.table::copy(tto)[, analysis := "a"], data.table::copy(tto)[, analysis := "b"])
   plots <- list(
@@ -126,7 +126,7 @@ test_that("The AD test is missing when there are no other reports to compare wit
   reac <- data.table::data.table(primaryid = 1:8, pt = rep(c("event a", "event b"), c(6, 2)))
   ther <- data.table::data.table(primaryid = 1:8, drug_seq = 1, time_to_onset = c(1, 2, 3, 4, 50, 60, 70, 80))
   run <- function(d, r) {
-    time_to_onset_analysis(d, r, temp_drug = drug, temp_reac = reac, temp_ther = ther, minimum_cases = 1)
+    time_to_onset_analysis(d, r, drug_data = drug, reac_data = reac, ther_data = ther, minimum_cases = 1)
   }
   res <- run("drug a", "event a")
   expect_true(is.na(res$D_drug[[1]]) && is.na(res$p_drug[[1]]))

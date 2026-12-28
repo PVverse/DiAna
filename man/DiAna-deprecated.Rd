@@ -35,7 +35,7 @@ new_descriptive(
 
 \item{file_name}{The name of the Excel file to save the results. Default is "Descriptives.xlsx". It only works if save_in_excel is TRUE.}
 
-\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{temp_demo}, including ones created by the user.}
+\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{demo_data}, including ones created by the user.}
 
 \item{list_pids}{A named list of vectors with primary IDs for custom groups whose distribution should be described, with or without a reference group. The names are the labels of the groups. Default is an empty list.}
 
@@ -56,8 +56,8 @@ future release of DiAna. Use the replacement instead:
 misspelled; the function is otherwise unchanged.
 \item \code{new_descriptive()}: use \code{\link[=descriptive]{descriptive()}}, which now includes its
 features. Pass the tables with the \verb{temp_*} arguments instead of
-\code{database}: for example \code{temp_demo = sample_Demo} for the sample data,
-or \code{temp_demo = import("DEMO", quarter = "25Q4")} for a quarter.
+\code{database}: for example \code{demo_data = sample_Demo} for the sample data,
+or \code{demo_data = import("DEMO", quarter = "25Q4")} for a quarter.
 }
 }
 \keyword{internal}

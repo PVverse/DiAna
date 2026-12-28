@@ -1,18 +1,18 @@
 # The three functions that take `restriction` as report IDs, on the sample data
 run_da <- function(...) {
   disproportionality_analysis("oxycodone", "overdose",
-    temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo, ...
+    drug_data = sample_Drug, reac_data = sample_Reac, demo_data = sample_Demo, ...
   )
 }
 run_trend <- function(...) {
   disproportionality_trend("oxycodone", "overdose",
-    temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo,
-    temp_demo_supp = sample_Demo_Supp, ...
+    drug_data = sample_Drug, reac_data = sample_Reac, demo_data = sample_Demo,
+    demo_supp_data = sample_Demo_Supp, ...
   )
 }
 run_tto <- function(...) {
   time_to_onset_analysis("skin care", "acne",
-    temp_drug = sample_Drug, temp_reac = sample_Reac, temp_ther = sample_Ther,
+    drug_data = sample_Drug, reac_data = sample_Reac, ther_data = sample_Ther,
     minimum_cases = 1, ...
   )
 }

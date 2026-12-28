@@ -149,7 +149,7 @@ stop_missing_object <- function(name, arg = NULL) {
 #' Check that the defaults of unsupplied arguments can be found
 #'
 #' Several DiAna functions default to tables in the user's workspace
-#' (e.g. `temp_drug = Drug`). For each argument in `args` that the caller did
+#' (e.g. `drug_data = Drug`). For each argument in `args` that the caller did
 #' not supply, this checks that the DiAna objects its default refers to exist,
 #' without evaluating the default. Call it where the argument is first used.
 #' @param args Names of the arguments to check.
@@ -455,15 +455,15 @@ nested_palette <- function(groups) {
 #' Reports that make up the total: those in Demo, within the restriction
 #'
 #' Every report in the DiAna data has at least one event: if some have none, the
-#' tables probably come from different data, or `temp_reac` was filtered.
+#' tables probably come from different data, or `reac_data` was filtered.
 #' @return A vector of unique report IDs.
 #' @noRd
-total_reports <- function(temp_demo, temp_reac, restriction) {
-  reports <- unique(temp_demo[["primaryid"]])
-  with_events <- length(unique(temp_reac[["primaryid"]]))
+total_reports <- function(demo_data, reac_data, restriction) {
+  reports <- unique(demo_data[["primaryid"]])
+  with_events <- length(unique(reac_data[["primaryid"]]))
   if (with_events != length(reports)) {
-    warning("`temp_demo` has ", length(reports), " reports and `temp_reac` ", with_events,
-      ": check that they come from the same data. The total is the reports in `temp_demo`. To analyze only some reports, use `restriction`.",
+    warning("`demo_data` has ", length(reports), " reports and `reac_data` ", with_events,
+      ": check that they come from the same data. The total is the reports in `demo_data`. To analyze only some reports, use `restriction`.",
       call. = FALSE
     )
   }
@@ -471,19 +471,19 @@ total_reports <- function(temp_demo, temp_reac, restriction) {
     reports <- reports[reports %in% restriction]
   }
   if (length(reports) == 0L) {
-    stop("There are no reports to analyze: none of those in `restriction` is in `temp_demo`.", call. = FALSE)
+    stop("There are no reports to analyze: none of those in `restriction` is in `demo_data`.", call. = FALSE)
   }
   reports
 }
 
 #' Keep the drugs recorded with the chosen roles
 #' @noRd
-select_drug_role <- function(temp_drug, drug_role) {
+select_drug_role <- function(drug_data, drug_role) {
   for (role in drug_role) check_option(role, c("PS", "SS", "I", "C"), "drug_role")
-  check_columns(temp_drug, "role_cod", "temp_drug")
-  selected <- temp_drug[temp_drug$role_cod %in% drug_role]
+  check_columns(drug_data, "role_cod", "drug_data")
+  selected <- drug_data[drug_data$role_cod %in% drug_role]
   if (nrow(selected) == 0L) {
-    stop("`temp_drug` has no drugs with the roles in `drug_role`: ", paste(drug_role, collapse = ", "), ".", call. = FALSE)
+    stop("`drug_data` has no drugs with the roles in `drug_role`: ", paste(drug_role, collapse = ", "), ".", call. = FALSE)
   }
   selected
 }
@@ -492,4 +492,26 @@ select_drug_role <- function(temp_drug, drug_role) {
 #' @noRd
 xlsx_path <- function(file_name, suffix = "") {
   paste0(sub("\\.xlsx$", "", file_name), suffix, ".xlsx")
+}
+
+#' Accept the old names of the arguments (e.g. `temp_drug`), with a warning
+#'
+#' Call it first in the function: each `temp_*` argument supplied by the user
+#' is passed on to its new name, e.g. `drug_data`.
+#' @noRd
+use_renamed_arguments <- function() {
+  env <- parent.frame()
+  old <- grep("^temp_", names(formals(sys.function(sys.parent()))), value = TRUE)
+  old <- old[!vapply(old, \(arg) eval(call("missing", as.name(arg)), env), logical(1))]
+  if (length(old) == 0L) {
+    return(invisible())
+  }
+  new <- paste0(sub("^temp_", "", old), "_data")
+  new[old == "temp_d"] <- "drug_data"
+  new[old == "temp_d_name"] <- "drug_name_data"
+  for (i in seq_along(old)) assign(new[i], get(old[i], envir = env), envir = env)
+  .Deprecated(msg = paste0(
+    "Some arguments have a new name: use ",
+    paste0("`", new, "` instead of `", old, "`", collapse = ", "), "."
+  ))
 }

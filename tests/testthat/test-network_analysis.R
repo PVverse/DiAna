@@ -2,8 +2,8 @@ test_that("Network analysis works on reactions", {
   skip_if_not_installed("IsingFit")
   expect_equal(E(network_analysis(
     pids = sample_Demo[sex == "F"]$primaryid,
-    entity = "reaction", temp_reac = sample_Reac,
-    temp_indi = sample_Indi, temp_drug = sample_Drug,
+    entity = "reaction", reac_data = sample_Reac,
+    indi_data = sample_Indi, drug_data = sample_Drug,
     save_plot = FALSE
   ))$weight, c(2.52108598380101, 3.96094742934548))
 })
@@ -12,8 +12,8 @@ test_that("Network analysis works on indications", {
   skip_if_not_installed("IsingFit")
   expect_equal(E(network_analysis(
     pids = sample_Demo[sex == "F"]$primaryid,
-    entity = "indication", temp_reac = sample_Reac,
-    temp_indi = sample_Indi, temp_drug = sample_Drug,
+    entity = "indication", reac_data = sample_Reac,
+    indi_data = sample_Indi, drug_data = sample_Drug,
     save_plot = FALSE
   ))$weight, 2.80527125282867)
 })
@@ -27,7 +27,7 @@ test_that("Network analysis drops rare and near-universal terms (min_frequency_t
   kept_terms <- counts[N > n_pids * 0.01 & N < n_pids - 1]$pt
 
   g <- network_analysis(
-    pids = pids, entity = "reaction", temp_reac = sample_Reac,
+    pids = pids, entity = "reaction", reac_data = sample_Reac,
     remove_singlet = FALSE, save_plot = FALSE
   )
   expect_setequal(V(g)$name, kept_terms)
@@ -39,7 +39,7 @@ test_that("Network analysis works on suspected substances and saves the plot whe
   file <- tempfile(fileext = ".tiff")
   g <- network_analysis(
     pids = sample_Demo$primaryid, entity = "substance", drug_role = c("PS", "SS"),
-    temp_drug = sample_Drug, file_name = file
+    drug_data = sample_Drug, file_name = file
   )
   expect_s3_class(g, "igraph")
   expect_true(file.exists(file))
@@ -49,7 +49,7 @@ test_that("Network analysis works on suspected substances and saves the plot whe
   expect_warning(
     old <- network_analysis(
       pids = sample_Demo$primaryid, entity = "substance", restriction = "suspects",
-      temp_drug = sample_Drug
+      drug_data = sample_Drug
     ),
     "deprecated",
     class = "deprecatedWarning"
@@ -60,7 +60,7 @@ test_that("Network analysis works on suspected substances and saves the plot whe
 
 test_that("network_analysis() gives clear errors", {
   run <- function(pids = sample_Demo$primaryid, ...) {
-    network_analysis(pids, ..., temp_reac = sample_Reac, temp_drug = sample_Drug, temp_indi = sample_Indi)
+    network_analysis(pids, ..., reac_data = sample_Reac, drug_data = sample_Drug, indi_data = sample_Indi)
   }
   expect_error(run(entity = "drug"), "`entity` must be one of")
   expect_error(run(entity = "substance", restriction = "suspect"), "`restriction` must be one of")
@@ -73,5 +73,5 @@ test_that("network_analysis() gives clear errors", {
 
 test_that("network_analysis() explains how to install IsingFit when it is missing", {
   local_mocked_bindings(requireNamespace = function(...) FALSE, .package = "base")
-  expect_error(network_analysis(1, temp_reac = sample_Reac), "install.packages(\"IsingFit\")", fixed = TRUE)
+  expect_error(network_analysis(1, reac_data = sample_Reac), "install.packages(\"IsingFit\")", fixed = TRUE)
 })

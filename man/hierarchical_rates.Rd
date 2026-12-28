@@ -10,9 +10,11 @@ hierarchical_rates(
   file_name = paste0(project_path, "reporting_rates.xlsx"),
   drug_role = c("PS", "SS", "I", "C"),
   save_in_excel = !missing(file_name),
-  temp_meddra = NULL,
-  temp_atc = NULL,
-  ...
+  meddra_data = NULL,
+  atc_data = NULL,
+  ...,
+  temp_meddra,
+  temp_atc
 )
 }
 \arguments{
@@ -31,17 +33,19 @@ hierarchical_rates(
 
 \item{save_in_excel}{Whether to also save the hierarchy in an Excel file, \code{file_name}. Defaults to \code{TRUE} only if \code{file_name} is supplied.}
 
-\item{temp_meddra}{MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc".
+\item{meddra_data}{MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc".
 By default, \code{MedDRA} from your workspace if it is loaded, otherwise it is
 read with \code{\link[=import_MedDRA]{import_MedDRA()}}.}
 
-\item{temp_atc}{ATC classification, used for the levels "Class1" to "Class4".
+\item{atc_data}{ATC classification, used for the levels "Class1" to "Class4".
 By default, \code{ATC} from your workspace if it is loaded, otherwise it is
 read with \code{\link[=import_ATC]{import_ATC()}}. Only primary ATC codes are used.}
 
-\item{...}{Case tables passed on to \code{\link[=reporting_rates]{reporting_rates()}}: \code{temp_reac},
-\code{temp_indi} and \code{temp_drug}. By default, \code{Reac}, \code{Indi} and \code{Drug} from
+\item{...}{Case tables passed on to \code{\link[=reporting_rates]{reporting_rates()}}: \code{reac_data},
+\code{indi_data} and \code{drug_data}. By default, \code{Reac}, \code{Indi} and \code{Drug} from
 your workspace.}
+
+\item{temp_meddra, temp_atc}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{meddra_data}.}
 }
 \value{
 A data.table with the hierarchy of interest.
@@ -58,11 +62,11 @@ and writes the result to a xlsx file.
 pids <- sample_Demo$primaryid
 if (file.exists(file.path(here::here(), "external_sources", "meddra.csv"))) {
   MedDRA <- import_MedDRA()
-  hierarchical_rates(pids, "reaction", temp_meddra = MedDRA, temp_reac = sample_Reac)
-  hierarchical_rates(pids, "indication", temp_meddra = MedDRA, temp_indi = sample_Indi)
+  hierarchical_rates(pids, "reaction", meddra_data = MedDRA, reac_data = sample_Reac)
+  hierarchical_rates(pids, "indication", meddra_data = MedDRA, indi_data = sample_Indi)
 }
 if (file.exists(file.path(here::here(), "external_sources", "ATC_DiAna.csv"))) {
   ATC <- import_ATC()
-  hierarchical_rates(pids, "substance", temp_atc = ATC, temp_drug = sample_Drug)
+  hierarchical_rates(pids, "substance", atc_data = ATC, drug_data = sample_Drug)
 }
 }

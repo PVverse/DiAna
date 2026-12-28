@@ -5,9 +5,9 @@ test_that("omega works starting from input combination and DiAna data model", {
       drug1_selected = "paracetamol",
       drug2_selected = "ibuprofen",
       reac_selected = "overdose",
-      temp_drug = DiAna::sample_Drug,
+      drug_data = DiAna::sample_Drug,
       drug_role = c("PS", "SS", "I", "C"),
-      temp_reac = DiAna::sample_Reac, temp_demo = DiAna::sample_Demo
+      reac_data = DiAna::sample_Reac, demo_data = DiAna::sample_Demo
     ),
     data.table::data.table(
       drug1 = "paracetamol", drug2 = "ibuprofen", event = "overdose",
@@ -25,6 +25,6 @@ test_that("omega works starting from input combination and DiAna data model", {
     )
   )
   males <- sample_Demo[sex == "M"]
-  omega <- omega_analysis("paracetamol", "ibuprofen", "overdose", sample_Drug, sample_Reac, restriction = males$primaryid, temp_demo = sample_Demo)
+  omega <- omega_analysis("paracetamol", "ibuprofen", "overdose", sample_Drug, sample_Reac, restriction = males$primaryid, demo_data = sample_Demo)
   expect_equal(omega$n..., nrow(males))
 })

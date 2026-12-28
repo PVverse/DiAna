@@ -37,8 +37,8 @@ df <- time_to_onset_analysis(
     "acne",
     "skin haemorrhage"
   )),
-  temp_drug = sample_Drug, temp_reac = sample_Reac,
-  temp_ther = sample_Ther
+  drug_data = sample_Drug, reac_data = sample_Reac,
+  ther_data = sample_Ther
 )
 plot_KS(df, RG = "event")
 

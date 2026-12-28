@@ -24,8 +24,9 @@
 #' @param save_in_excel Whether to also save the results in an Excel file, `file_name`. Default `FALSE`.
 #' @param file_name Name of the Excel file, used if `save_in_excel = TRUE`. The extension `.xlsx` is added if missing. The lists of primaryids (`store_pids = TRUE`) are not saved.
 #' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
-#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
+#' @param demo_data Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #' @param drug_role Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`. Reports with the drug in another role still count in the total, as reports without the drug.
+#' @param temp_drug,temp_reac,temp_demo Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 #' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events). `Bonferroni` is `TRUE` if the ROR is still significant after the correction for multiple testing (`ROR_lower` above 1 and `p_value_bonferroni` below 0.05).
 #'
 #' @section Reporting odds ratio (ROR):
@@ -71,12 +72,12 @@
 #' disproportionality_analysis(
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "overdose",
-#'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac, temp_demo = sample_Demo
+#'   drug_data = sample_Drug,
+#'   reac_data = sample_Reac, demo_data = sample_Demo
 #' )
 disproportionality_analysis <- function(
   drug_selected, reac_selected,
-  temp_drug = Drug, temp_reac = Reac,
+  drug_data = Drug, reac_data = Reac,
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -88,18 +89,20 @@ disproportionality_analysis <- function(
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
   ror_method = "woolf",
-  temp_demo = Demo,
-  drug_role = c("PS", "SS", "I")
+  demo_data = Demo,
+  drug_role = c("PS", "SS", "I"),
+  temp_drug, temp_reac, temp_demo
 ) {
+  use_renamed_arguments()
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
   # custom is deprecated
   if (drug_level == "custom" | meddra_level == "custom") {
     warning("the parameter custom is not needed and was deprecated for drug and reac selected to improve the accessibility of the function.")
   }
 
-  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
+  check_workspace_defaults(c("drug_data", "reac_data", "demo_data"))
   restricted <- is_restricted(restriction)
-  temp_drug <- select_drug_role(temp_drug, drug_role)
+  drug_data <- select_drug_role(drug_data, drug_role)
 
   # reformat drug and reac input
   drug_selected <- format_input_disproportionality(drug_selected)
@@ -107,23 +110,23 @@ disproportionality_analysis <- function(
 
   # warn (or ask, in interactive sessions) if any drug or reaction selected was not found
   if (meddra_level == "pt") {
-    check_terms_found(reac_selected, unique(temp_reac[[meddra_level]]), "events")
+    check_terms_found(reac_selected, unique(reac_data[[meddra_level]]), "events")
   }
   if (drug_level == "substance") {
-    check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
+    check_terms_found(drug_selected, unique(drug_data[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
   }
 
   # restrict to specific subpopulation
-  reports <- total_reports(temp_demo, temp_reac, restriction)
+  reports <- total_reports(demo_data, reac_data, restriction)
   if (restricted) {
-    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
+    drug_data <- drug_data[drug_data$primaryid %in% restriction] %>% droplevels()
+    reac_data <- reac_data[reac_data$primaryid %in% restriction] %>% droplevels()
   }
 
   # change MedDRA level if requested and possible
   if (meddra_level != "pt") {
     check_workspace_object("MedDRA")
-    temp_reac <- MedDRA[, c(meddra_level, "pt"), with = FALSE][temp_reac, on = "pt"]
+    reac_data <- MedDRA[, c(meddra_level, "pt"), with = FALSE][reac_data, on = "pt"]
   }
 
   # consider reac groupings
@@ -133,10 +136,10 @@ disproportionality_analysis <- function(
       meddra_level = unlist(reac_selected)
     )
     colnames(df_custom) <- c("custom", meddra_level)
-    temp_reac <- df_custom[temp_reac, on = meddra_level, allow.cartesian = TRUE]
+    reac_data <- df_custom[reac_data, on = meddra_level, allow.cartesian = TRUE]
     reac_selected <- names(reac_selected)
   } else {
-    temp_reac <- temp_reac[, .(primaryid, custom = get(meddra_level))]
+    reac_data <- reac_data[, .(primaryid, custom = get(meddra_level))]
   }
 
 
@@ -147,22 +150,22 @@ disproportionality_analysis <- function(
       substance = unlist(drug_selected)
     )
     colnames(df_custom) <- c("custom", drug_level)
-    temp_drug <- df_custom[temp_drug, on = drug_level, allow.cartesian = TRUE]
+    drug_data <- df_custom[drug_data, on = drug_level, allow.cartesian = TRUE]
     drug_selected <- names(drug_selected)
   } else {
-    temp_drug <- temp_drug[, .(primaryid, custom = get(drug_level))]
+    drug_data <- drug_data[, .(primaryid, custom = get(drug_level))]
   }
 
   # simplify the databases
-  temp_reac <- temp_reac[, c("custom", "primaryid"), with = FALSE] %>% dplyr::distinct()
-  temp_drug <- temp_drug[, c("custom", "primaryid"), with = FALSE] %>% dplyr::distinct()
+  reac_data <- reac_data[, c("custom", "primaryid"), with = FALSE] %>% dplyr::distinct()
+  drug_data <- drug_data[, c("custom", "primaryid"), with = FALSE] %>% dplyr::distinct()
 
   # calculate disproportionality
   TOT <- length(reports)
-  temp_d1 <- temp_drug[custom %in% unlist(drug_selected)]
+  temp_d1 <- drug_data[custom %in% unlist(drug_selected)]
   drug_reports <- temp_d1[temp_d1$primaryid %in% reports, .(group = custom, primaryid)]
   temp_d1 <- drug_reports[, .(primaryid_substance = list(primaryid)), by = group]
-  temp_r1 <- temp_reac[custom %in% unlist(reac_selected)]
+  temp_r1 <- reac_data[custom %in% unlist(reac_selected)]
   event_reports <- temp_r1[temp_r1$primaryid %in% reports, .(group = custom, primaryid)]
   temp_r1 <- event_reports[, .(primaryid_event = list(primaryid)), by = group]
   colnames(temp_r1) <- c("event", "primaryid_event")
@@ -244,8 +247,8 @@ disproportionality_analysis <- function(
 #' disproportionality_df <- disproportionality_analysis(
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "overdose",
-#'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac, temp_demo = sample_Demo
+#'   drug_data = sample_Drug,
+#'   reac_data = sample_Reac, demo_data = sample_Demo
 #' )
 #'
 #' render_forest(disproportionality_df)
@@ -550,12 +553,13 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' @inheritParams disproportionality_analysis
 #' @param drug_selected Drug selected
 #' @param reac_selected Event selected
-#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing. It also gives the period, except for quarters.
-#' @param temp_demo_supp Data frame containing supplementary demographic data, and in particular the quarter. Defaults to `Demo_supp\[, .(primaryid, quarter)\]`.
+#' @param demo_data Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing. It also gives the period, except for quarters.
+#' @param demo_supp_data Data frame containing supplementary demographic data, and in particular the quarter. Defaults to `Demo_supp\[, .(primaryid, quarter)\]`.
 #' @param time_granularity Character string specifying the time granularity. Options are "year", "quarter", or "month". Defaults to "year".
 #' @param cumulative Logical indicating whether to calculate cumulative values. Defaults to `TRUE`.
 #' @param min_2004 Logical indicating whether to start the analysis only from 2004, year of the FDA AERS first implementation. Defaults to `TRUE`.
 #' @param minimum_cases Minimum number of cases for a period to count in the Bonferroni correction (default is 3): the p-values are multiplied by the number of periods with at least this many cases, or left as they are if there are none.
+#' @param temp_drug,temp_reac,temp_demo,temp_demo_supp Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 #'
 #' @return A data frame containing the disproportionality results over time, including:
 #' \item{period}{Time period. Default is 'year'. Other values are 'quarter' and 'month'. When using 'quarter' Demo_supp is required}
@@ -589,14 +593,14 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' drug_selected <- "paracetamol"
 #' reac_selected <- "overdose"
 #' result <- disproportionality_trend(drug_selected, reac_selected,
-#'   temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo,
-#'   temp_demo_supp = sample_Demo_supp[, .(primaryid, quarter)]
+#'   drug_data = sample_Drug, reac_data = sample_Reac, demo_data = sample_Demo,
+#'   demo_supp_data = sample_Demo_supp[, .(primaryid, quarter)]
 #' )
 #' @export
 disproportionality_trend <- function(
   drug_selected, reac_selected,
-  temp_drug = Drug, temp_reac = Reac,
-  temp_demo = Demo, temp_demo_supp = Demo_supp[, .(primaryid, quarter)],
+  drug_data = Drug, reac_data = Reac,
+  demo_data = Demo, demo_supp_data = Demo_supp[, .(primaryid, quarter)],
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -605,59 +609,61 @@ disproportionality_trend <- function(
   min_2004 = TRUE,
   minimum_cases = 3,
   ror_method = "woolf",
-  drug_role = c("PS", "SS", "I")
+  drug_role = c("PS", "SS", "I"),
+  temp_drug, temp_reac, temp_demo, temp_demo_supp
 ) {
+  use_renamed_arguments()
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
   check_option(time_granularity, c("year", "quarter", "month"), "time_granularity")
-  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
+  check_workspace_defaults(c("drug_data", "reac_data", "demo_data"))
   restricted <- is_restricted(restriction)
-  temp_drug <- select_drug_role(temp_drug, drug_role)
+  drug_data <- select_drug_role(drug_data, drug_role)
   # keep only the needed columns: this also makes a copy, so adding `period`
   # below does not modify the caller's Demo by reference
-  temp_demo <- temp_demo[, .(primaryid, init_fda_dt, fda_dt)]
-  total_reports(temp_demo, temp_reac, restriction)
+  demo_data <- demo_data[, .(primaryid, init_fda_dt, fda_dt)]
+  total_reports(demo_data, reac_data, restriction)
   if (restricted) {
-    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
-    temp_demo <- temp_demo[temp_demo$primaryid %in% restriction] %>% droplevels()
+    drug_data <- drug_data[drug_data$primaryid %in% restriction] %>% droplevels()
+    reac_data <- reac_data[reac_data$primaryid %in% restriction] %>% droplevels()
+    demo_data <- demo_data[demo_data$primaryid %in% restriction] %>% droplevels()
   }
   if (time_granularity == "year") {
-    temp_demo <- temp_demo[, period := as.numeric(substr(
+    demo_data <- demo_data[, period := as.numeric(substr(
       ifelse(is.na(init_fda_dt),
         fda_dt, init_fda_dt
       ),
       1, 4
     ))]
     if (min_2004 == TRUE) {
-      temp_demo <- temp_demo[, `:=`(period, ifelse(period < 2004, 2004, period))]
+      demo_data <- demo_data[, `:=`(period, ifelse(period < 2004, 2004, period))]
     }
   } else if (time_granularity == "quarter") {
-    check_workspace_defaults("temp_demo_supp")
+    check_workspace_defaults("demo_supp_data")
     # one row per report: Demo_supp has several when a report has several
     # sources (rpsr_cod). This also makes a copy, so the caller's table is not
     # modified by reference
-    temp_demo <- unique(temp_demo_supp[temp_demo_supp$primaryid %in% temp_demo$primaryid, .(primaryid, period = quarter)]) %>% droplevels()
+    demo_data <- unique(demo_supp_data[demo_supp_data$primaryid %in% demo_data$primaryid, .(primaryid, period = quarter)]) %>% droplevels()
   } else if (time_granularity == "month") {
-    temp_demo <- temp_demo[, period := as.numeric(substr(
+    demo_data <- demo_data[, period := as.numeric(substr(
       ifelse(is.na(init_fda_dt), fda_dt, init_fda_dt), 1, 6
     ))]
     if (min_2004 == TRUE) {
-      temp_demo <- temp_demo[, `:=`(period, ifelse(period < 200401, 200401, period))]
+      demo_data <- demo_data[, `:=`(period, ifelse(period < 200401, 200401, period))]
     }
   }
-  periods <- temp_demo[, .(primaryid, period)]
-  temp_demo <- periods[, .(pids = list(primaryid)), by = "period"]
+  periods <- demo_data[, .(primaryid, period)]
+  demo_data <- periods[, .(pids = list(primaryid)), by = "period"]
   # change MedDRA level if requested and possible
   if (meddra_level != "pt") {
     check_workspace_object("MedDRA")
-    temp_reac <- MedDRA[, c(meddra_level, "pt"), with = FALSE][temp_reac, on = "pt"]
+    reac_data <- MedDRA[, c(meddra_level, "pt"), with = FALSE][reac_data, on = "pt"]
   }
-  temp_reac <- temp_reac[, c(meddra_level, "primaryid"), with = FALSE] %>% dplyr::distinct()
-  temp_drug <- temp_drug[, c(drug_level, "primaryid"), with = FALSE] %>% dplyr::distinct()
-  temp_demo <- temp_demo[, TOT := unlist(purrr::map(pids, \(x) length(x)))]
-  pids_d <- unique(temp_drug[get(drug_level) %in% drug_selected]$primaryid)
-  pids_r <- unique(temp_reac[get(meddra_level) %in% reac_selected]$primaryid)
-  results <- temp_demo
+  reac_data <- reac_data[, c(meddra_level, "primaryid"), with = FALSE] %>% dplyr::distinct()
+  drug_data <- drug_data[, c(drug_level, "primaryid"), with = FALSE] %>% dplyr::distinct()
+  demo_data <- demo_data[, TOT := unlist(purrr::map(pids, \(x) length(x)))]
+  pids_d <- unique(drug_data[get(drug_level) %in% drug_selected]$primaryid)
+  pids_r <- unique(reac_data[get(meddra_level) %in% reac_selected]$primaryid)
+  results <- demo_data
   results <- results[, pids_drug := purrr::map(pids, \(x) intersect(pids_d, x))]
   results <- results[, pids_reac := purrr::map(pids, \(x) intersect(pids_r, x))]
   drug_reports <- unique(periods[periods$primaryid %in% pids_d, .(group = period, primaryid)])
@@ -701,10 +707,10 @@ disproportionality_trend <- function(
 #' drug_selected <- "paracetamol"
 #' reac_selected <- "overdose"
 #' trend_results <- disproportionality_trend(drug_selected, reac_selected,
-#'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac,
-#'   temp_demo = sample_Demo,
-#'   temp_demo_supp = sample_Demo_supp[
+#'   drug_data = sample_Drug,
+#'   reac_data = sample_Reac,
+#'   demo_data = sample_Demo,
+#'   demo_supp_data = sample_Demo_supp[
 #'     , .(primaryid, quarter)
 #'   ]
 #' )
@@ -840,8 +846,8 @@ format_input_disproportionality <- function(input) {
 #' disproportionality_df <- disproportionality_analysis(
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "headache",
-#'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac, temp_demo = sample_Demo
+#'   drug_data = sample_Drug,
+#'   reac_data = sample_Reac, demo_data = sample_Demo
 #' )
 #'
 #' disproportionality_df <- tailor_disproportionality_threshold(disproportionality_df,

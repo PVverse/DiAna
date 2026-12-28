@@ -7,12 +7,13 @@
 #' @inheritParams descriptive
 #' @param pids Primaryids of interest.
 #' @param file_name The name of the output xlsx file (default is "individual cases").
-#' @param temp_meddra the MedDRA dictionary (a data.table with columns soc, hlgt and pt), if available. Defaults to NA because MedDRA requires a subscription.
-#' @param temp_atc the ATC classification, as returned by import_ATC(), if available. Defaults to NA. Only the primary ATC code of each substance is used.
-#' @param temp_demo_supp the Demo_supp databases. Can be set to sample_Demo_Supp for testing
-#' @param temp_doses the Doses databases. Can be set to sample_Doses for testing
-#' @param temp_drug_supp the Drug_supp databases. Can be set to sample_Drug_Supp for testing
-#' @param temp_drug_name the Drug_name databases. Can be set to sample_Drug_Name for testing
+#' @param meddra_data the MedDRA dictionary (a data.table with columns soc, hlgt and pt), if available. Defaults to NA because MedDRA requires a subscription.
+#' @param atc_data the ATC classification, as returned by import_ATC(), if available. Defaults to NA. Only the primary ATC code of each substance is used.
+#' @param demo_supp_data the Demo_supp databases. Can be set to sample_Demo_Supp for testing
+#' @param doses_data the Doses databases. Can be set to sample_Doses for testing
+#' @param drug_supp_data the Drug_supp databases. Can be set to sample_Drug_Supp for testing
+#' @param drug_name_data the Drug_name databases. Can be set to sample_Drug_Name for testing
+#' @param temp_reac,temp_drug,temp_demo,temp_demo_supp,temp_outc,temp_ther,temp_doses,temp_drug_supp,temp_indi,temp_drug_name,temp_meddra,temp_atc Deprecated: use the arguments ending in `_data`, e.g. `reac_data`.
 #'
 #' @return A list of two data.tables with individual cases information:
 #'         `general_info`, with a row per ICSR,
@@ -26,31 +27,33 @@
 #' @examples
 #' pids <- unique(sample_Demo[sex == "M"]$primaryid)
 #' cases <- retrieve(pids,
-#'   temp_reac = sample_Reac, temp_drug = sample_Drug, temp_demo = sample_Demo,
-#'   temp_demo_supp = sample_Demo_Supp, temp_outc = sample_Outc,
-#'   temp_ther = sample_Ther, temp_doses = sample_Doses,
-#'   temp_drug_supp = sample_Drug_Supp, temp_indi = sample_Indi,
-#'   temp_drug_name = sample_Drug_Name
+#'   reac_data = sample_Reac, drug_data = sample_Drug, demo_data = sample_Demo,
+#'   demo_supp_data = sample_Demo_Supp, outc_data = sample_Outc,
+#'   ther_data = sample_Ther, doses_data = sample_Doses,
+#'   drug_supp_data = sample_Drug_Supp, indi_data = sample_Indi,
+#'   drug_name_data = sample_Drug_Name
 #' )
 #' head(cases$general_info)
 #'
 #' @export
 retrieve <- function(pids, file_name = "individual_cases",
-                     temp_reac = Reac, temp_drug = Drug, temp_demo = Demo,
-                     temp_demo_supp = Demo_supp, temp_outc = Outc, temp_ther = Ther,
-                     temp_doses = Doses, temp_drug_supp = Drug_supp, temp_indi = Indi,
-                     temp_drug_name = Drug_name, temp_meddra = NA, temp_atc = NA,
-                     save_in_excel = !missing(file_name)) {
+                     reac_data = Reac, drug_data = Drug, demo_data = Demo,
+                     demo_supp_data = Demo_supp, outc_data = Outc, ther_data = Ther,
+                     doses_data = Doses, drug_supp_data = Drug_supp, indi_data = Indi,
+                     drug_name_data = Drug_name, meddra_data = NA, atc_data = NA,
+                     save_in_excel = !missing(file_name),
+                     temp_reac, temp_drug, temp_demo, temp_demo_supp, temp_outc, temp_ther, temp_doses, temp_drug_supp, temp_indi, temp_drug_name, temp_meddra, temp_atc) {
+  use_renamed_arguments()
   check_workspace_defaults(c(
-    "temp_reac", "temp_drug", "temp_demo", "temp_demo_supp", "temp_outc",
-    "temp_ther", "temp_doses", "temp_drug_supp", "temp_indi", "temp_drug_name"
+    "reac_data", "drug_data", "demo_data", "demo_supp_data", "outc_data",
+    "ther_data", "doses_data", "drug_supp_data", "indi_data", "drug_name_data"
   ))
 
   ## Reactions
-  temp_reac <- temp_reac[temp_reac$primaryid %in% pids]
-  if (is.data.frame(temp_meddra)) {
-    temp_reac <- temp_meddra[temp_reac, on = "pt"][order(soc)]
-    temp_reac <- temp_reac[, .(
+  reac_data <- reac_data[reac_data$primaryid %in% pids]
+  if (is.data.frame(meddra_data)) {
+    reac_data <- meddra_data[reac_data, on = "pt"][order(soc)]
+    reac_data <- reac_data[, .(
       pt = paste0(" (", paste0(pt, collapse = "; "), ")"),
       pt_rechallenged = paste0(
         " (",
@@ -62,9 +65,9 @@ retrieve <- function(pids, file_name = "individual_cases",
     by = c("primaryid", "hlgt")
     ]
   } else {
-    temp_reac <- temp_reac[, .(primaryid, pt, pt_rechallenged = drug_rec_act)]
+    reac_data <- reac_data[, .(primaryid, pt, pt_rechallenged = drug_rec_act)]
   }
-  temp_reac <- temp_reac[, .(
+  reac_data <- reac_data[, .(
     pt = paste0(pt, collapse = "; "),
     pt_rechallenged = gsub("\\(\\);|;\\(\\)|\\(\\)",
       "",
@@ -77,31 +80,31 @@ retrieve <- function(pids, file_name = "individual_cases",
   by = c("primaryid")
   ]
   ## Drug
-  temp_drug <- temp_drug[temp_drug$primaryid %in% pids]
-  if (is.data.frame(temp_atc)) {
-    temp_atc <- temp_atc[code == primary_code]
-    temp_drug <- temp_atc[temp_drug, on = "substance"][order(-substance)][order(-Class1)]
-    t_drug1 <- temp_drug[, .(substance = paste0("(", paste0(unique(substance),
+  drug_data <- drug_data[drug_data$primaryid %in% pids]
+  if (is.data.frame(atc_data)) {
+    atc_data <- atc_data[code == primary_code]
+    drug_data <- atc_data[drug_data, on = "substance"][order(-substance)][order(-Class1)]
+    t_drug1 <- drug_data[, .(substance = paste0("(", paste0(unique(substance),
       collapse = "; "
     ), ")")),
     by = c("primaryid", "Class3")
     ]
     t_drug1 <- t_drug1[, .(substance = paste0(substance, collapse = "; ")), by = "primaryid"]
   } else {
-    t_drug1 <- temp_drug[, .(substance = paste0(substance, collapse = "; ")), by = "primaryid"]
+    t_drug1 <- drug_data[, .(substance = paste0(substance, collapse = "; ")), by = "primaryid"]
   }
 
 
-  t <- t_drug1[temp_reac, on = "primaryid"]
+  t <- t_drug1[reac_data, on = "primaryid"]
 
   ## Demo
-  t <- temp_demo[temp_demo$primaryid %in% pids][
+  t <- demo_data[demo_data$primaryid %in% pids][
     , age_in_years := round(age_in_days / 365)
   ][
     t,
     on = "primaryid"
   ]
-  t <- temp_demo_supp[order(-rpsr_cod)][
+  t <- demo_supp_data[order(-rpsr_cod)][
     , .(rpsr_cod = paste0(rpsr_cod, collapse = "; ")),
     by = "primaryid"
   ][
@@ -109,7 +112,7 @@ retrieve <- function(pids, file_name = "individual_cases",
     on = "primaryid"
   ]
   ## Outc
-  t <- temp_outc[order(-outc_cod)][
+  t <- outc_data[order(-outc_cod)][
     , .(outc_cod = paste0(outc_cod, collapse = "; ")),
     by = "primaryid"
   ][
@@ -118,17 +121,17 @@ retrieve <- function(pids, file_name = "individual_cases",
   ]
 
   ## Further Drug information
-  t_drug2 <- temp_drug[, .(substance = paste0(unique(substance), collapse = ",")),
+  t_drug2 <- drug_data[, .(substance = paste0(unique(substance), collapse = ",")),
     by = c("primaryid", "drug_seq", "role_cod")
   ]
-  t_drug2 <- merge(temp_drug_name[temp_drug_name$primaryid %in% pids],
+  t_drug2 <- merge(drug_name_data[drug_name_data$primaryid %in% pids],
     t_drug2,
     by = c("primaryid", "drug_seq"), all = TRUE
   )
-  t_drug2 <- temp_ther[t_drug2, on = c("primaryid", "drug_seq")]
-  t_drug2 <- temp_doses[t_drug2, on = c("primaryid", "drug_seq")]
-  t_drug2 <- temp_drug_supp[t_drug2, on = c("primaryid", "drug_seq")]
-  t_drug2 <- temp_indi[indi_pt != "product used for unknown indication"][
+  t_drug2 <- ther_data[t_drug2, on = c("primaryid", "drug_seq")]
+  t_drug2 <- doses_data[t_drug2, on = c("primaryid", "drug_seq")]
+  t_drug2 <- drug_supp_data[t_drug2, on = c("primaryid", "drug_seq")]
+  t_drug2 <- indi_data[indi_pt != "product used for unknown indication"][
     t_drug2,
     on = c("primaryid", "drug_seq")
   ]

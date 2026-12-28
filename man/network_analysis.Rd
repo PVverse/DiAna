@@ -15,11 +15,14 @@ network_analysis(
   labs_size = 1,
   min_frequency_term = 0.01,
   restriction = "none",
-  temp_reac = Reac,
-  temp_indi = Indi,
-  temp_drug = Drug,
+  reac_data = Reac,
+  indi_data = Indi,
+  drug_data = Drug,
   save_plot = !missing(file_name),
-  drug_role = c("PS", "SS", "I", "C")
+  drug_role = c("PS", "SS", "I", "C"),
+  temp_reac,
+  temp_indi,
+  temp_drug
 )
 }
 \arguments{
@@ -43,15 +46,17 @@ network_analysis(
 
 \item{restriction}{Deprecated: use \code{drug_role = c("PS", "SS")} instead of \code{restriction = "suspects"}.}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_indi}{Indi dataset. Can be set to sample_Indi for testing}
+\item{indi_data}{Indi dataset. Can be set to sample_Indi for testing}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
 \item{save_plot}{Whether the plot should also be saved as a TIFF file, \code{file_name}. Defaults to \code{TRUE} only if \code{file_name} is supplied.}
 
 \item{drug_role}{Only used for substances. Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). By default, all of them.}
+
+\item{temp_reac, temp_indi, temp_drug}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{reac_data}.}
 }
 \value{
 The network, as an igraph object, which can be drawn with \code{plot()}. If \code{save_plot = TRUE}, the visualization is also saved as a TIFF file.
@@ -68,7 +73,7 @@ Install it from CRAN with \code{install.packages("IsingFit")}.
 if (requireNamespace("IsingFit", quietly = TRUE)) {
   net_plot <- network_analysis(
     pids = sample_Demo$primaryid,
-    entity = "reaction", temp_reac = sample_Reac,
+    entity = "reaction", reac_data = sample_Reac,
     save_plot = FALSE
   )
   plot(net_plot)

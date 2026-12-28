@@ -3,9 +3,9 @@
 #' This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
-#' @param temp_drug Data table containing drug data (default is Drug).
-#' @param temp_reac Data table containing reaction data (default is Reac).
-#' @param temp_ther Data table containing therapy and temporal data (default is Ther).
+#' @param drug_data Data table containing drug data (default is Drug).
+#' @param reac_data Data table containing reaction data (default is Reac).
+#' @param ther_data Data table containing therapy and temporal data (default is Ther).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
 #' @param drug_level The desired drug level for analysis (default is "substance").
 #' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude probable duplicates according to one of the deduplication algorithms (rule-based, less reliable than probabilistic models: see [sample_Demo]). An empty vector (e.g. from a filter that matched no reports) gives an error.
@@ -13,6 +13,7 @@
 #' @param max_TTO The maximum time to onset considered in the analysis, in days (default is 365).
 #' @param test The two-sample goodness of fit test to apply for TTO analysis. Choices are AD (Anderson-Darling test - default) and KS (Kolmogorov-Smirnov test).
 #' @param drug_role Roles of the drugs to consider, for the cases and the other reports of the drug: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`, always used for the other reports of the event.
+#' @param temp_drug,temp_reac,temp_ther Deprecated: use the arguments ending in `_data`, e.g. `drug_data`.
 #'
 #' @return A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'   `D_event` and `p_event` compare the cases with the other reports of the event, `D_drug` and `p_drug` with the other reports of the drug.
@@ -49,8 +50,8 @@
 #'     "acne",
 #'     "skin haemorrhage"
 #'   )),
-#'   temp_drug = sample_Drug, temp_reac = sample_Reac,
-#'   temp_ther = sample_Ther
+#'   drug_data = sample_Drug, reac_data = sample_Reac,
+#'   ther_data = sample_Ther
 #' )
 #'
 #' @seealso
@@ -64,42 +65,44 @@
 #' @export
 time_to_onset_analysis <- function(
   drug_selected, reac_selected,
-  temp_drug = Drug, temp_reac = Reac,
-  temp_ther = Ther,
+  drug_data = Drug, reac_data = Reac,
+  ther_data = Ther,
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
   minimum_cases = 3,
   max_TTO = 365,
   test = "AD",
-  drug_role = c("PS", "SS", "I")
+  drug_role = c("PS", "SS", "I"),
+  temp_drug, temp_reac, temp_ther
 ) {
+  use_renamed_arguments()
   check_option(test, c("AD", "KS"), "test")
-  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_ther"))
+  check_workspace_defaults(c("drug_data", "reac_data", "ther_data"))
   restricted <- is_restricted(restriction)
-  all_drugs <- temp_drug
-  temp_drug <- select_drug_role(temp_drug, drug_role)
+  all_drugs <- drug_data
+  drug_data <- select_drug_role(drug_data, drug_role)
 
   # reformat drug and reac input
   drug_selected <- format_input_disproportionality(drug_selected)
   reac_selected <- format_input_disproportionality(reac_selected)
 
   # print warning if any drug or reaction selected was not found
-  check_terms_found(drug_selected, unique(temp_drug[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
-  check_terms_found(reac_selected, unique(temp_reac[[meddra_level]]), "events")
+  check_terms_found(drug_selected, unique(drug_data[[drug_level]]), paste("drugs with role", paste(drug_role, collapse = ", ")))
+  check_terms_found(reac_selected, unique(reac_data[[meddra_level]]), "events")
   if (restricted) {
-    temp_drug <- temp_drug[temp_drug$primaryid %in% restriction] %>% droplevels()
-    temp_reac <- temp_reac[temp_reac$primaryid %in% restriction] %>% droplevels()
+    drug_data <- drug_data[drug_data$primaryid %in% restriction] %>% droplevels()
+    reac_data <- reac_data[reac_data$primaryid %in% restriction] %>% droplevels()
   }
   ##
-  temp_ther <- temp_ther[, .(primaryid, drug_seq, time_to_onset)][
+  ther_data <- ther_data[, .(primaryid, drug_seq, time_to_onset)][
     !is.na(time_to_onset) & time_to_onset >= 0 & time_to_onset <= max_TTO
   ]
 
   # TTO of each report for the other reports of the event: each suspected or
   # interacting drug takes its longest TTO (from first exposure), and the
   # report takes the shortest of these (the drug started last)
-  tto_report <- temp_ther[
+  tto_report <- ther_data[
     all_drugs[role_cod %in% c("PS", "SS", "I"), c("primaryid", "drug_seq", drug_level), with = FALSE],
     on = c("primaryid", "drug_seq"), nomatch = NULL
   ][
@@ -112,7 +115,7 @@ time_to_onset_analysis <- function(
 
   if (meddra_level != "pt") {
     check_workspace_object("MedDRA")
-    temp_reac <- MedDRA[, c(meddra_level, "pt"), with = FALSE][temp_reac, on = "pt"]
+    reac_data <- MedDRA[, c(meddra_level, "pt"), with = FALSE][reac_data, on = "pt"]
   }
 
   # consider reac groupings
@@ -121,7 +124,7 @@ time_to_onset_analysis <- function(
     meddra_level = unlist(reac_selected)
   )
   colnames(df_custom) <- c("custom", meddra_level)
-  temp_reac <- df_custom[temp_reac, on = meddra_level, allow.cartesian = TRUE]
+  reac_data <- df_custom[reac_data, on = meddra_level, allow.cartesian = TRUE]
   reac_selected <- names(reac_selected)
 
   # consider drug groupings
@@ -130,30 +133,30 @@ time_to_onset_analysis <- function(
     substance = unlist(drug_selected)
   )
   colnames(df_custom) <- c("custom", drug_level)
-  temp_drug <- df_custom[temp_drug, on = drug_level, allow.cartesian = TRUE]
+  drug_data <- df_custom[drug_data, on = drug_level, allow.cartesian = TRUE]
   drug_selected <- names(drug_selected)
 
-  temp_drug <- temp_ther[
-    temp_drug[, c("primaryid", "custom", "drug_seq")],
+  drug_data <- ther_data[
+    drug_data[, c("primaryid", "custom", "drug_seq")],
     on = c("primaryid", "drug_seq")
   ][
     !is.na(time_to_onset)
   ]
-  temp_reac <- tto_report[
-    temp_reac[, c("primaryid", "custom"), with = FALSE],
+  reac_data <- tto_report[
+    reac_data[, c("primaryid", "custom"), with = FALSE],
     on = "primaryid"
   ][
     # the cases do not need a suspected or interacting drug
-    !is.na(time_to_onset) | primaryid %in% temp_drug$primaryid
+    !is.na(time_to_onset) | primaryid %in% drug_data$primaryid
   ]
 
   #
-  temp_drug <- temp_drug[, c("custom", "primaryid", "time_to_onset"), with = FALSE] %>% dplyr::distinct()
-  temp_drug <- temp_drug[, .(time_to_onset = max(time_to_onset)), by = c("custom", "primaryid")]
-  temp_reac <- temp_reac[, c("custom", "primaryid", "time_to_onset"), with = FALSE] %>% dplyr::distinct()
-  temp_reac <- temp_reac[, .(time_to_onset = min(time_to_onset)), by = c("custom", "primaryid")]
-  temp_drug1 <- temp_drug[custom %in% drug_selected][, .(primaryid_substance = list(primaryid), ttos = list(time_to_onset)), by = "custom"]
-  temp_reac1 <- temp_reac[custom %in% reac_selected][, .(primaryid_event = list(primaryid), ttos = list(time_to_onset)), by = "custom"]
+  drug_data <- drug_data[, c("custom", "primaryid", "time_to_onset"), with = FALSE] %>% dplyr::distinct()
+  drug_data <- drug_data[, .(time_to_onset = max(time_to_onset)), by = c("custom", "primaryid")]
+  reac_data <- reac_data[, c("custom", "primaryid", "time_to_onset"), with = FALSE] %>% dplyr::distinct()
+  reac_data <- reac_data[, .(time_to_onset = min(time_to_onset)), by = c("custom", "primaryid")]
+  temp_drug1 <- drug_data[custom %in% drug_selected][, .(primaryid_substance = list(primaryid), ttos = list(time_to_onset)), by = "custom"]
+  temp_reac1 <- reac_data[custom %in% reac_selected][, .(primaryid_event = list(primaryid), ttos = list(time_to_onset)), by = "custom"]
   colnames(temp_reac1) <- c("event", "primaryid_event", "ttos_event")
   colnames(temp_drug1) <- c("substance", "primaryid_substance", "ttos_drug")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
@@ -247,8 +250,8 @@ time_to_onset_analysis <- function(
 #'     "acne",
 #'     "skin haemorrhage"
 #'   )),
-#'   temp_drug = sample_Drug, temp_reac = sample_Reac,
-#'   temp_ther = sample_Ther
+#'   drug_data = sample_Drug, reac_data = sample_Reac,
+#'   ther_data = sample_Ther
 #' )
 #' plot_KS(df, RG = "event")
 #'
@@ -320,8 +323,8 @@ plot_KS <- function(results_tto_analysis, RG = "drug") {
 #'     "acne",
 #'     "skin haemorrhage"
 #'   )),
-#'   temp_drug = sample_Drug, temp_reac = sample_Reac,
-#'   temp_ther = sample_Ther
+#'   drug_data = sample_Drug, reac_data = sample_Reac,
+#'   ther_data = sample_Ther
 #' )
 #' render_tto(df)
 #'
