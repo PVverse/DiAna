@@ -261,7 +261,7 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     gt_table <- rbind(c("N", nrow(temp), ""), gt_table)
     # save it to the excel
     if (save_in_excel) {
-      writexl::write_xlsx(gt_table, file_name)
+      writexl::write_xlsx(gt_table, xlsx_path(file_name))
     }
   } else {
     # descriptives cases and non-cases
@@ -306,7 +306,7 @@ descriptive <- function(pids_cases, RG = NULL, drug = NULL,
     gt_table <- rbind(c("N", sum(temp$Group == "Cases"), "", sum(temp$Group == "Non-Cases"), "", "", ""), gt_table)
     # save it to the excel
     if (save_in_excel) {
-      writexl::write_xlsx(gt_table, file_name)
+      writexl::write_xlsx(gt_table, xlsx_path(file_name))
     }
   }
   return(gt_table)

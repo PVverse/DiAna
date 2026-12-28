@@ -138,9 +138,9 @@ retrieve <- function(pids, file_name = "individual_cases",
     dplyr::select(-c(dose_amt, dose_unit, dose_freq, drug_seq, cum_dose_unit, cum_dose_chr))
   if (save_in_excel) {
     ## Save the database with general information
-    writexl::write_xlsx(t, paste0(file_name, ".xlsx"))
+    writexl::write_xlsx(t, xlsx_path(file_name))
     ## Save the database with further drug information
-    writexl::write_xlsx(t_drug2, paste0(file_name, "_drug.xlsx"))
+    writexl::write_xlsx(t_drug2, xlsx_path(file_name, "_drug"))
   }
   return(list(general_info = t, drug_info = t_drug2))
 }

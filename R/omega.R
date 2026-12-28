@@ -55,7 +55,7 @@
 #'   for case-series review. Default `FALSE`.
 #' @param save_in_excel Logical. If `TRUE`, writes the results to an Excel
 #'   file (requires the 'writexl' package). Default `FALSE`.
-#' @param file_name Name of the Excel file (without extension). Only used if
+#' @param file_name Name of the Excel file. Only used if
 #'   `save_in_excel = TRUE`.
 #' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #' @param drug_role Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to `c("PS", "SS", "I")`. Reports with the drug in another role still count in the total, as reports without the drug.
@@ -233,7 +233,7 @@ omega_analysis <- function(drug1_selected,
       stop("Package 'writexl' is required to save results in Excel.", call. = FALSE)
     }
     to_write <- res[, !vapply(res, is.list, logical(1)), with = FALSE]
-    writexl::write_xlsx(to_write, paste0(file_name, ".xlsx"))
+    writexl::write_xlsx(to_write, xlsx_path(file_name))
   }
 
   res[]

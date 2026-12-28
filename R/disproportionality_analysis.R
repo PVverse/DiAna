@@ -194,7 +194,7 @@ disproportionality_analysis <- function(
   if (save_in_excel) {
     # lists of primaryids (store_pids = TRUE) cannot be written to Excel
     to_write <- results[, !vapply(results, is.list, logical(1)), with = FALSE]
-    writexl::write_xlsx(to_write, paste0(sub("\\.xlsx$", "", file_name), ".xlsx"))
+    writexl::write_xlsx(to_write, xlsx_path(file_name))
   }
   return(results[])
 }

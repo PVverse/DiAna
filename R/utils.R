@@ -487,3 +487,9 @@ select_drug_role <- function(temp_drug, drug_role) {
   }
   selected
 }
+
+#' Path of an Excel file, given with or without the extension
+#' @noRd
+xlsx_path <- function(file_name, suffix = "") {
+  paste0(sub("\\.xlsx$", "", file_name), suffix, ".xlsx")
+}

@@ -53,7 +53,7 @@ for case-series review. Default \code{FALSE}.}
 \item{save_in_excel}{Logical. If \code{TRUE}, writes the results to an Excel
 file (requires the 'writexl' package). Default \code{FALSE}.}
 
-\item{file_name}{Name of the Excel file (without extension). Only used if
+\item{file_name}{Name of the Excel file. Only used if
 \code{save_in_excel = TRUE}.}
 
 \item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}

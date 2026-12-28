@@ -205,7 +205,7 @@ hierarchical_rates <- function(pids_cases, entity = "reaction", file_name = past
     ]
   }
   if (save_in_excel) {
-    writexl::write_xlsx(temp, file_name)
+    writexl::write_xlsx(temp, xlsx_path(file_name))
   }
   temp
 }
