@@ -15,7 +15,7 @@
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
 #' @param drug_level The desired drug level for analysis (default is "substance").
-#' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude duplicates according to one of the deduplication algorithms. An empty vector (e.g. from a filter that matched no reports) gives an error.
+#' @param restriction Primary IDs to consider for analysis (default is "none", which includes the entire population). If set to Demo\[!RB_duplicates_only_susp\]$primaryid, for example, allows to exclude probable duplicates according to one of the deduplication algorithms (rule-based, less reliable than probabilistic models: see [sample_Demo]). An empty vector (e.g. from a filter that matched no reports) gives an error.
 #' @param minimum_cases Threshold of minimum cases for identifying a signal (default is 3).
 #' @param log2_threshold Threshold for defining the significance of the lower limit of the Information Component (default is 0).
 #' @param multiple_comparison Logical specifying whether to perform Bonferroni correction for multiple testing on the ROR. Default to TRUE. Particularly important when running the disproportionality on many combinations.

@@ -38,5 +38,5 @@ utils::globalVariables(c(
   "Doses", "IC_signal", "ROR_signal", "nested",
   "NB", "SMQ_1", "SMQ_2", "SMQ_3", "SMQ_4", "SMQ_5",
   "num_Substances", "Analysis", "Expected", "IC (95% CI)", "Observed", "Substances",
-  "expected", "Seriousness_recorded", "size_of_point"
+  "expected", "Seriousness_recorded", "size_of_point", "event"
 ))

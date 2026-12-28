@@ -245,6 +245,16 @@ DiAna **removes** a report when it is clearly superseded or unusable, and only
   compared, because they do not say which drug was taken: reports are matched on
   the rest. Both flags need identical values, so duplicates with a typing error or a
   missing field in one copy are not found.
+- **The duplicate flags are not probabilistic**, and are less reliable than a
+  probabilistic model such as vigiMatch
+  ([Norén et al. 2007](https://doi.org/10.1007/s10618-006-0052-8)). vigiMatch gives
+  a score to each pair of reports: matches on rare values weigh more, small
+  differences are tolerated, and missing fields count neither for nor against. It
+  has found duplicates missed by rule-based methods
+  ([Tregunno et al. 2014](https://doi.org/10.1007/s40264-014-0146-y)). DiAna's flags
+  only say whether the compared fields are identical, and two missing values count
+  as identical. Use them for sensitivity analyses, next to the results on all the
+  reports, and not as proof that a report is a duplicate.
 
 ## The tables you work with
 

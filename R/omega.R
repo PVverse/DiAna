@@ -43,7 +43,8 @@
 #'   `DiAna::sample_Reac` for testing.
 #' @param restriction Primary IDs to consider (default `"none"`, the entire
 #'   population). For example `Demo[!RB_duplicates_only_susp]$primaryid`
-#'   excludes duplicates according to one of DiAna's deduplication algorithms.
+#'   excludes probable duplicates according to one of DiAna's deduplication
+#'   algorithms (rule-based, less reliable than probabilistic models: see [sample_Demo]).
 #' @param minimum_cases Minimum number of cases (`n111`) to flag a signal
 #'   (default 3). With alpha = 0.5, credibility interval 0.95 and the Gamma interval, fewer than 3
 #'   cases cannot produce `omega_lower > 0` anyway.
