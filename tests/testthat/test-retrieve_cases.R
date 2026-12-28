@@ -1,12 +1,12 @@
 test_that("Retrieve cases works", {
   expect_equal(retrieve(
     pids = unique(sample_Drug[substance == "adalimumab"]$primaryid),
-    temp_reac = sample_Reac, temp_drug = sample_Drug,
-    temp_outc = sample_Outc, temp_demo = sample_Demo,
-    temp_demo_supp = sample_Demo_Supp, temp_ther = sample_Ther,
-    temp_doses = sample_Doses, temp_indi = sample_Indi,
-    temp_drug_name = sample_Drug_Name,
-    temp_drug_supp = sample_Drug_Supp,
+    reac_data = sample_Reac, drug_data = sample_Drug,
+    outc_data = sample_Outc, demo_data = sample_Demo,
+    demo_supp_data = sample_Demo_Supp, ther_data = sample_Ther,
+    doses_data = sample_Doses, indi_data = sample_Indi,
+    drug_name_data = sample_Drug_Name,
+    drug_supp_data = sample_Drug_Supp,
     save_in_excel = FALSE
   )$drug_info$dose, c(
     "  ", "  ", "  ", "  ", "  ", "  ", "  ", "  ", "  ", "  ",
@@ -40,13 +40,13 @@ test_that("Retrieve cases works with MedDRA and ATC tables", {
   )
   res <- retrieve(
     pids = pids,
-    temp_reac = sample_Reac, temp_drug = sample_Drug,
-    temp_outc = sample_Outc, temp_demo = sample_Demo,
-    temp_demo_supp = sample_Demo_Supp, temp_ther = sample_Ther,
-    temp_doses = sample_Doses, temp_indi = sample_Indi,
-    temp_drug_name = sample_Drug_Name,
-    temp_drug_supp = sample_Drug_Supp,
-    temp_meddra = fake_meddra, temp_atc = fake_atc,
+    reac_data = sample_Reac, drug_data = sample_Drug,
+    outc_data = sample_Outc, demo_data = sample_Demo,
+    demo_supp_data = sample_Demo_Supp, ther_data = sample_Ther,
+    doses_data = sample_Doses, indi_data = sample_Indi,
+    drug_name_data = sample_Drug_Name,
+    drug_supp_data = sample_Drug_Supp,
+    meddra_data = fake_meddra, atc_data = fake_atc,
     save_in_excel = FALSE
   )
   expect_equal(nrow(res$general_info), length(pids))

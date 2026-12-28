@@ -7,15 +7,19 @@
 time_to_onset_analysis(
   drug_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
-  temp_ther = Ther,
+  drug_data = Drug,
+  reac_data = Reac,
+  ther_data = Ther,
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
   minimum_cases = 3,
   max_TTO = 365,
-  test = "AD"
+  test = "AD",
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_ther
 )
 }
 \arguments{
@@ -23,11 +27,11 @@ time_to_onset_analysis(
 
 \item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together).}
 
-\item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (\code{role_cod} in \code{PS}, \code{SS} and \code{I}); to use only these drugs for the cases and the other reports of the drug too, set it to Drug[role_cod \%in\% c("PS","SS","I")].}
+\item{drug_data}{Data table containing drug data (default is Drug).}
 
-\item{temp_reac}{Data table containing reaction data (default is Reac).}
+\item{reac_data}{Data table containing reaction data (default is Reac).}
 
-\item{temp_ther}{Data table containing therapy and temporal data (default is Ther).}
+\item{ther_data}{Data table containing therapy and temporal data (default is Ther).}
 
 \item{meddra_level}{The desired MedDRA level for analysis (default is "pt").}
 
@@ -40,6 +44,10 @@ time_to_onset_analysis(
 \item{max_TTO}{The maximum time to onset considered in the analysis, in days (default is 365).}
 
 \item{test}{The two-sample goodness of fit test to apply for TTO analysis. Choices are AD (Anderson-Darling test - default) and KS (Kolmogorov-Smirnov test).}
+
+\item{drug_role}{Roles of the drugs to consider, for the cases and the other reports of the drug: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}, always used for the other reports of the event.}
+
+\item{temp_drug, temp_reac, temp_ther}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A data.table containing results of the time-to-onset analysis, including drug-event associations, test statistics, and p-values, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events).
@@ -81,8 +89,8 @@ df <- time_to_onset_analysis(
     "acne",
     "skin haemorrhage"
   )),
-  temp_drug = sample_Drug, temp_reac = sample_Reac,
-  temp_ther = sample_Ther
+  drug_data = sample_Drug, reac_data = sample_Reac,
+  ther_data = sample_Ther
 )
 
 }

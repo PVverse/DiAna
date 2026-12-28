@@ -16,12 +16,18 @@ descriptive(
   list_pids = list(),
   method = "independence_test",
   outcome = c("each", "most_severe"),
-  temp_demo = Demo,
-  temp_drug = Drug,
-  temp_reac = Reac,
-  temp_indi = Indi,
-  temp_outc = Outc,
-  temp_ther = Ther
+  demo_data = Demo,
+  drug_data = Drug,
+  reac_data = Reac,
+  indi_data = Indi,
+  outc_data = Outc,
+  ther_data = Ther,
+  temp_demo,
+  temp_drug,
+  temp_reac,
+  temp_indi,
+  temp_outc,
+  temp_ther
 )
 }
 \arguments{
@@ -35,7 +41,7 @@ descriptive(
 
 \item{file_name}{The name of the Excel file to save the results. Default is "Descriptives.xlsx". It only works if save_in_excel is TRUE.}
 
-\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{temp_demo}, including ones created by the user.}
+\item{vars}{A character vector of variable names to include in the analysis. Besides the default ones, it can include other columns of \code{demo_data}, including ones created by the user.}
 
 \item{list_pids}{A named list of vectors with primary IDs for custom groups whose distribution should be described, with or without a reference group. The names are the labels of the groups. Default is an empty list.}
 
@@ -53,17 +59,19 @@ outcome, in the order listed above.
 }
 See the section "Outcomes" for the denominator.}
 
-\item{temp_demo}{Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing}
+\item{demo_data}{Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_indi}{Indi dataset. Can be set to sample_Indi for testing}
+\item{indi_data}{Indi dataset. Can be set to sample_Indi for testing}
 
-\item{temp_outc}{Outc dataset. Can be set to sample_Outc for testing}
+\item{outc_data}{Outc dataset. Can be set to sample_Outc for testing}
 
-\item{temp_ther}{Ther dataset. Can be set to sample_Ther for testing}
+\item{ther_data}{Ther dataset. Can be set to sample_Ther for testing}
+
+\item{temp_demo, temp_drug, temp_reac, temp_indi, temp_outc, temp_ther}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{demo_data}.}
 }
 \value{
 The descriptive statistics as a table (a tibble), with counts and
@@ -80,15 +88,18 @@ save the results to an Excel file.
 A FAERS report records seriousness outcomes only when the reporter
 provides them. A report without any recorded outcome is \strong{not} known to be
 non-serious: the information is simply missing, and nothing can be said
-about the seriousness of that report. For this reason:
-\itemize{
-\item the row "Seriousness recorded" gives the number and percentage of
-reports, among all reports, that record at least one outcome;
-\item the percentages of the outcome rows use as denominator only the
-reports with at least one recorded outcome. Reports without any
-recorded outcome are excluded from that denominator, not counted as
-non-serious.
+about the seriousness of that report. For this reason, the percentages of
+the outcomes use as denominator only the reports with at least one recorded
+outcome. The others are given in the rows "Unknown".
 }
+
+\section{Reporters}{
+
+If \code{demo_data} has several rows per report, one for each reporter (e.g. in
+VigiBase), each type of reporter counts once per report. The percentages of
+\code{Reporter}, given at the end of the table, are out of the reports with a
+known reporter, so they can add up to more than 100\%. Its p-value compares
+the reporters. The other variables count each report once, from its first row.
 }
 
 \section{Tests}{
@@ -111,17 +122,17 @@ RG <- unique(sample_Demo[sex == "F"]$primaryid)
 # Generate descriptive statistics for cases
 descriptive(
   pids_cases = pids_cases,
-  temp_demo = sample_Demo, temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_indi = sample_Indi,
-  temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug,
+  reac_data = sample_Reac, indi_data = sample_Indi,
+  outc_data = sample_Outc, ther_data = sample_Ther
 )
 
 # Generate descriptive statistics for cases and non-cases,
 # describing only the most severe outcome of each report
 descriptive(
   pids_cases = pids_cases, RG = RG, outcome = "most_severe",
-  temp_demo = sample_Demo, temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_indi = sample_Indi,
-  temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug,
+  reac_data = sample_Reac, indi_data = sample_Indi,
+  outc_data = sample_Outc, ther_data = sample_Ther
 )
 }

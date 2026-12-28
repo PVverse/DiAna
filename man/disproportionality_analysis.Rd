@@ -7,8 +7,8 @@
 disproportionality_analysis(
   drug_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
+  drug_data = Drug,
+  reac_data = Reac,
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -20,8 +20,11 @@ disproportionality_analysis(
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
   ror_method = "woolf",
-  temp_demo = Demo,
-  drug_role = c("PS", "SS", "I")
+  demo_data = Demo,
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_demo
 )
 }
 \arguments{
@@ -29,9 +32,9 @@ disproportionality_analysis(
 
 \item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together).}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
 \item{meddra_level}{The desired MedDRA level for analysis (default is "pt").}
 
@@ -55,9 +58,11 @@ disproportionality_analysis(
 
 \item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
 
-\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
+\item{demo_data}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
 
 \item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
+
+\item{temp_drug, temp_reac, temp_demo}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events). \code{Bonferroni} is \code{TRUE} if the ROR is still significant after the correction for multiple testing (\code{ROR_lower} above 1 and \code{p_value_bonferroni} below 0.05).
@@ -116,8 +121,8 @@ distribution, are calculated by \code{\link[pvda:ic]{pvda::ic()}}.
 disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "overdose",
-  temp_drug = sample_Drug,
-  temp_reac = sample_Reac, temp_demo = sample_Demo
+  drug_data = sample_Drug,
+  reac_data = sample_Reac, demo_data = sample_Demo
 )
 }
 \seealso{

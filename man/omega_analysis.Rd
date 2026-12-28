@@ -8,16 +8,19 @@ omega_analysis(
   drug1_selected,
   drug2_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
+  drug_data = Drug,
+  reac_data = Reac,
   restriction = "none",
   minimum_cases = 3,
   log2_threshold = 0,
   store_pids = FALSE,
   save_in_excel = FALSE,
   file_name = "omega_results",
-  temp_demo = Demo,
-  drug_role = c("PS", "SS", "I")
+  demo_data = Demo,
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_demo
 )
 }
 \arguments{
@@ -28,10 +31,10 @@ whose elements are character vectors of terms to collapse into one group.}
 
 \item{reac_selected}{Adverse event(s), same format as \code{drug1_selected}.}
 
-\item{temp_drug}{Drug dataset (default \code{Drug}, as created by
+\item{drug_data}{Drug dataset (default \code{Drug}, as created by
 \code{DiAna::import("DRUG")}). Can be set to \code{DiAna::sample_Drug} for testing.}
 
-\item{temp_reac}{Reac dataset (default \code{Reac}). Can be set to
+\item{reac_data}{Reac dataset (default \code{Reac}). Can be set to
 \code{DiAna::sample_Reac} for testing.}
 
 \item{restriction}{Primary IDs to consider (default \code{"none"}, the entire
@@ -53,12 +56,14 @@ for case-series review. Default \code{FALSE}.}
 \item{save_in_excel}{Logical. If \code{TRUE}, writes the results to an Excel
 file (requires the 'writexl' package). Default \code{FALSE}.}
 
-\item{file_name}{Name of the Excel file (without extension). Only used if
+\item{file_name}{Name of the Excel file. Only used if
 \code{save_in_excel = TRUE}.}
 
-\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
+\item{demo_data}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
 
 \item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
+
+\item{temp_drug, temp_reac, temp_demo}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A \code{data.table} with one row per drug1-drug2-event combination:
@@ -78,7 +83,7 @@ Install it from CRAN with \code{install.packages("PVomega")}.
 \subsection{Report universe}{
 
 The total number of reports (\code{n...}) is the number of distinct
-\code{primaryid} in \code{temp_demo}, intersected with \code{restriction} when supplied.
+\code{primaryid} in \code{demo_data}, intersected with \code{restriction} when supplied.
 All drug and event report sets are intersected with this universe, so every
 count refers to the same population.
 When both orderings of a drug pair occur (e.g. A-B and B-A), only the first is kept.
@@ -111,8 +116,8 @@ if (requireNamespace("PVomega", quietly = TRUE)) {
     drug1_selected = "paracetamol",
     drug2_selected = "ibuprofen",
     reac_selected = "overdose",
-    temp_drug = sample_Drug,
-    temp_reac = sample_Reac, temp_demo = sample_Demo
+    drug_data = sample_Drug,
+    reac_data = sample_Reac, demo_data = sample_Demo
   )
 }
 }

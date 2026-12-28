@@ -1,8 +1,8 @@
 test_that("Reporting_rate works for reactions", {
   expect_equal(
     head(as.character(reporting_rates(sample_Drug[substance == "adalimumab"]$primaryid,
-      temp_reac = sample_Reac, temp_drug = sample_Drug,
-      temp_indi = sample_Indi
+      reac_data = sample_Reac, drug_data = sample_Drug,
+      indi_data = sample_Indi
     )$pt)),
     c(
       "drug ineffective", "nausea", "rheumatoid arthritis",
@@ -17,8 +17,8 @@ test_that("Reporting_rate works for indications", {
     head(as.character(reporting_rates(sample_Drug[substance == "adalimumab"]$primaryid,
       "indication",
       drug_indi = "adalimumab",
-      temp_reac = sample_Reac, temp_drug = sample_Drug,
-      temp_indi = sample_Indi
+      reac_data = sample_Reac, drug_data = sample_Drug,
+      indi_data = sample_Indi
     )$pt)),
     c(
       "rheumatoid arthritis", "crohn's disease", "psoriatic arthropathy",
@@ -31,8 +31,8 @@ test_that("Reporting_rate works for drugs", {
   expect_equal(
     head(as.character(reporting_rates(sample_Drug[substance == "adalimumab"]$primaryid,
       "substance",
-      temp_reac = sample_Reac, temp_drug = sample_Drug,
-      temp_indi = sample_Indi
+      reac_data = sample_Reac, drug_data = sample_Drug,
+      indi_data = sample_Indi
     )$substance)),
     c(
       "adalimumab", "methotrexate", "prednisone", "etanercept", "vitamin b9",
@@ -57,12 +57,12 @@ fake_atc[, `:=`(
 test_that("reporting_rates() uses a MedDRA passed in or loaded, without reading the file", {
   local_mocked_bindings(import_MedDRA = function(...) stop("MedDRA file read"))
   pids <- unique(sample_Drug[substance == "paracetamol"]$primaryid)
-  res <- reporting_rates(pids, "reaction", "soc", temp_reac = sample_Reac, temp_meddra = fake_meddra)
+  res <- reporting_rates(pids, "reaction", "soc", reac_data = sample_Reac, meddra_data = fake_meddra)
   expect_setequal(res$soc, c("soc a-l", "soc m-z"))
 
   assign("MedDRA", fake_meddra, envir = globalenv())
   on.exit(rm("MedDRA", envir = globalenv()), add = TRUE)
-  expect_equal(reporting_rates(pids, "reaction", "soc", temp_reac = sample_Reac), res)
+  expect_equal(reporting_rates(pids, "reaction", "soc", reac_data = sample_Reac), res)
 })
 
 test_that("reporting_rates() reads MedDRA from file only when it is not available", {
@@ -72,7 +72,7 @@ test_that("reporting_rates() reads MedDRA from file only when it is not availabl
     read <<- read + 1
     fake_meddra
   })
-  reporting_rates(sample_Demo$primaryid, "reaction", "hlgt", temp_reac = sample_Reac)
+  reporting_rates(sample_Demo$primaryid, "reaction", "hlgt", reac_data = sample_Reac)
   expect_equal(read, 1)
 })
 
@@ -90,8 +90,8 @@ test_that("hierarchical_rates() reads each dictionary at most once and accepts c
     }
   )
   pids <- sample_Demo$primaryid
-  reac <- hierarchical_rates(pids, "reaction", temp_reac = sample_Reac)
-  subst <- hierarchical_rates(pids, "substance", temp_drug = sample_Drug)
+  reac <- hierarchical_rates(pids, "reaction", reac_data = sample_Reac)
+  subst <- hierarchical_rates(pids, "substance", drug_data = sample_Drug)
   expect_equal(read, c(MedDRA = 1, ATC = 1))
   expect_named(reac, c("label_soc", "label_hlgt", "label_hlt", "label_pt"))
   expect_named(subst, c("label_Class1", "label_Class2", "label_Class3", "label_Class4", "label_substance"))

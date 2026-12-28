@@ -1,6 +1,6 @@
 sample_tables <- list(
-  temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-  temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther
+  demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+  indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther
 )
 outcome_labels <- c(
   "Death", "Life threatening", "Disability", "Required intervention",
@@ -12,8 +12,8 @@ row_of <- function(tab, label) as.data.frame(tab)[as.data.frame(tab)[[1]] == lab
 test_that("Descriptive function warns", {
   expect_warning(descriptive(
     pids_cases = sample_Drug[substance == "adalimumab"]$primaryid,
-    temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-    temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+    demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+    indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
     save_in_excel = FALSE
   ))
 })
@@ -21,21 +21,20 @@ test_that("Descriptive function works with cases", {
   expect_equal(
     descriptive(
       pids_cases = sample_Drug[substance == "adalimumab"]$primaryid,
-      temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+      demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+      indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
       save_in_excel = FALSE, drug = "adalimumab"
     )$N_cases,
     c(
-      "45", NA, "29", "11", "5", NA, "4", "20", "21", NA, "25", "3",
-      "3", "11", "3", NA, "0", "0", "0", "0", "3", "4", "11", "1",
-      "0", "0", "0", "26", "21", "10", "11", NA, "1", "1", "1", "3",
-      "1", "1", "1", "1", "35", NA, "37", "7", "0", "0", "1", "0",
-      "51 (42.00-57) [21.00-69]", "26", NA, "2", "1", "1", "1", "1",
-      "1", "1", "2", "1", "34", NA, "17", "13", "6", "4", "4", "1",
-      NA, "24", "7", "4", "3", "3", "2", "1", "1", "2 (1.00-4) [1.00-18]",
-      NA, "22", "7", "9", "7", NA, "1", "1", "1", "3", "1", "3", "1",
-      "6", "4", "4", "2", "4", "3", "4", "2", "4", "1", NA, "1", "0",
-      "3", "41", "62 (8.00-202) [1.00-882]", "34"
+      "45", NA, "29", "11", "5", NA, "4", "20", "21", NA, "0", "0", "0", "0",
+      "6", "12", "1", "26", NA, "1", "1", "1", "3", "1", "1", "1", "1", "35",
+      NA, "37", "7", "0", "0", "1", "0", "51 (42.00-57) [21.00-69]", "26",
+      NA, "2", "1", "1", "1", "1", "1", "1", "2", "1", "34", NA, "17", "13",
+      "6", "4", "4", "1", NA, "24", "7", "4", "3", "3", "2", "1", "1",
+      "2 (1.00-4) [1.00-18]", NA, "22", "7", "9", "7", NA, "1", "1", "1",
+      "3", "1", "3", "1", "6", "4", "4", "2", "4", "3", "4", "2", "4", "1",
+      NA, "1", "0", "3", "41", "62 (8.00-202) [1.00-882]", "34", "10", "24",
+      "11", "24", NA, "25", "3", "3", "11", "3"
     )
   )
 })
@@ -44,11 +43,11 @@ test_that("Descriptive function works with cases and RG", {
     descriptive(
       pids_cases = sample_Demo[sex == "M"]$primaryid,
       RG = sample_Demo[sex == "F"]$primaryid,
-      temp_demo = sample_Demo, temp_drug = sample_Drug, temp_reac = sample_Reac,
-      temp_indi = sample_Indi, temp_outc = sample_Outc, temp_ther = sample_Ther,
+      demo_data = sample_Demo, drug_data = sample_Drug, reac_data = sample_Reac,
+      indi_data = sample_Indi, outc_data = sample_Outc, ther_data = sample_Ther,
       save_in_excel = FALSE, drug = "adalimumab"
     )$N_controls[1:10],
-    c("538", NA, "538", "0", NA, "39", "244", "255", NA, "254")
+    c("538", NA, "538", "0", NA, "39", "244", "255", NA, "1")
   )
 })
 
@@ -58,20 +57,16 @@ test_that("Outcomes: reports without any outcome are excluded from the denominat
   outc <- unique(sample_Outc[primaryid %in% pids, .(primaryid, outc_cod)])
   n_recorded <- length(unique(outc$primaryid))
 
-  recorded <- row_of(tab, "Seriousness recorded")
-  expect_equal(as.numeric(recorded$N_cases), n_recorded)
-  expect_equal(as.numeric(recorded$`%_cases`), round(100 * n_recorded / length(pids), 2))
-
   death <- row_of(tab, "Death")
   n_death <- length(unique(outc[outc_cod == "DE"]$primaryid))
   expect_equal(as.numeric(death$N_cases), n_death)
   expect_equal(as.numeric(death$`%_cases`), round(100 * n_death / n_recorded, 2))
 
-  # no "Non Serious" category, and no "Unknown" rows inside the outcome block
-  expect_false("Non Serious" %in% as.data.frame(tab)[[1]])
+  # no "Non Serious" category: the reports without outcomes are "Unknown"
   labels <- as.data.frame(tab)[[1]]
-  block <- seq(which(labels == "Seriousness recorded"), max(which(labels %in% outcome_labels)))
-  expect_false("Unknown" %in% labels[block])
+  expect_false("Non Serious" %in% labels)
+  expect_equal(labels[which(labels == "Death") + 1], "Unknown")
+  expect_equal(as.numeric(tab$N_cases[which(labels == "Death") + 1]), length(pids) - n_recorded)
 })
 
 test_that("Outcomes: 'each' counts every outcome, 'most_severe' only the worst", {
@@ -82,17 +77,17 @@ test_that("Outcomes: 'each' counts every outcome, 'most_severe' only the worst",
     primaryid = pids[c(1, 1, 2)],
     outc_cod = factor(c("DE", "HO", "HO"), levels = levels(sample_Outc$outc_cod), ordered = TRUE)
   )
-  tables <- modifyList(sample_tables, list(temp_outc = outc))
+  tables <- modifyList(sample_tables, list(outc_data = outc))
   args <- list(pids_cases = pids, vars = "Outcome")
 
-  each <- suppressWarnings(do.call(descriptive, c(args, tables)))
-  expect_equal(row_of(each, "Seriousness recorded")$N_cases, "2")
+  expect_message(each <- suppressWarnings(do.call(descriptive, c(args, tables))), "several outcomes")
+  expect_equal(row_of(each, "Unknown")$N_cases, c("1", "1"))
   expect_equal(row_of(each, "Death")$N_cases, "1")
   expect_equal(row_of(each, "Death")$`%_cases`, "50.00")
   expect_equal(row_of(each, "Hospitalization")$N_cases, "2")
   expect_equal(row_of(each, "Hospitalization")$`%_cases`, "100.00")
 
-  worst <- suppressWarnings(do.call(descriptive, c(args, outcome = "most_severe", tables)))
+  expect_no_message(worst <- suppressWarnings(do.call(descriptive, c(args, outcome = "most_severe", tables))))
   expect_equal(row_of(worst, "Death")$N_cases, "1")
   expect_equal(row_of(worst, "Hospitalization")$N_cases, "1")
   expect_equal(row_of(worst, "Hospitalization")$`%_cases`, "50.00")
@@ -101,20 +96,10 @@ test_that("Outcomes: 'each' counts every outcome, 'most_severe' only the worst",
 test_that("descriptive() does not modify the tables it receives", {
   demo <- data.table::copy(sample_Demo)
   outc <- data.table::copy(sample_Outc)
-  tables <- modifyList(sample_tables, list(temp_demo = demo, temp_outc = outc))
+  tables <- modifyList(sample_tables, list(demo_data = demo, outc_data = outc))
   suppressWarnings(do.call(descriptive, c(list(pids_cases = sample_Demo$primaryid), tables)))
   expect_identical(demo, sample_Demo)
   expect_identical(outc, sample_Outc)
-})
-
-test_that("new_descriptive() is deprecated and gives the same table as descriptive()", {
-  pids <- unique(sample_Drug[substance == "adalimumab"]$primaryid)
-  expect_warning(
-    old <- new_descriptive(pids, drug = "adalimumab"),
-    "descriptive",
-    class = "deprecatedWarning"
-  )
-  expect_equal(old, do.call(descriptive, c(list(pids_cases = pids, drug = "adalimumab"), sample_tables)))
 })
 
 test_that("descriptive() describes list_pids with and without a reference group", {
@@ -147,7 +132,7 @@ test_that("descriptive() works if no report has a country or a reporter", {
   demo <- data.table::copy(sample_Demo)[1:60]
   demo[, `:=`(occr_country = NA, reporter_country = NA, occp_cod = NA)]
   tables <- sample_tables
-  tables$temp_demo <- demo
+  tables$demo_data <- demo
   alone <- suppressWarnings(do.call(descriptive, c(list(pids_cases = demo$primaryid), tables)))
   expect_equal(alone$N_cases[1], "60")
   expect_equal(row_of(alone, "country")$N_cases, "0")
@@ -167,4 +152,45 @@ test_that("descriptive() gives clear messages for wrong input", {
   expect_error(run(pids, RG = pids[1:5], vars = "sex"), "`RG` has no reports")
   # other columns of Demo can be described
   expect_no_error(run(pids, vars = c("sex", "rept_cod"), drug = "adalimumab"))
+})
+
+test_that("descriptive() counts each report once, and all its reporters", {
+  # the first report has a physician and a pharmacist
+  demo <- data.table::copy(sample_Demo[occp_cod == "MD"][1:3])
+  second <- data.table::copy(demo[1])[, occp_cod := factor("PH", levels = levels(demo$occp_cod))]
+  demo[2, wt_in_kgs := 0]
+  tables <- sample_tables
+  tables$demo_data <- rbind(demo, second)
+  run <- function(...) suppressWarnings(do.call(descriptive, c(list(...), tables)))
+  expect_message(res <- run(demo$primaryid, vars = c("Reporter", "sex", "wt_in_kgs")), "several reporters")
+  expect_equal(res$N_cases[1], "3")
+  expect_equal(row_of(res, "Physician")[["N_cases"]], "3")
+  expect_equal(row_of(res, "Physician")[["%_cases"]], "100.00")
+  expect_equal(row_of(res, "Pharmacist")[["N_cases"]], "1")
+  expect_equal(row_of(res, "Pharmacist")[["%_cases"]], "33.33")
+  # a weight of 0 is missing
+  weight <- which(res[[1]] == "wt_in_kgs")
+  expect_equal(res$N_cases[weight + 1], as.character(sum(is.na(demo$wt_in_kgs) | demo$wt_in_kgs == 0)))
+  res <- suppressMessages(run(demo$primaryid[1:2], RG = demo$primaryid[3], vars = "Reporter"))
+  expect_equal(c(res$N_cases[1], res$N_controls[1]), c("2", "1"))
+  expect_equal(row_of(res, "Pharmacist")[["%_cases"]], "50.00")
+  expect_equal(row_of(res, "Physician")[["%_controls"]], "100.00")
+  expect_equal(row_of(res, "Pharmacist")[["%_controls"]], "0.00")
+
+  # an unknown reporter counts only for the reports without a known one
+  tables$demo_data[4, occp_cod := NA]
+  expect_no_message(res <- run(demo$primaryid, vars = "Reporter"))
+  expect_false("Unknown" %in% res[[1]])
+})
+
+test_that("descriptive() corrects the p-values of all the variables together", {
+  pids <- sample_Demo[sex == "M"]$primaryid
+  res <- suppressWarnings(do.call(descriptive, c(
+    list(pids_cases = pids, RG = sample_Demo[sex == "F"]$primaryid, vars = c("wt_in_kgs", "Reporter")), sample_tables
+  )))
+  weight <- grep("wt_in_kgs", res[[1]])
+  expect_equal(res[["**p-value**"]][weight], "<0.001")
+  p <- as.numeric(res[["**p-value**"]][grep("Reporter", res[[1]])])
+  # Reporter has the largest p-value of the two: Holm leaves it as it is
+  expect_equal(as.numeric(res[["**q-value**"]][grep("Reporter", res[[1]])]), p, tolerance = 0.05)
 })

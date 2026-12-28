@@ -47,16 +47,6 @@ test_that("import() explains a missing FAERS_version", {
   expect_error(import("DRUG"), "`quarter` was not supplied.*FAERS_version")
 })
 
-test_that("retrieve_pregnancy_pids() uses its quarter argument and leaves the workspace alone", {
-  local_mocked_bindings(diana_root = function() fake_root)
-  before <- ls(globalenv())
-  expect_equal(
-    suppressWarnings(retrieve_pregnancy_pids(quarter = "99Q1"), classes = "deprecatedWarning")[1:4],
-    suppressWarnings(retrieve_pregnancy_pids(quarter = "sample"), classes = "deprecatedWarning")[1:4]
-  )
-  expect_equal(ls(globalenv()), before)
-})
-
 # dictionaries in the fake project
 dir.create(file.path(fake_root, "external_sources"), showWarnings = FALSE)
 fake_meddra_file <- data.frame(
@@ -128,24 +118,4 @@ test_that("import_MedDRA() and import_ATC() explain a missing file", {
   local_mocked_bindings(diana_root = function() empty_root)
   expect_error(import_MedDRA(), "MedDRA is not available")
   expect_error(import_ATC(), "ATC cannot be found")
-})
-
-test_that("new_descriptive() imports the tables of a quarter", {
-  local_mocked_bindings(diana_root = function() fake_root)
-  pids <- unique(sample_Drug[substance == "adalimumab"]$primaryid)
-  from_quarter <- suppressWarnings(new_descriptive(pids, drug = "adalimumab", database = "99Q1"))
-  from_sample <- suppressWarnings(new_descriptive(pids, drug = "adalimumab", database = "sample"))
-  expect_equal(from_quarter, from_sample)
-})
-
-test_that("new_descriptive(database = 'VigiBase') leaves out continents", {
-  vigibase_root <- tempfile("diana_")
-  dir.create(file.path(vigibase_root, "data"), recursive = TRUE)
-  file.copy(file.path(fake_root, "data", "99Q1"), file.path(vigibase_root, "data"), recursive = TRUE)
-  file.rename(file.path(vigibase_root, "data", "99Q1"), file.path(vigibase_root, "data", "VigiBase"))
-  local_mocked_bindings(diana_root = function() vigibase_root)
-  pids <- unique(sample_Drug[substance == "adalimumab"]$primaryid)
-  res <- suppressWarnings(new_descriptive(pids, database = "VigiBase"))
-  expect_false("__continent__" %in% res[[1]] || "continent" %in% res[[1]])
-  expect_true(any(res[[1]] %in% c("country", "__country__")))
 })

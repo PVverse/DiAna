@@ -10,11 +10,16 @@ reporting_rates(
   level = if (entity == "substance") "substance" else "pt",
   drug_role = c("PS", "SS", "I", "C"),
   drug_indi = NA,
-  temp_reac = Reac,
-  temp_drug = Drug,
-  temp_indi = Indi,
-  temp_meddra = NULL,
-  temp_atc = NULL
+  reac_data = Reac,
+  drug_data = Drug,
+  indi_data = Indi,
+  meddra_data = NULL,
+  atc_data = NULL,
+  temp_reac,
+  temp_drug,
+  temp_indi,
+  temp_meddra,
+  temp_atc
 )
 }
 \arguments{
@@ -33,19 +38,21 @@ reporting_rates(
 
 \item{drug_indi}{is only used for indications. By default the indications of all the drugs of the selected primaryids are considered, but you can specify a vector of drugs.}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
-\item{temp_indi}{Indi dataset. Can be set to sample_Indi for testing}
+\item{indi_data}{Indi dataset. Can be set to sample_Indi for testing}
 
-\item{temp_meddra}{MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc".
+\item{meddra_data}{MedDRA dictionary, used for the levels "hlt", "hlgt" and "soc".
 By default, \code{MedDRA} from your workspace if it is loaded, otherwise it is
 read with \code{\link[=import_MedDRA]{import_MedDRA()}}.}
 
-\item{temp_atc}{ATC classification, used for the levels "Class1" to "Class4".
+\item{atc_data}{ATC classification, used for the levels "Class1" to "Class4".
 By default, \code{ATC} from your workspace if it is loaded, otherwise it is
 read with \code{\link[=import_ATC]{import_ATC()}}. Only primary ATC codes are used.}
+
+\item{temp_reac, temp_drug, temp_indi, temp_meddra, temp_atc}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{reac_data}.}
 }
 \value{
 A data.table containing counts and percentages of the investigated entity
@@ -66,17 +73,17 @@ without a valid term (e.g. without a specified indication).
 pids_cases <-
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
  "reaction", "pt",
-  temp_reac = sample_Reac,
-  temp_drug = sample_Drug, temp_indi = sample_Indi
+  reac_data = sample_Reac,
+  drug_data = sample_Drug, indi_data = sample_Indi
 )
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
   "indication", "pt",
-  temp_reac = sample_Reac,
-  temp_drug = sample_Drug, temp_indi = sample_Indi
+  reac_data = sample_Reac,
+  drug_data = sample_Drug, indi_data = sample_Indi
 )
 reporting_rates(unique(sample_Drug[substance == "paracetamol"]$primaryid),
   entity = "substance",
-  temp_reac = sample_Reac, temp_drug = sample_Drug,
-  temp_indi = sample_Indi
+  reac_data = sample_Reac, drug_data = sample_Drug,
+  indi_data = sample_Indi
 )
 }

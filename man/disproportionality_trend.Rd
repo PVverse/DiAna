@@ -7,10 +7,10 @@
 disproportionality_trend(
   drug_selected,
   reac_selected,
-  temp_drug = Drug,
-  temp_reac = Reac,
-  temp_demo = Demo,
-  temp_demo_supp = Demo_supp[, .(primaryid, quarter)],
+  drug_data = Drug,
+  reac_data = Reac,
+  demo_data = Demo,
+  demo_supp_data = Demo_supp[, .(primaryid, quarter)],
   meddra_level = "pt",
   drug_level = "substance",
   restriction = "none",
@@ -19,7 +19,11 @@ disproportionality_trend(
   min_2004 = TRUE,
   minimum_cases = 3,
   ror_method = "woolf",
-  drug_role = c("PS", "SS", "I")
+  drug_role = c("PS", "SS", "I"),
+  temp_drug,
+  temp_reac,
+  temp_demo,
+  temp_demo_supp
 )
 }
 \arguments{
@@ -27,13 +31,13 @@ disproportionality_trend(
 
 \item{reac_selected}{Event selected}
 
-\item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
+\item{drug_data}{Drug dataset. Can be set to sample_Drug for testing}
 
-\item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
+\item{reac_data}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing. It also gives the period, except for quarters.}
+\item{demo_data}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing. It also gives the period, except for quarters.}
 
-\item{temp_demo_supp}{Data frame containing supplementary demographic data, and in particular the quarter. Defaults to \verb{Demo_supp\[, .(primaryid, quarter)\]}.}
+\item{demo_supp_data}{Data frame containing supplementary demographic data, and in particular the quarter. Defaults to \verb{Demo_supp\[, .(primaryid, quarter)\]}.}
 
 \item{meddra_level}{The desired MedDRA level for analysis (default is "pt").}
 
@@ -52,6 +56,8 @@ disproportionality_trend(
 \item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
 
 \item{drug_role}{Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). Default to \code{c("PS", "SS", "I")}. Reports with the drug in another role still count in the total, as reports without the drug.}
+
+\item{temp_drug, temp_reac, temp_demo, temp_demo_supp}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A data frame containing the disproportionality results over time, including:
@@ -127,8 +133,8 @@ distribution, are calculated by \code{\link[pvda:ic]{pvda::ic()}}.
 drug_selected <- "paracetamol"
 reac_selected <- "overdose"
 result <- disproportionality_trend(drug_selected, reac_selected,
-  temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo,
-  temp_demo_supp = sample_Demo_supp[, .(primaryid, quarter)]
+  drug_data = sample_Drug, reac_data = sample_Reac, demo_data = sample_Demo,
+  demo_supp_data = sample_Demo_supp[, .(primaryid, quarter)]
 )
 }
 \seealso{

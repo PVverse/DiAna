@@ -15,8 +15,10 @@
 #' @param height Numeric specifying the height of the saved image in pixels. Default is 1500.
 #' @param labs_size Size of labels in network visualization. Default is 1. It can be changed if visualization is not good.
 #' @param min_frequency_term Frequency threshold for a term in the dataset to be included in the analysis. Default to 0.01
-#' @param restriction Restriction performed in the analysis. Default is none. It could be set to 'suspects' if entity is 'substance' to restrict the analysis to primary and secondary suspects
+#' @param restriction Deprecated: use `drug_role = c("PS", "SS")` instead of `restriction = "suspects"`.
+#' @param drug_role Only used for substances. Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). By default, all of them.
 #' @param save_plot Whether the plot should also be saved as a TIFF file, `file_name`. Defaults to `TRUE` only if `file_name` is supplied.
+#' @param temp_reac,temp_indi,temp_drug Deprecated: use the arguments ending in `_data`, e.g. `reac_data`.
 
 #' @return The network, as an igraph object, which can be drawn with `plot()`. If `save_plot = TRUE`, the visualization is also saved as a TIFF file.
 #'
@@ -31,7 +33,7 @@
 #' if (requireNamespace("IsingFit", quietly = TRUE)) {
 #'   net_plot <- network_analysis(
 #'     pids = sample_Demo$primaryid,
-#'     entity = "reaction", temp_reac = sample_Reac,
+#'     entity = "reaction", reac_data = sample_Reac,
 #'     save_plot = FALSE
 #'   )
 #'   plot(net_plot)
@@ -46,12 +48,18 @@
 network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
                              remove_negative_edges = TRUE,
                              file_name = paste0(project_path, "network.tiff"), width = 1500, height = 1500,
-                             labs_size = 1, min_frequency_term = 0.01, restriction = "none", temp_reac = Reac, temp_indi = Indi, temp_drug = Drug,
-                             save_plot = !missing(file_name)) {
+                             labs_size = 1, min_frequency_term = 0.01, restriction = "none", reac_data = Reac, indi_data = Indi, drug_data = Drug,
+                             save_plot = !missing(file_name),
+                             drug_role = c("PS", "SS", "I", "C"),
+                             temp_reac, temp_indi, temp_drug) {
+  use_renamed_arguments()
   check_option(entity, c("reaction", "indication", "substance"), "entity")
   check_option(restriction, c("none", "suspects"), "restriction")
   if (restriction == "suspects" && entity != "substance") {
     warning("`restriction = \"suspects\"` is ignored: it applies only to `entity = \"substance\"`.", call. = FALSE)
+  } else if (restriction == "suspects") {
+    .Deprecated(msg = "`restriction = \"suspects\"` is deprecated: use `drug_role = c(\"PS\", \"SS\")`.")
+    drug_role <- c("PS", "SS")
   }
   if (!requireNamespace("IsingFit", quietly = TRUE)) {
     stop("network_analysis() requires the 'IsingFit' package. Install it with ",
@@ -60,21 +68,18 @@ network_analysis <- function(pids, entity = "reaction", remove_singlet = TRUE,
     )
   }
   if (entity == "reaction") {
-    check_workspace_defaults("temp_reac")
+    check_workspace_defaults("reac_data")
     entity_var <- "pt"
-    df <- temp_reac[temp_reac$primaryid %in% pids, .(primaryid, pt)]
+    df <- reac_data[reac_data$primaryid %in% pids, .(primaryid, pt)]
   } else if (entity == "indication") {
-    check_workspace_defaults("temp_indi")
+    check_workspace_defaults("indi_data")
     entity_var <- "indi_pt"
-    df <- temp_indi[temp_indi$primaryid %in% pids, .(primaryid, indi_pt)]
+    df <- indi_data[indi_data$primaryid %in% pids, .(primaryid, indi_pt)]
   } else if (entity == "substance") {
-    check_workspace_defaults("temp_drug")
+    check_workspace_defaults("drug_data")
     entity_var <- "substance"
-    df <- temp_drug[temp_drug$primaryid %in% pids]
-    if (restriction == "suspects") {
-      df <- df[role_cod %in% c("PS", "SS")]
-    }
-    df <- df[, .(primaryid, substance)]
+    df <- select_drug_role(drug_data, drug_role)
+    df <- df[df$primaryid %in% pids, .(primaryid, substance)]
   }
   df <- dplyr::distinct(df)
   df_N <- df[, .N, by = entity_var]

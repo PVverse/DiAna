@@ -98,14 +98,6 @@ reference:
   - network_analysis
 
 
-- title: "Deprecated"
-  desc: >
-    Functions that still work but will be removed in a future release.
-    retrieve_pregnancy_pids() is replaced by the PVgravID package.
-  contents:
-  - retrieve_pregnancy_pids
-  - DiAna-deprecated
-
 - title: "DiAna specifics"
   desc: >
     Functions to retrieve DiAna reference and information about the used quarter.

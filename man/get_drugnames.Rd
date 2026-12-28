@@ -4,14 +4,22 @@
 \alias{get_drugnames}
 \title{Retrieve Drug Names from FAERS Database}
 \usage{
-get_drugnames(drug, temp_d = Drug, temp_d_name = Drug_name)
+get_drugnames(
+  drug,
+  drug_data = Drug,
+  drug_name_data = Drug_name,
+  temp_d,
+  temp_d_name
+)
 }
 \arguments{
 \item{drug}{The drug substance, or a vector of substances, for which drug names are to be retrieved. Substances that are not in the database are reported with a warning.}
 
-\item{temp_d}{Drug database. Can be set to sample_Drug for testing.}
+\item{drug_data}{Drug database. Can be set to sample_Drug for testing.}
 
-\item{temp_d_name}{Drug_name database. Can be set to sample_Drug_Name for testing.}
+\item{drug_name_data}{Drug_name database. Can be set to sample_Drug_Name for testing.}
+
+\item{temp_d, temp_d_name}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A data table containing drug names, their number of occurrences (\code{N}) and the corresponding proportion (\code{perc}).
@@ -24,8 +32,10 @@ This function retrieves drug names and their occurrence percentages from the FDA
 The function imports data from the "DRUG" and "DRUG_NAME" tables in the specified quarter of the FAERS database. It calculates the total number of occurrences for each unique drug name and orders the results in descending order based on occurrence count. The resulting data table includes drug names and their occurrence percentages.
 }
 \examples{
-get_drugnames("adalimumab", temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
-get_drugnames(c("adalimumab", "infliximab"), temp_d = sample_Drug, temp_d_name = sample_Drug_Name)
+get_drugnames("adalimumab", drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
+get_drugnames(c("adalimumab", "infliximab"),
+  drug_data = sample_Drug, drug_name_data = sample_Drug_Name
+)
 }
 \seealso{
 \code{\link{import}}

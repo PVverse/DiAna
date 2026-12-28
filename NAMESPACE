@@ -11,12 +11,10 @@ export(extractSMQ)
 export(format_input_disproportionality)
 export(get_drugnames)
 export(hierarchical_rates)
-export(hierarchycal_rates)
 export(import)
 export(import_ATC)
 export(import_MedDRA)
 export(network_analysis)
-export(new_descriptive)
 export(omega_analysis)
 export(plot_KS)
 export(plot_disproportionality_trend)
@@ -25,12 +23,12 @@ export(render_forest_table)
 export(render_tto)
 export(reporting_rates)
 export(retrieve)
-export(retrieve_pregnancy_pids)
 export(setup_DiAna)
 export(snippets_install)
 export(tailor_disproportionality_threshold)
 export(time_to_onset_analysis)
 import(data.table)
+importFrom(broom,tidy)
 importFrom(dplyr,
   distinct,
   left_join,
@@ -45,7 +43,6 @@ importFrom(forestplot,
   fp_set_style,
   fp_set_zebra_style
 )
-importFrom(ggflowchart,ggflowchart)
 importFrom(ggplot2,
   aes,
   element_blank,
@@ -117,10 +114,7 @@ importFrom(stats,
   qgamma,
   qnorm
 )
-importFrom(tibble,
-  as_tibble,
-  tibble
-)
+importFrom(tibble,as_tibble)
 importFrom(tidyr,
   pivot_wider,
   separate

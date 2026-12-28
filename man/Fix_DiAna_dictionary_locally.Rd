@@ -6,8 +6,10 @@
 \usage{
 Fix_DiAna_dictionary_locally(
   changes_xlsx_name,
-  temp_drug = NULL,
-  temp_drug_name = NULL
+  drug_data = NULL,
+  drug_name_data = NULL,
+  temp_drug,
+  temp_drug_name
 )
 }
 \arguments{
@@ -15,11 +17,13 @@ Fix_DiAna_dictionary_locally(
 the columns \code{drugname} (raw drug name) and \code{substance} (the active
 ingredient it should be translated to).}
 
-\item{temp_drug}{Drug dataset. Defaults to \code{Drug} if it is in your
+\item{drug_data}{Drug dataset. Defaults to \code{Drug} if it is in your
 workspace; otherwise it is imported for the quarter in \code{FAERS_version}.}
 
-\item{temp_drug_name}{Drug_name dataset. Defaults to \code{Drug_name} if it is in
+\item{drug_name_data}{Drug_name dataset. Defaults to \code{Drug_name} if it is in
 your workspace; otherwise it is imported for the quarter in \code{FAERS_version}.}
+
+\item{temp_drug, temp_drug_name}{Deprecated: use the arguments ending in \verb{_data}, e.g. \code{drug_data}.}
 }
 \value{
 A data.table with the updated Drug information.
@@ -40,7 +44,7 @@ The function performs the following steps:
 changes <- tempfile(fileext = ".xlsx")
 writexl::write_xlsx(data.frame(drugname = "humira", substance = "adalimumab"), changes)
 Drug <- Fix_DiAna_dictionary_locally(changes,
-  temp_drug = sample_Drug, temp_drug_name = sample_Drug_Name
+  drug_data = sample_Drug, drug_name_data = sample_Drug_Name
 )
 unlink(changes)
 }

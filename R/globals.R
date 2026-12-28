@@ -3,13 +3,13 @@
 .SD <- .N <- .I <- .GRP <- .BY <- .EACHI <- NULL
 
 utils::globalVariables(c(
-  "primaryid", "group", "FAERS_version", "Drug_name", "drugname",
+  "primaryid", "group", "above", "FAERS_version", "Drug_name", "drugname",
   "drug_seq", "role_cod", "substance", "sex", "Submission",
   "rept_cod", "Reporter", "occp_cod", "age_in_years",
   "age_in_days", "age_range", "outc_cod", "Outcome",
   "Country_Name", "Continent_Name", "country", "custom",
   "occr_country", "reporter_country", "N", "time_to_onset",
-  "event_dt", "init_fda_dt", "fda_dt", "..vars", "Group",
+  "event_dt", "init_fda_dt", "fda_dt", "..cols", "wt_in_kgs", "Group",
   "Drug", "Reac", "MedDRA", "D_E", "primaryid_substance",
   "primaryid_event", "D_nE", "ROR_median", "ROR_lower",
   "ROR_upper", "p_value", "p_value_bonferroni", "Bonferroni", "IC_median",
@@ -38,5 +38,5 @@ utils::globalVariables(c(
   "Doses", "IC_signal", "ROR_signal", "nested",
   "NB", "SMQ_1", "SMQ_2", "SMQ_3", "SMQ_4", "SMQ_5",
   "num_Substances", "Analysis", "Expected", "IC (95% CI)", "Observed", "Substances",
-  "expected", "Seriousness_recorded", "size_of_point", "event"
+  "expected", "size_of_point", "event"
 ))
