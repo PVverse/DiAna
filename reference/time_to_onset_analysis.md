@@ -85,11 +85,12 @@ time_to_onset_analysis(
 ## Value
 
 A data.table containing results of the time-to-onset analysis, including
-drug-event associations, test statistics, and p-values. `D_event` and
-`p_event` compare the cases with the other reports of the event,
-`D_drug` and `p_drug` with the other reports of the drug. With the AD
-test they are `NA` if there are no other reports to compare with, or
-fewer cases than `minimum_cases`.
+drug-event associations, test statistics, and p-values, in the order
+given in `drug_selected` and `reac_selected` (drugs within events).
+`D_event` and `p_event` compare the cases with the other reports of the
+event, `D_drug` and `p_drug` with the other reports of the drug. With
+the AD test they are `NA` if there are no other reports to compare with,
+or fewer cases than `minimum_cases`.
 
 ## Details
 

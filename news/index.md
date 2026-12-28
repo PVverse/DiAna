@@ -88,6 +88,15 @@ First release on CRAN.
   [`render_tto()`](https://pvverse.github.io/DiAna/reference/render_tto.md),
   may differ.** The cases and the other reports of the drug still use
   the longest time to onset of the drug.
+- [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
+  and
+  [`time_to_onset_analysis()`](https://pvverse.github.io/DiAna/reference/time_to_onset_analysis.md)
+  return the results in the order given in `drug_selected` and
+  `reac_selected` (drugs within events), also for named groups.
+  Previously the order depended on the data, and named groups given with
+  [`c()`](https://rdrr.io/r/base/c.html) were in reverse alphabetical
+  order. **Code that picks results by row number may need updating**;
+  the estimates do not change.
 - DiAna now requires R 4.1.0 or later (it already used the `\(x)`
   syntax).
 
@@ -154,10 +163,9 @@ First release on CRAN.
   looking for signals.
 - [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
   keeps the drug-event pairs whose drug or event has no reports
-  (e.g. not in the database, or not in the `restriction`), with 0 cases,
-  at the end of the results. Previously they disappeared without a
-  message. The other pairs, their estimates and their order do not
-  change.
+  (e.g. not in the database, or not in the `restriction`), with 0 cases.
+  Previously they disappeared without a message. The estimates of the
+  other pairs do not change.
 - Groups of drugs or events whose names end in digits are no longer
   merged: `list("interleukin 6" = "a", "interleukin 2" = "b")` was
   analyzed as a single group, “interleukin”. This affected

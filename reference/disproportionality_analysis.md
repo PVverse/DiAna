@@ -112,7 +112,9 @@ disproportionality_analysis(
 
 ## Value
 
-A data.table containing disproportionality analysis results.
+A data.table containing disproportionality analysis results, one row per
+drug-event pair, in the order given in `drug_selected` and
+`reac_selected` (drugs within events).
 
 ## Reporting odds ratio (ROR)
 
