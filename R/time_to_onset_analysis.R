@@ -171,18 +171,18 @@ time_to_onset_analysis <- function(
     results <- results[, ad_event := map2(D_E, nD_E, ad_test_or_na)]
     results <- results[, ad_drug := map2(D_E, D_nE, ad_test_or_na)]
     results <- results[, index := .I]
-    results <- results[, D_event := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_event[[x]][[1]], NA))]
-    results <- results[, p_event := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_event[[x]][[2]], NA))]
-    results <- results[, D_drug := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_drug[[x]][[1]], NA))]
-    results <- results[, p_drug := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_drug[[x]][[2]], NA))]
-    results <- results[, n_cases_with_tto := map2(index, D_E, \(x, y) length(unlist(y)))]
+    results <- results[, D_event := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_event[[x]][[1]], NA))]
+    results <- results[, p_event := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_event[[x]][[2]], NA))]
+    results <- results[, D_drug := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_drug[[x]][[1]], NA))]
+    results <- results[, p_drug := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ad_drug[[x]][[2]], NA))]
+    results <- results[, n_cases_with_tto := lengths(D_E)]
     results <- results[, summary := map2(index, D_E, \(x, y) list(summary(unlist(y))))]
-    results <- results[, min := map2(index, D_E, \(x, y) summary(unlist(y))[[1]])]
-    results <- results[, Q1 := map2(index, D_E, \(x, y) summary(unlist(y))[[2]])] ## TO DO
-    results <- results[, Q2 := map2(index, D_E, \(x, y) summary(unlist(y))[[3]])]
-    results <- results[, mean := map2(index, D_E, \(x, y) summary(unlist(y))[[4]])]
-    results <- results[, Q3 := map2(index, D_E, \(x, y) summary(unlist(y))[[5]])]
-    results <- results[, max := map2(index, D_E, \(x, y) summary(unlist(y))[[6]])]
+    results <- results[, min := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[1]])]
+    results <- results[, Q1 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[2]])] ## TO DO
+    results <- results[, Q2 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[3]])]
+    results <- results[, mean := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[4]])]
+    results <- results[, Q3 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[5]])]
+    results <- results[, max := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[6]])]
   }
 
   if (test == "KS") {
@@ -196,18 +196,18 @@ time_to_onset_analysis <- function(
       alternative = "two.sided", exact = FALSE
     ))]
     results <- results[, index := .I]
-    results <- results[, D_event := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_event[[x]][[1]], NA))]
-    results <- results[, p_event := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_event[[x]][[2]], NA))]
-    results <- results[, D_drug := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_drug[[x]][[1]], NA))]
-    results <- results[, p_drug := map2(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_drug[[x]][[2]], NA))]
-    results <- results[, n_cases_with_tto := map2(index, D_E, \(x, y) length(unlist(y)))]
+    results <- results[, D_event := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_event[[x]][[1]], NA))]
+    results <- results[, p_event := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_event[[x]][[2]], NA))]
+    results <- results[, D_drug := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_drug[[x]][[1]], NA))]
+    results <- results[, p_drug := purrr::map2_dbl(index, D_E, \(x, y) ifelse(length(unlist(y)) >= minimum_cases, ks_drug[[x]][[2]], NA))]
+    results <- results[, n_cases_with_tto := lengths(D_E)]
     results <- results[, summary := map2(index, D_E, \(x, y) list(summary(unlist(y))))]
-    results <- results[, min := map2(index, D_E, \(x, y) summary(unlist(y))[[1]])]
-    results <- results[, Q1 := map2(index, D_E, \(x, y) summary(unlist(y))[[2]])] ## TO DO
-    results <- results[, Q2 := map2(index, D_E, \(x, y) summary(unlist(y))[[3]])]
-    results <- results[, mean := map2(index, D_E, \(x, y) summary(unlist(y))[[4]])]
-    results <- results[, Q3 := map2(index, D_E, \(x, y) summary(unlist(y))[[5]])]
-    results <- results[, max := map2(index, D_E, \(x, y) summary(unlist(y))[[6]])]
+    results <- results[, min := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[1]])]
+    results <- results[, Q1 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[2]])] ## TO DO
+    results <- results[, Q2 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[3]])]
+    results <- results[, mean := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[4]])]
+    results <- results[, Q3 := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[5]])]
+    results <- results[, max := purrr::map2_dbl(index, D_E, \(x, y) summary(unlist(y))[[6]])]
   }
   return(results[])
 }
