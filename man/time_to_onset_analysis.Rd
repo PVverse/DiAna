@@ -23,7 +23,7 @@ time_to_onset_analysis(
 
 \item{reac_selected}{A list of adverse events for analysis. Can be a list of lists (to collapse terms together).}
 
-\item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects.}
+\item{temp_drug}{Data table containing drug data (default is Drug). If set to Drug[role_cod \%in\% c("PS","SS")] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (\code{role_cod} in \code{PS}, \code{SS} and \code{I}); to use only these drugs for the cases and the other reports of the drug too, set it to Drug[role_cod \%in\% c("PS","SS","I")].}
 
 \item{temp_reac}{Data table containing reaction data (default is Reac).}
 

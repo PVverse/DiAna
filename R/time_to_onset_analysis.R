@@ -3,7 +3,7 @@
 #' This function conducts a time-to-onset analysis for associations between drugs and events based on user-specified parameters.
 #' @param drug_selected A list of drugs for analysis. Can be a list of lists (to collapse terms together).
 #' @param reac_selected A list of adverse events for analysis. Can be a list of lists (to collapse terms together).
-#' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects.
+#' @param temp_drug Data table containing drug data (default is Drug). If set to Drug\[role_cod %in% c("PS","SS")\] allows to investigate only suspects. The other reports of the event always use only the suspected and interacting drugs of this table (`role_cod` in `PS`, `SS` and `I`); to use only these drugs for the cases and the other reports of the drug too, set it to Drug\[role_cod %in% c("PS","SS","I")\].
 #' @param temp_reac Data table containing reaction data (default is Reac).
 #' @param temp_ther Data table containing therapy and temporal data (default is Ther).
 #' @param meddra_level The desired MedDRA level for analysis (default is "pt").
