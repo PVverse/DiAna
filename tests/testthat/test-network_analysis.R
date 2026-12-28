@@ -38,12 +38,24 @@ test_that("Network analysis works on suspected substances and saves the plot whe
   skip_if_not_installed("IsingFit")
   file <- tempfile(fileext = ".tiff")
   g <- network_analysis(
-    pids = sample_Demo$primaryid, entity = "substance", restriction = "suspects",
+    pids = sample_Demo$primaryid, entity = "substance", drug_role = c("PS", "SS"),
     temp_drug = sample_Drug, file_name = file
   )
   expect_s3_class(g, "igraph")
   expect_true(file.exists(file))
   expect_gt(file.size(file), 0)
+
+  # the deprecated argument gives the same network
+  expect_warning(
+    old <- network_analysis(
+      pids = sample_Demo$primaryid, entity = "substance", restriction = "suspects",
+      temp_drug = sample_Drug
+    ),
+    "deprecated",
+    class = "deprecatedWarning"
+  )
+  expect_equal(V(old)$name, V(g)$name)
+  expect_equal(E(old)$weight, E(g)$weight)
 })
 
 test_that("network_analysis() gives clear errors", {

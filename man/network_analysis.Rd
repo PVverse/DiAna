@@ -18,7 +18,8 @@ network_analysis(
   temp_reac = Reac,
   temp_indi = Indi,
   temp_drug = Drug,
-  save_plot = !missing(file_name)
+  save_plot = !missing(file_name),
+  drug_role = c("PS", "SS", "I", "C")
 )
 }
 \arguments{
@@ -40,7 +41,7 @@ network_analysis(
 
 \item{min_frequency_term}{Frequency threshold for a term in the dataset to be included in the analysis. Default to 0.01}
 
-\item{restriction}{Restriction performed in the analysis. Default is none. It could be set to 'suspects' if entity is 'substance' to restrict the analysis to primary and secondary suspects}
+\item{restriction}{Deprecated: use \code{drug_role = c("PS", "SS")} instead of \code{restriction = "suspects"}.}
 
 \item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
 
@@ -49,6 +50,8 @@ network_analysis(
 \item{temp_drug}{Drug dataset. Can be set to sample_Drug for testing}
 
 \item{save_plot}{Whether the plot should also be saved as a TIFF file, \code{file_name}. Defaults to \code{TRUE} only if \code{file_name} is supplied.}
+
+\item{drug_role}{Only used for substances. Roles of the drugs to consider: primary suspect ("PS"), secondary suspect ("SS"), interacting ("I") and concomitant ("C"). By default, all of them.}
 }
 \value{
 The network, as an igraph object, which can be drawn with \code{plot()}. If \code{save_plot = TRUE}, the visualization is also saved as a TIFF file.

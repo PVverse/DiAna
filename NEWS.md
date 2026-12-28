@@ -5,6 +5,7 @@ First release on CRAN.
 ## Deprecated
 * `retrieve_pregnancy_pids()` is deprecated and will be removed in the next release: use the PVgravID package (`remotes::install_github("Uppsala-Monitoring-Centre/PVgravID")`), as shown in the article "Pregnancy analyses with PVgravID".
 * `hierarchycal_rates()` is renamed `hierarchical_rates()`; the old name still works, with a warning.
+* `network_analysis()` has the new argument `drug_role`, as the other functions. `restriction = "suspects"` still works, with a warning: use `drug_role = c("PS", "SS")`.
 * `new_descriptive()` is merged into `descriptive()`; the old name still works, with a warning. Pass the tables with the `temp_*` arguments instead of `database`.
 
 ## Changes that may affect your scripts
