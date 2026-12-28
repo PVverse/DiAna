@@ -199,7 +199,9 @@ column_names <- c(
 )
 # One row per quarter and variable, with all the codes that rise and fall
 describe <- function(rows) {
-  if (!nrow(rows)) return("")
+  if (!nrow(rows)) {
+    return("")
+  }
   lost <- !is.na(rows$pct_lost) & rows$pct_lost > 50 & rows$n_after > rows$n_before
   paste0(
     "`", rows$value, "` ", number(rows$n_before), " \u2192 ", number(rows$n_after),

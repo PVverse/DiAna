@@ -17,7 +17,9 @@
 #'
 #' @examples
 #' get_drugnames("adalimumab", drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
-#' get_drugnames(c("adalimumab", "infliximab"), drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
+#' get_drugnames(c("adalimumab", "infliximab"),
+#'   drug_data = sample_Drug, drug_name_data = sample_Drug_Name
+#' )
 #' @export
 get_drugnames <- function(drug, drug_data = Drug, drug_name_data = Drug_name,
                           temp_d, temp_d_name) {

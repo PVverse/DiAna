@@ -187,8 +187,7 @@ find_slow_changes <- function(completeness, points) {
   released <- completeness[stage == "released" & filled > 0]
   quarters <- sort(unique(completeness$quarter))
   mean_of <- function(chosen) {
-    released[quarter %in% chosen, .(pct = 100 * sum(filled) / sum(n), k = .N), by = variable
-    ][k == 4L, .(variable, pct)]
+    released[quarter %in% chosen, .(pct = 100 * sum(filled) / sum(n), k = .N), by = variable][k == 4L, .(variable, pct)]
   }
   at <- function(back) mean_of(tail(head(quarters, length(quarters) - back), 4L))
   first <- released[order(quarter), .(quarter = head(quarter, 4L)), by = variable]
@@ -232,7 +231,8 @@ find_code_changes <- function(codes, min_share) {
   both[
     pmax(share, share_before) >= min_share &
       pmax(share, share_before) >= 10 * pmin(share, share_before),
-    .(quarter, column, value, n_before, n_after = n,
+    .(quarter, column, value, n_before,
+      n_after = n,
       change = fifelse(share > share_before, "rises", "falls"),
       pct_lost = round(100 * n_lost / n, 1)
     )

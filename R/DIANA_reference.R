@@ -17,7 +17,7 @@ DiAna_reference <- function(print = TRUE) {
       "An open-source toolkit for DIsproportionality ANAlysis and other pharmacovigilance investigations in the FAERS. https://github.com/PVverse/DiAna; https://osf.io/zqu89/."
     ),
     paste0(""),
-    paste0("DiAna contributors for specific functions were: Zoffoli V. for helping developing the cleaning procedure for the FAERS, Van Holle L. for time to onset analysis (cfr. https://doi.org/10.1002/pds.3226), Sakai T. and Trinh N. for pregnancy algorithm (cfr. 10.3389/fphar.2022.1063625)"),
+    paste0("DiAna contributors for specific functions were: Zoffoli V. for helping developing the cleaning procedure for the FAERS, Van Holle L. for time to onset analysis (cfr. https://doi.org/10.1002/pds.3226), Sakai T. and Trinh N. for the pregnancy algorithm of the versions before 2.2.0 (cfr. https://doi.org/10.3389/fphar.2022.1063625)"),
     paste0(""),
     paste0("Additional reference: Fusaroli M, Giunchi V, Battini V, Puligheddu S, Khouri C, Carnovale C, Raschi E, Poluzzi E. Enhancing Transparency in Defining Studied Drugs: The Open-Source Living DiAna Dictionary for Standardizing Drug Names in the FAERS. Drug Saf. 2024 Mar;47(3):271-284. doi: 10.1007/s40264-023-01391-4.")
   )

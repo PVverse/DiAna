@@ -33,7 +33,9 @@ The function imports data from the "DRUG" and "DRUG_NAME" tables in the specifie
 }
 \examples{
 get_drugnames("adalimumab", drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
-get_drugnames(c("adalimumab", "infliximab"), drug_data = sample_Drug, drug_name_data = sample_Drug_Name)
+get_drugnames(c("adalimumab", "infliximab"),
+  drug_data = sample_Drug, drug_name_data = sample_Drug_Name
+)
 }
 \seealso{
 \code{\link{import}}
