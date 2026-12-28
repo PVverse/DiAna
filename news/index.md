@@ -152,6 +152,12 @@ First release on CRAN.
   with.
 - The ROR and IC are no longer rounded down to two decimals before
   looking for signals.
+- [`disproportionality_analysis()`](https://pvverse.github.io/DiAna/reference/disproportionality_analysis.md)
+  keeps the drug-event pairs whose drug or event has no reports
+  (e.g. not in the database, or not in the `restriction`), with 0 cases,
+  at the end of the results. Previously they disappeared without a
+  message. The other pairs, their estimates and their order do not
+  change.
 - Groups of drugs or events whose names end in digits are no longer
   merged: `list("interleukin 6" = "a", "interleukin 2" = "b")` was
   analyzed as a single group, “interleukin”. This affected
