@@ -27,7 +27,7 @@ test_that("MedDRA-level analyses explain how to load MedDRA", {
   skip_if(exists("MedDRA"))
   expect_error(
     disproportionality_analysis("paracetamol", "overdose",
-      temp_drug = sample_Drug, temp_reac = sample_Reac, meddra_level = "hlt"
+      temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo, meddra_level = "hlt"
     ),
     "`MedDRA` was not found.*import_MedDRA\\(\\)"
   )

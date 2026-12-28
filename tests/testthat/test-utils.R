@@ -40,7 +40,7 @@ test_that("disproportionality_analysis warns about terms not in the database", {
     disproportionality_analysis(
       drug_selected = c("paracetamol", "paracetamoll"),
       reac_selected = "overdose",
-      temp_drug = sample_Drug, temp_reac = sample_Reac
+      temp_drug = sample_Drug, temp_reac = sample_Reac, temp_demo = sample_Demo
     ),
     "paracetamoll"
   )

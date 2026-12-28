@@ -15,7 +15,8 @@ omega_analysis(
   log2_threshold = 0,
   store_pids = FALSE,
   save_in_excel = FALSE,
-  file_name = "omega_results"
+  file_name = "omega_results",
+  temp_demo = Demo
 )
 }
 \arguments{
@@ -52,6 +53,8 @@ file (requires the 'writexl' package). Default \code{FALSE}.}
 
 \item{file_name}{Name of the Excel file (without extension). Only used if
 \code{save_in_excel = TRUE}.}
+
+\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
 }
 \value{
 A \code{data.table} with one row per drug1-drug2-event combination:
@@ -71,7 +74,7 @@ Install it from CRAN with \code{install.packages("PVomega")}.
 \subsection{Report universe}{
 
 The total number of reports (\code{n...}) is the number of distinct
-\code{primaryid} in \code{temp_reac}, intersected with \code{restriction} when supplied.
+\code{primaryid} in \code{temp_demo}, intersected with \code{restriction} when supplied.
 All drug and event report sets are intersected with this universe, so every
 count refers to the same population.
 When both orderings of a drug pair occur (e.g. A-B and B-A), only the first is kept.
@@ -106,7 +109,7 @@ if (requireNamespace("PVomega", quietly = TRUE)) {
     drug2_selected = "ibuprofen",
     reac_selected = "overdose",
     temp_drug = sample_Drug,
-    temp_reac = sample_Reac
+    temp_reac = sample_Reac, temp_demo = sample_Demo
   )
 }
 }

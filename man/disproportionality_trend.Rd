@@ -30,7 +30,7 @@ disproportionality_trend(
 
 \item{temp_reac}{Reac dataset. Can be set to sample_Reac for testing}
 
-\item{temp_demo}{Demo dataset. Defaults to Demo. Can be set to sample_Demo for testing}
+\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing. It also gives the period, except for quarters.}
 
 \item{temp_demo_supp}{Data frame containing supplementary demographic data, and in particular the quarter. Defaults to \verb{Demo_supp\[, .(primaryid, quarter)\]}.}
 

@@ -24,6 +24,7 @@
 #' @param save_in_excel Whether to also save the results in an Excel file, `file_name`. Default `FALSE`.
 #' @param file_name Name of the Excel file, used if `save_in_excel = TRUE`. The extension `.xlsx` is added if missing. The lists of primaryids (`store_pids = TRUE`) are not saved.
 #' @param ror_method How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.
+#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #' @return A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in `drug_selected` and `reac_selected` (drugs within events).
 #'
 #' @section Reporting odds ratio (ROR):
@@ -70,7 +71,7 @@
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "overdose",
 #'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac
+#'   temp_reac = sample_Reac, temp_demo = sample_Demo
 #' )
 disproportionality_analysis <- function(
   drug_selected, reac_selected,
@@ -85,7 +86,8 @@ disproportionality_analysis <- function(
   store_pids = FALSE,
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
-  ror_method = "woolf"
+  ror_method = "woolf",
+  temp_demo = Demo
 ) {
   check_option(ror_method, c("woolf", "fisher"), "ror_method")
   # custom is deprecated
@@ -93,7 +95,7 @@ disproportionality_analysis <- function(
     warning("the parameter custom is not needed and was deprecated for drug and reac selected to improve the accessibility of the function.")
   }
 
-  check_workspace_defaults(c("temp_drug", "temp_reac"))
+  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   restricted <- is_restricted(restriction)
 
   # reformat drug and reac input
@@ -109,6 +111,7 @@ disproportionality_analysis <- function(
   }
 
   # restrict to specific subpopulation
+  reports <- total_reports(temp_demo, temp_reac, restriction)
   if (restricted) {
     temp_drug <- temp_drug[primaryid %in% restriction] %>% droplevels()
     temp_reac <- temp_reac[primaryid %in% restriction] %>% droplevels()
@@ -152,9 +155,12 @@ disproportionality_analysis <- function(
   temp_drug <- temp_drug[, c("custom", "primaryid"), with = FALSE] %>% dplyr::distinct()
 
   # calculate disproportionality
-  TOT <- length(unique(temp_drug$primaryid))
-  temp_d1 <- temp_drug[custom %in% unlist(drug_selected)][, .(primaryid_substance = list(primaryid)), by = custom]
-  temp_r1 <- temp_reac[custom %in% unlist(reac_selected)][, .(primaryid_event = list(primaryid)), by = custom]
+  TOT <- length(reports)
+  # `$primaryid`, because data.table would first sort the reports: slow with millions
+  temp_d1 <- temp_drug[custom %in% unlist(drug_selected)]
+  temp_d1 <- temp_d1[temp_d1$primaryid %in% reports, .(primaryid_substance = list(primaryid)), by = custom]
+  temp_r1 <- temp_reac[custom %in% unlist(reac_selected)]
+  temp_r1 <- temp_r1[temp_r1$primaryid %in% reports, .(primaryid_event = list(primaryid)), by = custom]
   colnames(temp_r1) <- c("event", "primaryid_event")
   colnames(temp_d1) <- c("substance", "primaryid_substance")
   results <- setDT(expand.grid("substance" = unlist(drug_selected), "event" = unlist(reac_selected)))
@@ -228,7 +234,7 @@ disproportionality_analysis <- function(
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "overdose",
 #'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac
+#'   temp_reac = sample_Reac, temp_demo = sample_Demo
 #' )
 #'
 #' render_forest(disproportionality_df)
@@ -503,6 +509,7 @@ disproportionality_comparison <- function(drug_count = length(pids_drug), event_
 #' @inheritParams disproportionality_analysis
 #' @param drug_selected Drug selected
 #' @param reac_selected Event selected
+#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing. It also gives the period, except for quarters.
 #' @param temp_demo_supp Data frame containing supplementary demographic data, and in particular the quarter. Defaults to `Demo_supp\[, .(primaryid, quarter)\]`.
 #' @param time_granularity Character string specifying the time granularity. Options are "year", "quarter", or "month". Defaults to "year".
 #' @param cumulative Logical indicating whether to calculate cumulative values. Defaults to `TRUE`.
@@ -564,6 +571,7 @@ disproportionality_trend <- function(
   # keep only the needed columns: this also makes a copy, so adding `period`
   # below does not modify the caller's Demo by reference
   temp_demo <- temp_demo[, .(primaryid, init_fda_dt, fda_dt)]
+  total_reports(temp_demo, temp_reac, restriction)
   if (restricted) {
     temp_drug <- temp_drug[primaryid %in% restriction] %>% droplevels()
     temp_reac <- temp_reac[primaryid %in% restriction] %>% droplevels()
@@ -584,10 +592,7 @@ disproportionality_trend <- function(
     # one row per report: Demo_supp has several when a report has several
     # sources (rpsr_cod). This also makes a copy, so the caller's table is not
     # modified by reference
-    temp_demo <- unique(temp_demo_supp[, .(primaryid, period = quarter)])
-    if (restricted) {
-      temp_demo <- temp_demo[primaryid %in% restriction] %>% droplevels()
-    }
+    temp_demo <- unique(temp_demo_supp[temp_demo_supp$primaryid %in% temp_demo$primaryid, .(primaryid, period = quarter)]) %>% droplevels()
   } else if (time_granularity == "month") {
     temp_demo <- temp_demo[, period := as.numeric(substr(
       ifelse(is.na(init_fda_dt), fda_dt, init_fda_dt), 1, 6
@@ -793,7 +798,7 @@ format_input_disproportionality <- function(input) {
 #'   drug_selected = "paracetamol",
 #'   reac_selected = "headache",
 #'   temp_drug = sample_Drug,
-#'   temp_reac = sample_Reac
+#'   temp_reac = sample_Reac, temp_demo = sample_Demo
 #' )
 #'
 #' disproportionality_df <- tailor_disproportionality_threshold(disproportionality_df,

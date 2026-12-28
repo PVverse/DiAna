@@ -71,6 +71,7 @@ FAERS_version <- "24Q1"
 ## Import data ----------------------------------------------------------------
 import("DRUG")
 import("REAC")
+import("DEMO")
 
 ## Input files ----------------------------------------------------------------
 
@@ -423,13 +424,7 @@ You see this way how all the associations between impulsivity and paracetamol di
 
 #### Removing duplicates
 
-Duplicates may also distort our results. The problem is that we are not sure which reports are duplicates and which are not. Applying a deduplication algorithm may therefore introduce even more distortion. The DiAna package already comes with multiple rule-based strategies to detect potential duplicates, and will soon add even more advanced probabilistic algorithms. The results of these duplicates detection is stored in the DEMO dataset. We therefore have to first import it, going back into the dedicated section and adding the following row together with the other two importing Drug and Reac:
-
-```{r import_Demo}
-## Import data ----------------------------------------------------------------
-import("DEMO")
-```
-
+Duplicates may also distort our results. The problem is that we are not sure which reports are duplicates and which are not. Applying a deduplication algorithm may therefore introduce even more distortion. The DiAna package already comes with multiple rule-based strategies to detect potential duplicates, and will soon add even more advanced probabilistic algorithms. The results of these duplicates detection is stored in the DEMO dataset.
 In the printed dataset we see that the last two columns are RB_duplicates and RB_duplicates_only_susp: the first is more conservative, considering as duplicates all the reports that have not only the same sex, age, country, event list, event date, and suspected drug list, but also the concomitants. The second algorithm considers instead only suspected drugs in the drug list.
 
 Let's reduce the queries considered among the reactions to visualize better the differences in the disproportionality results obtained with the two different algorithms compared to the raw analysis. You can comment the previous generation to reac_selected with a \# if you want to keep it and then go back to the previous definition later.

@@ -429,3 +429,27 @@ nested_palette <- function(groups) {
   }
   colors[seq_len(n)]
 }
+
+#' Reports that make up the total: those in Demo, within the restriction
+#'
+#' Every report in the DiAna data has at least one event: if some have none, the
+#' tables probably come from different data, or `temp_reac` was filtered.
+#' @return A vector of unique report IDs.
+#' @noRd
+total_reports <- function(temp_demo, temp_reac, restriction) {
+  reports <- unique(temp_demo[["primaryid"]])
+  with_events <- length(unique(temp_reac[["primaryid"]]))
+  if (with_events != length(reports)) {
+    warning("`temp_demo` has ", length(reports), " reports and `temp_reac` ", with_events,
+      ": check that they come from the same data. The total is the reports in `temp_demo`. To analyze only some reports, use `restriction`.",
+      call. = FALSE
+    )
+  }
+  if (is_restricted(restriction)) {
+    reports <- reports[reports %in% restriction]
+  }
+  if (length(reports) == 0L) {
+    stop("There are no reports to analyze: none of those in `restriction` is in `temp_demo`.", call. = FALSE)
+  }
+  reports
+}

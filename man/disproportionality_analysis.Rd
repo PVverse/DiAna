@@ -19,7 +19,8 @@ disproportionality_analysis(
   store_pids = FALSE,
   save_in_excel = FALSE,
   file_name = "disproportionality_results",
-  ror_method = "woolf"
+  ror_method = "woolf",
+  temp_demo = Demo
 )
 }
 \arguments{
@@ -52,6 +53,8 @@ disproportionality_analysis(
 \item{file_name}{Name of the Excel file, used if \code{save_in_excel = TRUE}. The extension \code{.xlsx} is added if missing. The lists of primaryids (\code{store_pids = TRUE}) are not saved.}
 
 \item{ror_method}{How the reporting odds ratio is calculated: "woolf" (default) or "fisher", more precise with few cases but slower. See the section below.}
+
+\item{temp_demo}{Demo dataset. Its reports, within \code{restriction}, make up the total. Defaults to \code{Demo}. Can be set to \code{sample_Demo} for testing.}
 }
 \value{
 A data.table containing disproportionality analysis results, one row per drug-event pair, in the order given in \code{drug_selected} and \code{reac_selected} (drugs within events).
@@ -111,7 +114,7 @@ disproportionality_analysis(
   drug_selected = "paracetamol",
   reac_selected = "overdose",
   temp_drug = sample_Drug,
-  temp_reac = sample_Reac
+  temp_reac = sample_Reac, temp_demo = sample_Demo
 )
 }
 \seealso{

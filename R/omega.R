@@ -10,7 +10,7 @@
 #'
 #' ## Report universe
 #' The total number of reports (`n...`) is the number of distinct
-#' `primaryid` in `temp_reac`, intersected with `restriction` when supplied.
+#' `primaryid` in `temp_demo`, intersected with `restriction` when supplied.
 #' All drug and event report sets are intersected with this universe, so every
 #' count refers to the same population.
 #' When both orderings of a drug pair occur (e.g. A-B and B-A), only the first is kept.
@@ -57,6 +57,7 @@
 #'   file (requires the 'writexl' package). Default `FALSE`.
 #' @param file_name Name of the Excel file (without extension). Only used if
 #'   `save_in_excel = TRUE`.
+#' @param temp_demo Demo dataset. Its reports, within `restriction`, make up the total. Defaults to `Demo`. Can be set to `sample_Demo` for testing.
 #'
 #' @return A `data.table` with one row per drug1-drug2-event combination:
 #'   the labels `drug1`, `drug2`, `event`, all columns returned by
@@ -79,7 +80,7 @@
 #'     drug2_selected = "ibuprofen",
 #'     reac_selected = "overdose",
 #'     temp_drug = sample_Drug,
-#'     temp_reac = sample_Reac
+#'     temp_reac = sample_Reac, temp_demo = sample_Demo
 #'   )
 #' }
 #' @export
@@ -93,7 +94,8 @@ omega_analysis <- function(drug1_selected,
                            log2_threshold = 0,
                            store_pids = FALSE,
                            save_in_excel = FALSE,
-                           file_name = "omega_results") {
+                           file_name = "omega_results",
+                           temp_demo = Demo) {
   # ---- checks ----------------------------------------------------------------
   if (!requireNamespace("PVomega", quietly = TRUE)) {
     stop("omega_analysis() requires the 'PVomega' package. Install it with ",
@@ -101,7 +103,7 @@ omega_analysis <- function(drug1_selected,
       call. = FALSE
     )
   }
-  check_workspace_defaults(c("temp_drug", "temp_reac"))
+  check_workspace_defaults(c("temp_drug", "temp_reac", "temp_demo"))
   check_columns(temp_drug, c("primaryid", "substance"), "temp_drug")
   check_columns(temp_reac, c("primaryid", "pt"), "temp_reac")
 
@@ -110,11 +112,7 @@ omega_analysis <- function(drug1_selected,
   reac_groups <- as_term_groups(reac_selected, "reac_selected")
 
   # ---- report universe ---------------------------------------------------------
-  universe <- unique(temp_reac[["primaryid"]])
-  if (!identical(restriction, "none")) {
-    universe <- universe[universe %in% unique(restriction)]
-  }
-  if (length(universe) == 0L) stop("The report universe is empty.", call. = FALSE)
+  universe <- total_reports(temp_demo, temp_reac, restriction)
 
   # ---- drug and event report sets ------------------------------------------------
   drug_keep <- temp_drug[["primaryid"]] %in% universe
