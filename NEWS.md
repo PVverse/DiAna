@@ -30,6 +30,7 @@ First release on CRAN.
 * `get_drugnames()` accepts several drugs, and warns if a drug is not found, instead of returning an empty table.
 * `disproportionality_trend()` has the argument `minimum_cases`, for the Bonferroni correction. It was fixed to 3, which is still the default.
 * Misspelled options now give an error with the accepted values.
+* `render_forest()` plots any estimate with its limits, e.g. the results of `omega_analysis()` with `index = "omega"` (and e.g. `row = "drug2"`). The signals, for the colors, and the number of cases (`D_E` or `n111`), for the size of the points, are used when present. The dashed line is at 1 for ROR, PRR and RRR, at 0 for IC and omega, and absent for other estimates unless `custom_threshold` is given. A missing column gives a clear error.
 
 ## Bug fixes
 * `disproportionality_trend()` no longer gives a Bonferroni-corrected p-value of 0 when no period has enough cases, nor values above 1.
