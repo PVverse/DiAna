@@ -97,6 +97,8 @@
 <li>
 <code><a href="../reference/disproportionality_trend.html">disproportionality_trend()</a></code> has the argument <code>minimum_cases</code>, for the Bonferroni correction. It was fixed to 3, which is still the default.</li>
 <li>Misspelled options now give an error with the accepted values.</li>
+<li>
+<code><a href="../reference/render_forest.html">render_forest()</a></code> plots any estimate with its limits, e.g. the results of <code><a href="../reference/omega_analysis.html">omega_analysis()</a></code> with <code>index = "omega"</code> (and e.g. <code>row = "drug2"</code>). The signals, for the colors, and the number of cases (<code>D_E</code> or <code>n111</code>), for the size of the points, are used when present. The dashed line is at 1 for ROR, PRR and RRR, at 0 for IC and omega, and absent for other estimates unless <code>custom_threshold</code> is given. A missing column gives a clear error.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-2-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-2-0"></a></h3>

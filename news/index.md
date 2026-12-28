@@ -144,6 +144,15 @@ First release on CRAN.
   has the argument `minimum_cases`, for the Bonferroni correction. It
   was fixed to 3, which is still the default.
 - Misspelled options now give an error with the accepted values.
+- [`render_forest()`](https://pvverse.github.io/DiAna/reference/render_forest.md)
+  plots any estimate with its limits, e.g. the results of
+  [`omega_analysis()`](https://pvverse.github.io/DiAna/reference/omega_analysis.md)
+  with `index = "omega"` (and e.g. `row = "drug2"`). The signals, for
+  the colors, and the number of cases (`D_E` or `n111`), for the size of
+  the points, are used when present. The dashed line is at 1 for ROR,
+  PRR and RRR, at 0 for IC and omega, and absent for other estimates
+  unless `custom_threshold` is given. A missing column gives a clear
+  error.
 
 ### Bug fixes
 
