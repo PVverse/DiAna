@@ -13,6 +13,7 @@ First release on CRAN.
   * The limits of the IC are exact, no longer approximate. They change slightly (e.g. a lower limit of 0.17 instead of 0.15).
   * The column `p_value_fisher` of `disproportionality_trend()` is now `p_value`, from the method chosen in `ror_method`.
 * `disproportionality_analysis()` and `disproportionality_trend()` now consider only suspect and interacting drugs by default, as `omega_analysis()`: **results may differ, because the concomitants were included**. All three have the new argument `drug_role`: use `drug_role = c("PS", "SS", "I", "C")` for the results given until now.
+* `reporting_rates()` and `hierarchical_rates()` calculate the percentages on all the reports in `pids_cases`. Previously they left out the reports without a valid term (e.g. with an unknown indication), so **the percentages may be lower, mostly for the indications**. The counts do not change. For the indications, a last row, "not specified", gives the reports without a valid one.
 * `snippets_install_github()` is removed: use the new `snippets_install()`, which adds the snippets included in DiAna to RStudio without an internet connection, and keeps your existing ones.
 * `tailor_disproportionality_threshold()` no longer changes the table it receives: it returns a new one. Assign the result, e.g. `df <- tailor_disproportionality_threshold(df, minimum_cases = 5)`.
 * `network_analysis()` needs the package IsingFit, which is no longer installed with DiAna: run `install.packages("IsingFit")` once.
@@ -56,6 +57,7 @@ First release on CRAN.
 * `DiAna_reference()` and `FAERS_quarter_specifics()` now honor `print`: by default they print the text and return it invisibly; `print = FALSE` only returns it.
 * `extractSMQ()` no longer returns an empty element named `NA` for the unused levels of the SMQ hierarchy. When the dictionary is missing it says which file and columns it expects, instead of pointing to instructions that did not exist, and it checks the columns of the file.
 * `hierarchical_rates()` (formerly `hierarchycal_rates()`) works again without first running `import_MedDRA()` or `import_ATC()`, and reads each dictionary at most once. It also accepts `temp_meddra`, `temp_atc`, and the case tables `temp_reac`, `temp_indi` and `temp_drug`.
+* `reporting_rates()` no longer fails when there are only one or two terms to count and they are stored as text, not as factors.
 * `reporting_rates()` reuses the MedDRA and ATC already loaded in your workspace instead of reading the files on every call, and gains `temp_meddra` and `temp_atc` arguments.
 * `disproportionality_analysis()` accepts factors as `drug_selected` and `reac_selected` (e.g. a column of `Drug`), instead of failing with a join error.
 * `new_descriptive(database = <quarter>)` no longer replaces `Demo`, `Drug`, `Reac`, `Indi`, `Outc` and `Ther` in your workspace with the subset of analyzed cases.
