@@ -120,6 +120,7 @@ articles:
   contents:
   - articles/Start_Subproject
   - articles/DiAna_data
+  - articles/Data_quality
 
 - title: Disproportionality Analysis
   navbar: Disproportionality Analysis

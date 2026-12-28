@@ -1,0 +1,19 @@
+variable,label,unit
+sex,Sex,reports
+age,Age,reports
+weight,Weight,reports
+event_date,Event date,reports
+reporter_country,Reporter country,reports
+occr_country,Occurrence country,reports
+occupation,Reporter occupation,reports
+outcome,Outcome,reports
+indication,Indication,reports
+source,Report source,reports
+start_date,Therapy start date,reports
+onset,Time to onset,reports
+route,Route,drug rows
+dose_form,Dose form,drug rows
+dose_amount,Dose amount,drug rows
+dose_frequency,Dose frequency,drug rows
+dechallenge,Dechallenge,drug rows
+rechallenge,Rechallenge,drug rows

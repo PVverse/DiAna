@@ -28,21 +28,22 @@ source(file.path("data-raw", "cleaning", "R", "helpers", "config.R"))
 source(file.path(HELPERS_DIR, "utils.R"))
 
 steps <- data.table(
-  step = c("meddra", "01", "02", "03", "03", "03b", "04", "05", "06", "06b", "07"),
+  step = c("meddra", "01", "02", "03", "03", "03b", "04", "05", "06", "06b", "07", "08"),
   script = c(
     "MedDRA_setup/meddra_from_msso.R", "R/01_download_faers.R", "R/02_ingest_faers.R",
     "R/03b_sync_drug_dictionary.R", "R/03_standardize_faers.R",
     "R/03b_sync_drug_dictionary.R", "R/04_finalize_faers.R", "R/05_deduplication.R",
-    "R/06_merge_quarters.R", "R/06b_legacy_tables.R", "R/07_compare_productions.R"
+    "R/06_merge_quarters.R", "R/06b_legacy_tables.R", "R/07_compare_productions.R",
+    "R/08_quality_summary.R"
   ),
-  log = c("meddra", "01", "02", "03_before", "03", "03b", "04", "05", "06", "06b", "07")
+  log = c("meddra", "01", "02", "03_before", "03", "03b", "04", "05", "06", "06b", "07", "08")
 )
 
 # ------------------------------- options ------------------------------------- #
 
 args <- commandArgs(trailingOnly = TRUE)
 from <- "01"
-to <- "07"
+to <- "08"
 with_meddra <- plan_only <- FALSE
 while (length(args)) {
   if (args[1] %in% c("--from", "--to")) {

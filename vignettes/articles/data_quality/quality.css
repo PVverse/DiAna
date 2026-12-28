@@ -1,0 +1,20 @@
+.dq-tiles { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 1.2rem 0 1.6rem; }
+.dq-tiles div span { display: block; color: #666666; font-size: .9rem; }
+.dq-tiles div strong { font-size: 1.6rem; font-weight: 600; }
+.dq-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .9rem; }
+.dq-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.dq-scale { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #666666; margin: .4rem 0; }
+.dq-scale i { display: inline-block; width: 160px; height: 10px; background: linear-gradient(to right, #cce3fd, #338ced, #0e3d7e); }
+.dq-scale b { display: inline-block; width: 14px; height: 10px; background: #f1f1f1; margin-left: 12px; }
+.dq-chart { margin: .5rem 0 1.5rem; }
+.dq-chart svg { display: block; max-width: 100%; }
+.dq-control { margin: 1rem 0 .3rem; }
+.dq-control select { margin-left: 6px; padding: 3px 6px; }
+.dq-note { color: #666666; font-size: .9rem; margin: 0 0 .4rem; }
+.dq-table summary, .dq-more summary { cursor: pointer; font-size: .9rem; }
+.dq-scroll { max-height: 320px; overflow: auto; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.dq-tip { position: fixed; z-index: 2000; pointer-events: none; background: #ffffff; color: #191919;
+  border: 1px solid rgba(11, 11, 11, .15); border-radius: 6px; padding: 6px 10px; font-size: .85rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.dq-tip-title { color: #666666; }
+.dq-tip-row strong { margin-right: 6px; }

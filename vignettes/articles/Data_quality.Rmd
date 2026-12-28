@@ -1,0 +1,236 @@
+---
+title: "Data quality"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Data quality}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Everything comes from the files that data-raw/cleaning/R/08_quality_summary.R
+# writes in data_quality/, and from known_issues.csv, written by hand.
+read <- function(name) {
+  data.table::fread(file.path("data_quality", paste0(name, ".csv")), na.strings = "", data.table = FALSE)
+}
+variables <- read("variables")
+completeness <- read("completeness")
+release_now <- max(completeness$release)
+completeness <- completeness[completeness$release == release_now, ]
+volume <- read("volume")
+issues <- read("known_issues")
+jumps <- read("jumps")
+codes <- read("code_changes")
+removed <- read("removed")
+slow <- read("slow_changes")
+
+quarters <- volume$quarter
+number <- function(x) formatC(x, big.mark = ",", format = "d")
+percent <- function(x) paste0(format(round(x, 1), nsmall = 1, trim = TRUE), "%")
+label_of <- function(x) variables$label[match(x, variables$variable)]
+
+# Percentages of one variable at one stage, one per quarter; NA when the
+# quarter does not have the variable
+series <- function(name, at) {
+  rows <- completeness[completeness$variable == name & completeness$stage == at, ]
+  rows <- rows[match(quarters, rows$quarter), ]
+  ifelse(rows$filled == 0, NA, round(100 * rows$filled / rows$n, 1))
+}
+page_data <- list(
+  quarters = quarters,
+  variables = lapply(seq_len(nrow(variables)), function(i) {
+    list(
+      id = jsonlite::unbox(variables$variable[i]),
+      label = jsonlite::unbox(variables$label[i]),
+      unit = jsonlite::unbox(variables$unit[i]),
+      raw = series(variables$variable[i], "raw"),
+      released = series(variables$variable[i], "released")
+    )
+  }),
+  issues = as.data.frame(issues)[, c("from", "variables")],
+  volume = list(
+    received = volume$received,
+    released = volume$released,
+    untranslated = round(100 * volume$untranslated / volume$drug_rows, 1)
+  )
+)
+page_data$untranslated_max <- jsonlite::unbox(
+  max(4, 4 * ceiling(max(page_data$volume$untranslated) / 4))
+)
+json <- gsub("</", "<\\/", jsonlite::toJSON(page_data, na = "null", digits = 1), fixed = TRUE)
+file_text <- function(name) paste(readLines(file.path("data_quality", name)), collapse = "\n")
+```
+
+```{r style}
+knitr::raw_html(paste0("<style>\n", file_text("quality.css"), "\n</style>"))
+```
+
+This page shows how complete and consistent the DiAna data are, quarter by
+quarter, in release **`r release_now`**. Use it to choose the study period, to decide which
+variables you can rely on, and to tell a real change from a change in the data. How the
+data are built is explained in [Where the DiAna data comes from](DiAna_data.html).
+
+```{r tiles}
+tile <- function(name, value) sprintf("<div><span>%s</span><strong>%s</strong></div>", name, value)
+knitr::raw_html(paste0(
+  '<div class="dq-tiles">',
+  tile("Reports in the release", number(sum(volume$released))),
+  tile("Quarters", sprintf("%s to %s", quarters[1], release_now)),
+  tile("Known issues", nrow(issues)),
+  "</div>"
+))
+```
+
+## Known issues
+
+Problems we have looked into, with what to do about them.
+
+```{r issues}
+knitr::kable(data.frame(
+  Quarters = ifelse(is.na(issues$to), paste("From", issues$from), paste(issues$from, "to", issues$to)),
+  Issue = sprintf("**%s.** %s", issues$title, issues$description),
+  Origin = issues$origin,
+  Advice = issues$advice
+))
+```
+
+## Completeness
+
+Each row is a variable and each column a quarter. Click a row to compare the FDA
+files with the DiAna release below. Where the two lines separate, the difference comes from
+the cleaning or from the reports it removes.
+
+```{r completeness}
+knitr::raw_html('
+<div class="dq-scale">0% <i></i> 100% <b></b> not in the data</div>
+<div id="dq-overview" class="dq-chart"></div>
+<div class="dq-control"><label>Variable <select id="dq-variable"></select></label></div>
+<p id="dq-unit" class="dq-note"></p>
+<div id="dq-detail" class="dq-chart"></div>')
+```
+
+Values such as "unknown" count as missing. A value that is present is not
+necessarily correct.
+
+**Slow changes.** Average of the last four quarters, compared with the same quarters 5 and
+10 years earlier and with the first year of the variable. Differences of 10 points or more
+are in bold.
+
+```{r slow}
+compared <- function(then) {
+  text <- ifelse(is.na(then), "", percent(then))
+  ifelse(!is.na(then) & abs(slow$now - then) >= 10, paste0("**", text, "**"), text)
+}
+knitr::kable(
+  data.frame(
+    label_of(slow$variable), percent(slow$now), compared(slow$years_5),
+    compared(slow$years_10), paste0(compared(slow$start), " (", slow$start_quarter, ")")
+  ),
+  col.names = c("Variable", "Now", "5 years earlier", "10 years earlier", "First year (from)"),
+  align = "lrrrr"
+)
+```
+
+## Reports
+
+Older quarters shrink with every release, because newer versions of a case
+replace the earlier ones.
+
+```{r volume}
+knitr::raw_html('<div id="dq-volume" class="dq-chart"></div>')
+```
+
+```{r removed}
+knitr::kable(
+  data.frame(
+    Reason = removed$reason, Reports = number(removed$n),
+    Share = percent(100 * removed$n / sum(volume$received))
+  ),
+  col.names = c("Why reports were removed", "Reports", "Share of those received"),
+  align = "lrr"
+)
+```
+
+## Drug names
+
+Share of the drug records whose name is not yet in the DiAna dictionary. They keep the
+reported name, with "drug translation not found" as substance. Recent quarters have
+more, because new names still have to be reviewed.
+
+```{r drugs}
+knitr::raw_html('<div id="dq-drugs" class="dq-chart"></div>')
+```
+
+## Automatic checks
+
+These are found by comparing each quarter with the previous one, and have not
+all been investigated. A change in completeness is listed when it is at least 5 points and at
+least 3 times the usual change of that variable, which is the median over the previous 12 quarters.
+
+```{r jumps, results='asis'}
+jump_table <- function(rows) {
+  knitr::kable(
+    data.frame(
+      rows$quarter, label_of(rows$variable), percent(rows$before), percent(rows$after),
+      sprintf("%.1f points", rows$usual), rows$origin
+    ),
+    col.names = c("Quarter", "Variable", "Previous quarter", "This quarter", "Usual change", "Where it arises"),
+    align = "llrrrl", format = "html", table.attr = 'class="table"'
+  )
+}
+recent <- jumps$quarter %in% utils::tail(quarters, 8)
+cat("**Unusual changes in completeness, last two years**\n\n")
+cat(jump_table(jumps[recent, ]), sep = "\n")
+cat(sprintf(
+  '\n\n<details class="dq-more"><summary>Earlier quarters (%d changes)</summary><div class="dq-scroll">\n',
+  sum(!recent)
+))
+cat(jump_table(jumps[!recent, ]), sep = "\n")
+cat("\n</div></details>\n")
+```
+
+```{r codes, results='asis'}
+column_names <- c(
+  sex = "Sex",
+  occp_cod = "Reporter occupation", rept_cod = "Report type", role_cod = "Drug role",
+  dechal = "Dechallenge", rechal = "Rechallenge", outc_cod = "Outcome"
+)
+# One row per quarter and variable, with all the codes that rise and fall
+describe <- function(rows) {
+  if (!nrow(rows)) return("")
+  lost <- !is.na(rows$pct_lost) & rows$pct_lost > 50 & rows$n_after > rows$n_before
+  paste0(
+    "`", rows$value, "` ", number(rows$n_before), " \u2192 ", number(rows$n_after),
+    ifelse(lost, " (becomes missing)", ""),
+    collapse = "; "
+  )
+}
+groups <- unique(codes[, c("quarter", "column")])
+code_table <- do.call(rbind, lapply(seq_len(nrow(groups)), function(i) {
+  rows <- codes[codes$quarter == groups$quarter[i] & codes$column == groups$column[i], ]
+  data.frame(
+    groups$quarter[i], column_names[[groups$column[i]]],
+    describe(rows[rows$change == "rises", ]), describe(rows[rows$change == "falls", ])
+  )
+}))
+cat("\n\n**Codes that suddenly become common or rare in the FDA files**\n\n")
+cat("Compared by their share of the values in each quarter. The numbers are the records with that code in the previous and in this quarter.\n\n")
+print(knitr::kable(code_table, col.names = c("Quarter", "Variable", "More common", "Less common")))
+```
+
+## How this page is made
+
+`data-raw/cleaning/R/08_quality_summary.R` counts the values in the FDA files, after
+standardization, and in the release. The counts are in
+[`vignettes/articles/data_quality`](https://github.com/PVverse/DiAna/tree/main/vignettes/articles/data_quality)
+and contain no report-level data. The known issues are written by hand. To report another one,
+open an [issue on GitHub](https://github.com/PVverse/DiAna/issues).
+
+```{r script}
+knitr::raw_html(paste0(
+  '<script type="application/json" id="dq-data">', json, "</script>\n<script>\n",
+  file_text("quality.js"), "\n</script>"
+))
+```
