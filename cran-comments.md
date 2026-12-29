@@ -4,11 +4,10 @@ This is the first submission of DiAna to CRAN.
 
 ## Test environments
 
-* local: macOS (aarch64), R 4.6.0
+* local: macOS (aarch64), R 4.6.2, also without the suggested packages
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
-* win-builder: R-release (R 4.6.1) and R-devel (2026-10-08 r90650), Windows Server 2022
-* mac-builder: R-release (TODO: run devtools::check_mac_release(), then update)
-* R-hub: linux, macos, windows (all R-devel), nosuggests
+* win-builder: R-release (R 4.6.2) and R-devel (2026-12-27 r91164), Windows Server 2022
+* R-hub: linux, windows, macos-arm64, m1-san (all R-devel)
 
 ## R CMD check results
 
